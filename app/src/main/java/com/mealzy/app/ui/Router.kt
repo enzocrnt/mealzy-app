@@ -4,10 +4,10 @@ import android.app.Activity
 import android.content.Intent
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.mealzy.app.ui.auth.MainActivity
+import com.mealzy.app.ui.auth.LoginActivity
 import com.mealzy.app.ui.common.AppDialog
-import com.mealzy.app.ui.home.MealPlanActivity
-import com.mealzy.app.ui.onboarding.InfosActivity
+import com.mealzy.app.ui.home.HomeActivity
+import com.mealzy.app.ui.onboarding.OnboardingActivity
 
 object Router {
 
@@ -15,7 +15,7 @@ object Router {
         val user = FirebaseAuth.getInstance().currentUser
 
         if (user == null) {
-            go(activity, MainActivity::class.java)
+            go(activity, LoginActivity::class.java)
             return
         }
 
@@ -28,9 +28,9 @@ object Router {
                         document.getBoolean("profileCompleted") == true
 
                 if (completed) {
-                    go(activity, MealPlanActivity::class.java)
+                    go(activity, HomeActivity::class.java)
                 } else {
-                    go(activity, InfosActivity::class.java)
+                    go(activity, OnboardingActivity::class.java)
                 }
             }
             .addOnFailureListener { showRetry(activity) }
@@ -47,7 +47,7 @@ object Router {
             onRetry = { route(activity) },
             onCancel = {
                 FirebaseAuth.getInstance().signOut()
-                go(activity, MainActivity::class.java)
+                go(activity, LoginActivity::class.java)
             }
         )
     }

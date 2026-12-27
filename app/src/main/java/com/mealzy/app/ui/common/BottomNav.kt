@@ -11,8 +11,8 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.mealzy.app.R
-import com.mealzy.app.ui.home.MealPlanActivity
-import com.mealzy.app.ui.planner.LogMealActivity
+import com.mealzy.app.ui.home.HomeActivity
+import com.mealzy.app.ui.planner.PlannerActivity
 import com.mealzy.app.ui.profile.ProfileActivity
 
 object BottomNav {
@@ -29,11 +29,11 @@ object BottomNav {
     fun setup(activity: Activity, current: Tab) {
         bind(activity, current, Tab.MEAL_PLAN,
             R.id.btnMealPlan, R.id.ivNavMealPlan, R.id.tvNavMealPlan,
-            MealPlanActivity::class.java)
+            HomeActivity::class.java)
 
         bind(activity, current, Tab.LOG_MEAL,
             R.id.btnLogMeal, R.id.ivNavLogMeal, R.id.tvNavLogMeal,
-            LogMealActivity::class.java)
+            PlannerActivity::class.java)
 
         bind(activity, current, Tab.PROFILE,
             R.id.btnProfile, R.id.ivNavProfile, R.id.tvNavProfile,

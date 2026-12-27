@@ -37,7 +37,7 @@ import com.mealzy.app.ui.splash.SplashActivity
 import java.util.Locale
 import kotlin.math.roundToInt
 
-class InfosActivity : AppCompatActivity() {
+class OnboardingActivity : AppCompatActivity() {
 
     private companion object {
         const val TOTAL_STEPS = 6
@@ -132,7 +132,7 @@ class InfosActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_infos)
+        setContentView(R.layout.activity_onboarding)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

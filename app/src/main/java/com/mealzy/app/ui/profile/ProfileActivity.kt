@@ -22,11 +22,11 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.mealzy.app.R
 import com.mealzy.app.domain.CalorieCalculator
 import com.mealzy.app.ui.Router
-import com.mealzy.app.ui.auth.MainActivity
+import com.mealzy.app.ui.auth.LoginActivity
 import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.BottomNav
 import com.mealzy.app.ui.history.HistoryActivity
-import com.mealzy.app.ui.info.InformationActivity
+import com.mealzy.app.ui.info.AboutActivity
 import com.mealzy.app.ui.info.TermsActivity
 import java.util.Locale
 
@@ -77,7 +77,7 @@ class ProfileActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.btnInformation).setOnClickListener {
-            startActivity(Intent(this, InformationActivity::class.java))
+            startActivity(Intent(this, AboutActivity::class.java))
         }
 
         findViewById<View>(R.id.btnTerms).setOnClickListener {
@@ -87,7 +87,7 @@ class ProfileActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnLogout).setOnClickListener {
             auth.signOut()
 
-            val intent = Intent(this, MainActivity::class.java)
+            val intent = Intent(this, LoginActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()

@@ -9,7 +9,7 @@ import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
-import com.mealzy.app.ui.home.MealPlanActivity
+import com.mealzy.app.ui.home.HomeActivity
 
 object MealStatus {
     const val PLANNED = "planned"
@@ -141,7 +141,7 @@ object MealRepository {
     }
 
     /**
-     * Kept so MealPlanActivity keeps compiling unchanged.
+     * Kept so HomeActivity keeps compiling unchanged.
      * Prefer [getMealsForDate] in new code.
      */
     fun loadMealsForDate(

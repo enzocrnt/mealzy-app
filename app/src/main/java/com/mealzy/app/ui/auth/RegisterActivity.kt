@@ -18,7 +18,7 @@ import com.mealzy.app.R
 import com.mealzy.app.data.whenSaved
 import com.mealzy.app.domain.ProfileLimits
 import com.mealzy.app.ui.info.TermsActivity
-import com.mealzy.app.ui.onboarding.InfosActivity
+import com.mealzy.app.ui.onboarding.OnboardingActivity
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -115,7 +115,7 @@ class RegisterActivity : AppCompatActivity() {
 
                                         val intent = Intent(
                                             this,
-                                            InfosActivity::class.java
+                                            OnboardingActivity::class.java
                                         )
                                         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                                                 Intent.FLAG_ACTIVITY_CLEAR_TASK

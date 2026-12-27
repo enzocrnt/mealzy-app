@@ -21,7 +21,7 @@ import com.mealzy.app.data.MealStatus
  * [onItemClick] makes the whole card tappable (used by the Home page).
  * [highlightId] outlines one meal's card (used when arriving from Home).
  */
-class PlanAdapter(
+class MealListView(
     private val container: LinearLayout,
     private val manage: Boolean,
     private val onConsume: (Meal) -> Unit = {},

@@ -23,8 +23,8 @@ import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.common.AppDialog
 import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.BottomNav
-import com.mealzy.app.ui.common.PlanAdapter
-import com.mealzy.app.ui.planner.LogMealActivity
+import com.mealzy.app.ui.common.MealListView
+import com.mealzy.app.ui.planner.PlannerActivity
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -35,7 +35,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Home dashboard: calorie progress for a day, plus that day's meals with Consume buttons. */
-class MealPlanActivity : AppCompatActivity() {
+class HomeActivity : AppCompatActivity() {
 
     private val numberFormat = NumberFormat.getIntegerInstance(Locale.US)
     private val fullDateFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
@@ -65,12 +65,12 @@ class MealPlanActivity : AppCompatActivity() {
     private lateinit var tvMealCount: TextView
     private lateinit var llPlanEmpty: View
     private lateinit var progressCalories: ProgressBar
-    private lateinit var planAdapter: PlanAdapter
+    private lateinit var planAdapter: MealListView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_meal_plan)
+        setContentView(R.layout.activity_home)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -88,7 +88,7 @@ class MealPlanActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvQuote).text =
             quotes[LocalDate.now().dayOfYear % quotes.size]
 
-        planAdapter = PlanAdapter(
+        planAdapter = MealListView(
             container = findViewById(R.id.llPlan),
             manage = false,
             onConsume = { meal -> consume(meal) },
@@ -126,7 +126,7 @@ class MealPlanActivity : AppCompatActivity() {
 
     /** "+ Add Meal": opens Plan Meals on the selected date with the search bar focused. */
     private fun openPlannerSearch() {
-        val intent = Intent(this, LogMealActivity::class.java)
+        val intent = Intent(this, PlannerActivity::class.java)
         intent.putExtra("date", selectedDate.toString())
         intent.putExtra("focusSearch", true)
         startActivity(intent)
@@ -134,7 +134,7 @@ class MealPlanActivity : AppCompatActivity() {
 
     /** Opens Plan Meals on the meal's date with that card highlighted (edit icon opens the sheet). */
     private fun openMealInPlanner(meal: Meal) {
-        val intent = Intent(this, LogMealActivity::class.java)
+        val intent = Intent(this, PlannerActivity::class.java)
         intent.putExtra("date", meal.date)
         intent.putExtra("mealType", meal.mealType)
         intent.putExtra("mealId", meal.id)

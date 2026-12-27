@@ -16,7 +16,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Mealzy">
         <activity
-            android:name=".ui.auth.MainActivity"
+            android:name=".ui.auth.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -34,7 +34,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.onboarding.InfosActivity"
+            android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -42,7 +42,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.planner.LogMealActivity"
+            android:name=".ui.planner.PlannerActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -50,7 +50,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.home.MealPlanActivity"
+            android:name=".ui.home.HomeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -58,7 +58,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.info.InformationActivity"
+            android:name=".ui.info.AboutActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

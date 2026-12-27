@@ -12,8 +12,8 @@ Android calorie planner: Kotlin, XML layouts, Firebase Auth + Firestore, USDA Fo
 rate-limited `DEMO_KEY`.
 
 ## Flow
-`SplashActivity` → `Router` → login (`MainActivity`), onboarding (`InfosActivity`) or Home (`MealPlanActivity`).
-`LogMealActivity` plans meals; Home marks them consumed. Only consumed meals count toward the goal.
+`SplashActivity` → `Router` → login (`LoginActivity`), onboarding (`OnboardingActivity`) or Home (`HomeActivity`).
+`PlannerActivity` plans meals; Home marks them consumed. Only consumed meals count toward the goal.
 
 ## Data
 - `users/{uid}`: profile, `goalType`, `weeklySpeed`, `dailyCalorieGoal`, `profileCompleted`

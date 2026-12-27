@@ -17,7 +17,7 @@ import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import com.mealzy.app.R
 import com.mealzy.app.ui.Router
-import com.mealzy.app.ui.home.MealPlanActivity
+import com.mealzy.app.ui.home.HomeActivity
 import java.time.LocalDate
 
 class HistoryActivity : AppCompatActivity() {
@@ -48,7 +48,7 @@ class HistoryActivity : AppCompatActivity() {
         tvEmpty = findViewById(R.id.tvHistoryEmpty)
 
         adapter = HistoryAdapter { day ->
-            val intent = Intent(this, MealPlanActivity::class.java)
+            val intent = Intent(this, HomeActivity::class.java)
             intent.putExtra("date", day.date) // yyyy-MM-dd
             startActivity(intent)
         }

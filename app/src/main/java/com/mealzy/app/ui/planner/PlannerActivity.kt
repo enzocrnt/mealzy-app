@@ -47,7 +47,7 @@ import com.mealzy.app.ui.common.AppDialog
 import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.BottomNav
 import com.mealzy.app.ui.common.FoodIcons
-import com.mealzy.app.ui.common.PlanAdapter
+import com.mealzy.app.ui.common.MealListView
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -56,7 +56,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Meal PLANNING page: choose a date, then add / edit / delete meals for it. */
-class LogMealActivity : AppCompatActivity() {
+class PlannerActivity : AppCompatActivity() {
 
     private enum class QuantityMode { SERVINGS, GRAMS }
 
@@ -81,7 +81,7 @@ class LogMealActivity : AppCompatActivity() {
 
     private lateinit var typeTiles: Map<String, TypeTile>
     private lateinit var foodAdapter: FoodAdapter
-    private lateinit var planAdapter: PlanAdapter
+    private lateinit var planAdapter: MealListView
     private lateinit var svLog: ScrollView
 
     // Popular foods: shown a page at a time, "Load more" reveals the next page.
@@ -108,7 +108,7 @@ class LogMealActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_log_meal)
+        setContentView(R.layout.activity_planner)
 
         // The green header runs under the status bar, so the top inset goes on the header
         // instead of the root. White status bar icons stay readable on the green.
@@ -532,7 +532,7 @@ class LogMealActivity : AppCompatActivity() {
     // ---------- Meals for the selected date ----------
 
     private fun setupPlannedList() {
-        planAdapter = PlanAdapter(
+        planAdapter = MealListView(
             container = findViewById(R.id.llPlanned),
             manage = true,
             onEdit = { meal -> showEditSheet(meal) },

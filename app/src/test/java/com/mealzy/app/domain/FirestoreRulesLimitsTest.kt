@@ -19,6 +19,7 @@ class FirestoreRulesLimitsTest {
             assertRule("optionalNumber(data, 'age', $AGE_MIN, $AGE_MAX)")
             assertRule("optionalNumber(data, 'height', $HEIGHT_MIN, $HEIGHT_MAX)")
             assertRule("optionalNumber(data, 'weight', ${WEIGHT_MIN.toInt()}, ${WEIGHT_MAX.toInt()})")
+            assertRule("data.kg >= ${WEIGHT_MIN.toInt()} && data.kg <= ${WEIGHT_MAX.toInt()}")
             assertRule("optionalString(data, 'fullName', $NAME_LENGTH)")
             assertRule("optionalString(data, 'username', $NAME_LENGTH)")
         }

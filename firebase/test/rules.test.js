@@ -4,7 +4,7 @@ import {
   assertFails, assertSucceeds, initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
+  collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where,
 } from 'firebase/firestore';
 
 const profile = {
@@ -92,6 +92,26 @@ test('invalid meals are rejected', async () => {
     { protein: -1 }, { carbs: '12' }, { fat: 100001 }]) {
     await assertFails(setDoc(ref, { ...meal, ...bad }));
   }
+});
+
+test('a user can log, list, change and delete their weight', async () => {
+  const db = dbOf('ana');
+  const ref = doc(db, 'users/ana/weights/2026-12-27');
+  await assertSucceeds(setDoc(ref, { date: '2026-12-27', kg: 58.5 }));
+  await assertSucceeds(setDoc(ref, { date: '2026-12-27', kg: 58 }));
+  await assertSucceeds(getDocs(query(collection(db, 'users/ana/weights'), orderBy('date', 'desc'), limit(90))));
+  await assertFails(getDocs(collection(dbOf('ben'), 'users/ana/weights')));
+  await assertFails(setDoc(doc(dbOf('ben'), 'users/ana/weights/2026-12-26'), { date: '2026-12-26', kg: 58 }));
+  await assertSucceeds(deleteDoc(ref));
+});
+
+test('invalid weights are rejected', async () => {
+  const db = dbOf('ana');
+  for (const [day, data] of [
+    ['2026-12-27', { date: '2026-12-26', kg: 58 }], ['today', { date: 'today', kg: 58 }],
+    ['2026-12-27', { date: '2026-12-27', kg: 29.9 }], ['2026-12-27', { date: '2026-12-27', kg: '58' }],
+    ['2026-12-27', { date: '2026-12-27', kg: 58, note: 'x' }],
+  ]) await assertFails(setDoc(doc(db, `users/ana/weights/${day}`), data));
 });
 
 test('meals saved before "status" existed can still be edited', async () => {

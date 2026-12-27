@@ -6,8 +6,10 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.snapshots
+import com.mealzy.app.domain.BodyProfile
 import com.mealzy.app.domain.CalorieCalculator
 import com.mealzy.app.domain.GoalPlan
+import com.mealzy.app.domain.GoalPlanner
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -30,6 +32,20 @@ data class UserProfile(
 ) {
     val calorieGoal: Int get() = dailyCalorieGoal ?: DEFAULT_CALORIE_GOAL
 
+    /** The goal this person would get at another weight, or null when the profile is incomplete. */
+    fun planAt(weightKg: Double): GoalPlan? {
+        val goal = goalType ?: return null
+        val pace = if (CalorieCalculator.needsPace(goal)) weeklySpeed ?: return null else 0.0
+        val body = BodyProfile(
+            gender = gender ?: return null,
+            age = age ?: return null,
+            heightCm = heightCm ?: return null,
+            weightKg = weightKg,
+            activityLevel = activityLevel ?: return null
+        )
+        return GoalPlanner.plan(body, goal, pace)
+    }
+
     companion object {
         const val DEFAULT_CALORIE_GOAL = 2000
     }
@@ -45,6 +61,9 @@ interface UserRepository {
 
     /** Saves the measurements and goal, and marks onboarding as finished. Throws for a blocked goal. */
     suspend fun savePlan(plan: GoalPlan, fullName: String? = null)
+
+    /** Changes only the current weight. The calorie goal stays as it is. */
+    suspend fun saveWeight(kg: Double)
 }
 
 class FirestoreUserRepository(
@@ -89,6 +108,9 @@ class FirestoreUserRepository(
         // Merging keeps the other fields and works even if the document is missing.
         writes.await(document().set(data, SetOptions.merge()))
     }
+
+    override suspend fun saveWeight(kg: Double) =
+        writes.await(document().set(mapOf("weight" to kg), SetOptions.merge()))
 
     private fun DocumentSnapshot.toProfile(): UserProfile {
         val weight = (get("weight") as? Number)?.toDouble()

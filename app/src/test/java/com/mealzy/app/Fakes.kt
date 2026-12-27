@@ -10,6 +10,8 @@ import com.mealzy.app.data.MealTypes
 import com.mealzy.app.data.OnlineFoodSource
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.data.UserRepository
+import com.mealzy.app.data.WeightEntry
+import com.mealzy.app.data.WeightRepository
 import com.mealzy.app.domain.GoalPlan
 import com.mealzy.app.domain.Macros
 import java.time.LocalDate
@@ -24,6 +26,7 @@ class FakeContainer : AppContainer {
     override val auth = FakeAuth()
     override val users = FakeUsers()
     override val meals = FakeMeals()
+    override val weights = FakeWeights()
     override val onlineFoods = FakeOnlineFoods()
     var online = true
     override val isOnline = { online }
@@ -91,6 +94,17 @@ class FakeUsers : UserRepository {
         require(plan.block == null)
         writeError?.let { throw it }
         savedPlans += plan to fullName
+        profile.update {
+            it.copy(
+                weightKg = plan.body.weightKg, goalType = plan.goalType,
+                weeklySpeed = plan.weeklySpeed, dailyCalorieGoal = plan.targetKcal
+            )
+        }
+    }
+
+    override suspend fun saveWeight(kg: Double) {
+        writeError?.let { throw it }
+        profile.update { it.copy(weightKg = kg) }
     }
 }
 
@@ -131,6 +145,27 @@ class FakeMeals : MealRepository {
         beforeWrite()
         writeError?.let { throw it }
         all.update(change)
+    }
+}
+
+class FakeWeights : WeightRepository {
+    val all = MutableStateFlow<List<WeightEntry>>(emptyList())
+    var writeError: Exception? = null
+    var readError: Exception? = null
+
+    override fun observeRecent(limit: Long): Flow<List<WeightEntry>> = all.map { list ->
+        readError?.let { throw it }
+        list.sortedByDescending { it.date }.take(limit.toInt())
+    }
+
+    override suspend fun save(entry: WeightEntry) {
+        writeError?.let { throw it }
+        all.update { list -> list.filterNot { it.date == entry.date } + entry }
+    }
+
+    override suspend fun delete(date: LocalDate) {
+        writeError?.let { throw it }
+        all.update { list -> list.filterNot { it.date == date } }
     }
 }
 

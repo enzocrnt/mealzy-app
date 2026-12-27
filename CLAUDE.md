@@ -24,6 +24,7 @@ rate-limited `DEMO_KEY`.
 ## Data
 - `users/{uid}`: profile, `goalType`, `weeklySpeed`, `dailyCalorieGoal`, `profileCompleted`
 - `users/{uid}/meals/{id}`: `date` (yyyy-MM-dd), `mealType`, `name`, `kcal`, `createdAt`, `status` (planned/consumed), optional `protein`/`carbs`/`fat` (grams)
+- `users/{uid}/weights/{yyyy-MM-dd}`: `date`, `kg`. The newest entry is also the profile's `weight`.
 - Meals without complete macro data have none of the three fields: show "—", never a made-up 0.
 - Old documents may lack `status` (means consumed) or `goalType` (derive with `CalorieCalculator.resolveGoalType`).
 - When a stored field changes, update `firebase/firestore.rules` and its tests too.

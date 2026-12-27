@@ -136,8 +136,8 @@ class EditProfileActivity : AppCompatActivity() {
     }
 
     private fun Spinner.fill(options: List<String>) {
-        adapter = ArrayAdapter(this@EditProfileActivity, android.R.layout.simple_spinner_item, options)
-            .apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        adapter = ArrayAdapter(this@EditProfileActivity, R.layout.item_spinner, options)
+            .apply { setDropDownViewResource(R.layout.item_spinner_option) }
     }
 
     /** Selects [value], or the first option when it is not one of them. */

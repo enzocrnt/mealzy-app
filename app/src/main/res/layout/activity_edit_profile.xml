@@ -20,8 +20,8 @@
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Back"
-            android:src="@android:drawable/ic_media_previous"
-            app:tint="#648F0B" />
+            android:src="@drawable/ic_chevron_left"
+            app:tint="@color/mealzy_green" />
 
         <TextView
             android:layout_width="match_parent"
@@ -80,10 +80,11 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="16dp"
-                    android:background="@drawable/bg_login_input"
+                    android:background="@drawable/bg_field"
                     android:hint="Enter your name"
                     android:inputType="textPersonName"
-                    android:padding="13dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:singleLine="true"
                     android:textColor="#222222"
                     android:textSize="14sp" />
@@ -102,10 +103,11 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="16dp"
-                    android:background="@drawable/bg_login_input"
+                    android:background="@drawable/bg_field"
                     android:hint="Enter your age"
                     android:inputType="number"
-                    android:padding="13dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:singleLine="true"
                     android:textColor="#222222"
                     android:textSize="14sp" />
@@ -124,7 +126,8 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="20dp"
-                    android:backgroundTint="#648F0B" />
+                    android:background="@drawable/bg_spinner"
+                    android:popupBackground="@drawable/bg_dropdown" />
 
                 <!-- Body Information -->
                 <TextView
@@ -150,10 +153,11 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="16dp"
-                    android:background="@drawable/bg_login_input"
+                    android:background="@drawable/bg_field"
                     android:hint="Enter your current weight"
                     android:inputType="numberDecimal"
-                    android:padding="13dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:singleLine="true"
                     android:textColor="#222222"
                     android:textSize="14sp" />
@@ -172,10 +176,11 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="16dp"
-                    android:background="@drawable/bg_login_input"
+                    android:background="@drawable/bg_field"
                     android:hint="Enter your height"
                     android:inputType="numberDecimal"
-                    android:padding="13dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:singleLine="true"
                     android:textColor="#222222"
                     android:textSize="14sp" />
@@ -194,7 +199,8 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="16dp"
-                    android:backgroundTint="#648F0B" />
+                    android:background="@drawable/bg_spinner"
+                    android:popupBackground="@drawable/bg_dropdown" />
 
                 <!-- Pace (hidden when the goal is Maintain Weight) -->
                 <LinearLayout
@@ -217,17 +223,19 @@
                         android:layout_height="52dp"
                         android:layout_marginTop="7dp"
                         android:layout_marginBottom="12dp"
-                        android:backgroundTint="#648F0B" />
+                        android:background="@drawable/bg_spinner"
+                        android:popupBackground="@drawable/bg_dropdown" />
 
                     <EditText
                         android:id="@+id/etEditCustomPace"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
                         android:layout_marginBottom="12dp"
-                        android:background="@drawable/bg_login_input"
+                        android:background="@drawable/bg_field"
                         android:hint="Custom pace in kg/week (e.g. 0.4)"
                         android:inputType="numberDecimal"
-                        android:padding="13dp"
+                        android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                         android:singleLine="true"
                         android:textColor="#222222"
                         android:textSize="14sp"
@@ -270,7 +278,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
-                    android:backgroundTint="#648F0B" />
+                    android:background="@drawable/bg_spinner"
+                    android:popupBackground="@drawable/bg_dropdown" />
 
                 <Button
                     android:id="@+id/btnSaveProfile"

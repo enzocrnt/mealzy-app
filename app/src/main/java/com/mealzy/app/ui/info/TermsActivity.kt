@@ -4,9 +4,8 @@ import android.os.Bundle
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.mealzy.app.R
+import com.mealzy.app.ui.common.padForSystemBars
 
 class TermsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,11 +13,7 @@ class TermsActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_terms)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+        padForSystemBars()
 
         findViewById<Button>(R.id.btnTermsBack).setOnClickListener { finish() }
     }

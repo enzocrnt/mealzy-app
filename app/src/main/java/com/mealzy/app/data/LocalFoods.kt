@@ -1,6 +1,13 @@
 package com.mealzy.app.data
 
-data class FoodItem(val name: String, val kcal: Int)
+import com.mealzy.app.domain.Portion
+
+/** [kcal] is per serving or per 100 g, depending on [unit]. */
+data class FoodItem(
+    val name: String,
+    val kcal: Int,
+    val unit: Portion.Unit = Portion.Unit.SERVINGS
+)
 
 /** Common foods that work without internet. */
 object LocalFoods {

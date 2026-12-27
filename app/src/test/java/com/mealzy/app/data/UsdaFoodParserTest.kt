@@ -1,5 +1,6 @@
 package com.mealzy.app.data
 
+import com.mealzy.app.domain.Portion
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -19,7 +20,7 @@ class UsdaFoodParserTest {
     @Test
     fun readsNameAndRoundedCalories() {
         assertEquals(
-            listOf(FoodItem("Rice, white, cooked (100 g)", 130)),
+            listOf(FoodItem("Rice, white, cooked", 130, Portion.Unit.GRAMS)),
             parse(food("Rice, white, cooked", nutrient("208", "KCAL", "129.6")))
         )
     }
@@ -35,7 +36,7 @@ class UsdaFoodParserTest {
 
     @Test
     fun makesAllCapsNamesReadable() {
-        assertEquals("Banana, raw (100 g)", parse(food("BANANA, RAW", nutrient("208", "KCAL", "89"))).single().name)
+        assertEquals("Banana, raw", parse(food("BANANA, RAW", nutrient("208", "KCAL", "89"))).single().name)
     }
 
     @Test

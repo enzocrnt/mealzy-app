@@ -17,6 +17,7 @@ class FoodAdapter(
     private var items: List<FoodItem> = emptyList()
 
     fun submit(list: List<FoodItem>) {
+        if (list == items) return
         items = list
         notifyDataSetChanged()
     }

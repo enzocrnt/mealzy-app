@@ -9,7 +9,6 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.mealzy.app.R
 import com.mealzy.app.data.FoodItem
-import com.mealzy.app.data.PER_100_G
 
 data class Suggestion(val food: FoodItem, val online: Boolean)
 
@@ -20,6 +19,7 @@ class SuggestionAdapter(
     private var items: List<Suggestion> = emptyList()
 
     fun submit(list: List<Suggestion>) {
+        if (list == items) return
         items = list
         notifyDataSetChanged()
     }
@@ -37,7 +37,7 @@ class SuggestionAdapter(
         val s = items[position]
         val ctx = holder.itemView.context
 
-        holder.name.text = if (s.online) s.food.name.removeSuffix(PER_100_G) else s.food.name
+        holder.name.text = s.food.name
         holder.meta.text = if (s.online) "${s.food.kcal} kcal per 100 g" else "${s.food.kcal} kcal"
         holder.badge.text = if (s.online) "USDA" else "Local"
 

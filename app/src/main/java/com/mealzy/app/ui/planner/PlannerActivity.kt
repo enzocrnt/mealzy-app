@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -31,7 +32,6 @@ import com.mealzy.app.R
 import com.mealzy.app.data.FoodItem
 import com.mealzy.app.data.Meal
 import com.mealzy.app.data.MealTypes
-import com.mealzy.app.domain.Portion
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.common.AppDialog
 import com.mealzy.app.ui.common.AppToast
@@ -41,8 +41,8 @@ import com.mealzy.app.ui.common.MealListView
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.dayLabel
 import com.mealzy.app.ui.common.formatFullDate
+import com.mealzy.app.ui.common.parseDateOrNull
 import com.mealzy.app.ui.common.screenViewModel
-import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /** Meal PLANNING page: choose a date, then add / edit / delete meals for it. */
@@ -56,10 +56,10 @@ class PlannerActivity : AppCompatActivity() {
     )
 
     private val viewModel by screenViewModel {
-        val date = intent.getStringExtra("date")
-            ?.let { text -> runCatching { LocalDate.parse(text) }.getOrNull() }
         PlannerViewModel(
-            it.meals, it.onlineFoods, it.isOnline, date, intent.getStringExtra("mealType")
+            it.meals, it.onlineFoods, it.isOnline,
+            initialDate = parseDateOrNull(intent.getStringExtra("date")),
+            initialType = intent.getStringExtra("mealType")
         )
     }
 
@@ -161,7 +161,7 @@ class PlannerActivity : AppCompatActivity() {
     }
 
     private fun setupFoods() {
-        foodAdapter = FoodAdapter { food -> showQuantitySheet(food, Portion.Unit.SERVINGS) }
+        foodAdapter = FoodAdapter(::showQuantitySheet)
         val rvFoods = findViewById<RecyclerView>(R.id.rvFoods)
         rvFoods.layoutManager = LinearLayoutManager(this)
         rvFoods.adapter = foodAdapter
@@ -172,10 +172,7 @@ class PlannerActivity : AppCompatActivity() {
         suggestionAdapter = SuggestionAdapter { suggestion ->
             viewModel.hideSuggestions()
             hideKeyboard()
-            showQuantitySheet(
-                suggestion.food,
-                if (suggestion.online) Portion.Unit.GRAMS else Portion.Unit.SERVINGS
-            )
+            showQuantitySheet(suggestion.food)
         }
         rvSuggestions.layoutManager = LinearLayoutManager(this)
         rvSuggestions.adapter = suggestionAdapter
@@ -229,8 +226,6 @@ class PlannerActivity : AppCompatActivity() {
 
             tile.circle.backgroundTintList =
                 ColorStateList.valueOf(ContextCompat.getColor(this, tile.tintRes))
-            tile.circle.scaleX = 1f
-            tile.circle.scaleY = 1f
             tile.circle.foreground = if (selected) {
                 GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
@@ -257,8 +252,7 @@ class PlannerActivity : AppCompatActivity() {
         highlightCategory(state.mealType)
 
         foodAdapter.submit(state.foods)
-        findViewById<View>(R.id.btnLoadMoreFoods).visibility =
-            if (state.hasMoreFoods) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.btnLoadMoreFoods).isVisible = state.hasMoreFoods
 
         suggestionAdapter.submit(state.suggestions)
         rvSuggestions.visibility = if (state.suggestions.isEmpty()) View.GONE else View.VISIBLE
@@ -267,8 +261,7 @@ class PlannerActivity : AppCompatActivity() {
     private fun renderMeals(meals: List<Meal>) {
         mealList.highlightId = highlightMealId
         mealList.submit(meals)
-        findViewById<View>(R.id.tvRecentEmpty).visibility =
-            if (meals.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.tvRecentEmpty).isVisible = meals.isEmpty()
         scrollToHighlighted()
     }
 
@@ -316,8 +309,8 @@ class PlannerActivity : AppCompatActivity() {
     private fun editSheetOf(mealId: String): EditMealSheet? =
         (sheet as? EditMealSheet)?.takeIf { it.meal.id == mealId }
 
-    private fun showQuantitySheet(food: FoodItem, unit: Portion.Unit) =
-        open(QuantitySheet(this, food, unit, viewModel.state.value.mealType, viewModel::plan))
+    private fun showQuantitySheet(food: FoodItem) =
+        open(QuantitySheet(this, food, viewModel.state.value.mealType, viewModel::plan))
 
     private fun showEditSheet(meal: Meal) = open(
         EditMealSheet(

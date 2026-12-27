@@ -1,5 +1,6 @@
 package com.mealzy.app.data
 
+import com.mealzy.app.domain.Portion
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -32,9 +33,11 @@ class UsdaFoodSource(
     override suspend fun search(query: String, limit: Int): List<FoodItem> {
         val key = "${query.trim().lowercase()}|$limit"
         synchronized(cache) { cache[key] }?.let { return it }
-        val items = UsdaFoodParser.parse(withContext(io) { fetch(query.trim(), limit) })
-        synchronized(cache) { cache[key] = items }
-        return items
+        // Cached in here, so a search that is cancelled while loading isn't paid for twice.
+        return withContext(io) {
+            UsdaFoodParser.parse(fetch(query.trim(), limit))
+                .also { items -> synchronized(cache) { cache[key] = items } }
+        }
     }
 
     private fun fetch(query: String, limit: Int): String {
@@ -77,7 +80,7 @@ object UsdaFoodParser {
             val description = food.optString("description").trim()
             val kcal = energyKcal(food.optJSONArray("foodNutrients"))?.roundToInt() ?: 0
             if (description.isEmpty() || kcal <= 0) null
-            else FoodItem("${tidy(description)}$PER_100_G", kcal)
+            else FoodItem(tidy(description), kcal, Portion.Unit.GRAMS)
         }
     }
 
@@ -103,6 +106,3 @@ object UsdaFoodParser {
         return fixed.replaceFirstChar { it.uppercase() }
     }
 }
-
-/** Ending of the names of foods whose calories are per 100 g. */
-const val PER_100_G = " (100 g)"

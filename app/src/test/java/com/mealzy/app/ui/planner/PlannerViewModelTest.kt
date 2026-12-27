@@ -25,7 +25,7 @@ class PlannerViewModelTest {
 
     private val today = LocalDate.of(2026, 3, 10)
     private val meals = FakeMeals()
-    private val usda = FakeOnlineFoods().apply { results = listOf(FoodItem("Rice, brown (100 g)", 112)) }
+    private val usda = FakeOnlineFoods().apply { results = listOf(FoodItem("Rice, brown", 112)) }
     private var online = true
     private val viewModel by lazy { PlannerViewModel(meals, usda, { online }, initialType = "Dinner") { today } }
 
@@ -71,7 +71,7 @@ class PlannerViewModelTest {
 
         advanceTimeBy(401)
         assertEquals(listOf("rice"), usda.queries) // only the last text is looked up
-        assertEquals("Rice, brown (100 g)", viewModel.state.value.suggestions.last().food.name)
+        assertEquals("Rice, brown", viewModel.state.value.suggestions.last().food.name)
     }
 
     @Test

@@ -5,20 +5,20 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.mealzy.app.R
 import com.mealzy.app.data.FoodItem
-import com.mealzy.app.data.PER_100_G
 import com.mealzy.app.domain.Portion
-import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.domain.formatNumber
+import com.mealzy.app.domain.toDecimalOrNull
+import com.mealzy.app.ui.common.formatInt
 
 /** Asks how much of [food] is eaten, with live calories. */
 class QuantitySheet(
     activity: Activity,
     private val food: FoodItem,
-    private val unit: Portion.Unit,
     mealType: String,
     private val onAdd: (name: String, kcal: Int) -> Unit
 ) : BottomSheetDialog(activity) {
@@ -30,8 +30,8 @@ class QuantitySheet(
     private val tvBreakdown = view.findViewById<TextView>(R.id.tvQtyBreakdown)
     private val btnAdd = view.findViewById<Button>(R.id.btnQtyAdd)
 
+    private val unit = food.unit
     private val grams = unit == Portion.Unit.GRAMS
-    private val foodName = if (grams) food.name.removeSuffix(PER_100_G) else food.name
     private var count = 1
 
     init {
@@ -39,7 +39,7 @@ class QuantitySheet(
         openFully()
 
         view.findViewById<TextView>(R.id.tvQtyTitle).text = "Plan for $mealType"
-        view.findViewById<TextView>(R.id.tvQtyFood).text = foodName
+        view.findViewById<TextView>(R.id.tvQtyFood).text = food.name
         view.findViewById<TextView>(R.id.tvQtyBase).text =
             if (grams) "${food.kcal} kcal per 100 g" else "${food.kcal} kcal per serving"
         view.findViewById<TextView>(R.id.tvQtyAmountLabel).text =
@@ -56,14 +56,14 @@ class QuantitySheet(
         }
 
         // The stepper is only for gram-based foods ("how many of this portion").
-        view.findViewById<View>(R.id.llQtyRow).visibility = if (grams) View.VISIBLE else View.GONE
+        view.findViewById<View>(R.id.llQtyRow).isVisible = grams
         view.findViewById<View>(R.id.btnQtyMinus).setOnClickListener { changeCount(-1) }
         view.findViewById<View>(R.id.btnQtyPlus).setOnClickListener { changeCount(1) }
 
         etAmount.doAfterTextChanged { render() }
         btnAdd.setOnClickListener {
             val portion = portion() ?: return@setOnClickListener
-            onAdd(portion.label(foodName), portion.kcal(food.kcal))
+            onAdd(portion.label(food.name), portion.kcal(food.kcal))
             dismiss()
         }
         render()
@@ -80,8 +80,7 @@ class QuantitySheet(
     }
 
     /** Null when the typed amount is not usable. */
-    private fun portion(): Portion? = etAmount.text.toString().trim().replace(',', '.')
-        .toDoubleOrNull()
+    private fun portion(): Portion? = etAmount.text.toString().toDecimalOrNull()
         ?.let { Portion(unit, it, count) }
         ?.takeIf { it.isValid }
 

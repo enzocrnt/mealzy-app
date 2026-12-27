@@ -41,7 +41,7 @@ interface UserRepository {
     /** Creates the profile of a new account; onboarding fills in the rest. */
     suspend fun create(fullName: String, email: String, username: String)
 
-    /** Saves the measurements and goal, and marks onboarding as finished. */
+    /** Saves the measurements and goal, and marks onboarding as finished. Throws for a blocked goal. */
     suspend fun savePlan(plan: GoalPlan, fullName: String? = null)
 }
 
@@ -71,6 +71,7 @@ class FirestoreUserRepository(
     )
 
     override suspend fun savePlan(plan: GoalPlan, fullName: String?) {
+        require(plan.block == null) { "Goal is not allowed: ${plan.block}" }
         val data = hashMapOf<String, Any>(
             "gender" to plan.body.gender,
             "age" to plan.body.age,

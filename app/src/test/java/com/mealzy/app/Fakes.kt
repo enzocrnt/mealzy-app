@@ -87,6 +87,7 @@ class FakeUsers : UserRepository {
     }
 
     override suspend fun savePlan(plan: GoalPlan, fullName: String?) {
+        require(plan.block == null)
         writeError?.let { throw it }
         savedPlans += plan to fullName
     }

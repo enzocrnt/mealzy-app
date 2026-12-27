@@ -142,7 +142,7 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:contentDescription="Search"
-                            android:src="@android:drawable/ic_menu_search"
+                            android:src="@drawable/ic_search"
                             app:tint="@color/mealzy_muted" />
 
                         <EditText

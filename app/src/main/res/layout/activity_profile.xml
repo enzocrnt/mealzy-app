@@ -196,7 +196,7 @@
                         android:backgroundTint="@color/mealzy_mint"
                         android:contentDescription="@null"
                         android:padding="10dp"
-                        android:src="@android:drawable/ic_menu_edit"
+                        android:src="@drawable/ic_edit"
                         app:tint="@color/mealzy_green" />
 
                     <TextView
@@ -239,7 +239,7 @@
                         android:backgroundTint="@color/mealzy_mint"
                         android:contentDescription="@null"
                         android:padding="10dp"
-                        android:src="@android:drawable/ic_lock_lock"
+                        android:src="@drawable/ic_lock"
                         app:tint="@color/mealzy_green" />
 
                     <TextView
@@ -282,7 +282,7 @@
                         android:backgroundTint="@color/mealzy_amber_tint"
                         android:contentDescription="@null"
                         android:padding="10dp"
-                        android:src="@android:drawable/ic_menu_recent_history"
+                        android:src="@drawable/ic_history"
                         app:tint="@color/mealzy_amber" />
 
                     <TextView
@@ -338,7 +338,7 @@
                         android:backgroundTint="@color/mealzy_teal_tint"
                         android:contentDescription="@null"
                         android:padding="10dp"
-                        android:src="@android:drawable/ic_menu_info_details"
+                        android:src="@drawable/ic_info"
                         app:tint="@color/mealzy_teal" />
 
                     <TextView
@@ -381,7 +381,7 @@
                         android:backgroundTint="@color/mealzy_coral_tint"
                         android:contentDescription="@null"
                         android:padding="10dp"
-                        android:src="@android:drawable/ic_menu_agenda"
+                        android:src="@drawable/ic_document"
                         app:tint="@color/mealzy_coral" />
 
                     <TextView
@@ -420,7 +420,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:contentDescription="@null"
-                    android:src="@android:drawable/ic_lock_power_off"
+                    android:src="@drawable/ic_logout"
                     app:tint="@color/mealzy_danger" />
 
                 <TextView

@@ -16,25 +16,27 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.mealzy.app.R
+import com.mealzy.app.domain.ActivityLevel
 import com.mealzy.app.domain.CalorieCalculator
 import com.mealzy.app.domain.CalorieCalculator.GOAL_GAIN
 import com.mealzy.app.domain.CalorieCalculator.GOAL_LOSE
 import com.mealzy.app.domain.CalorieCalculator.GOAL_MAINTAIN
+import com.mealzy.app.domain.Genders
 import com.mealzy.app.domain.GoalPlan
 import com.mealzy.app.domain.ProfileLimits
+import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.common.WeightLossWarning
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.formatInt
-import com.mealzy.app.ui.common.formatNumber
 import com.mealzy.app.ui.common.paceRangeMessage
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
-import com.mealzy.app.ui.common.showPaceFeedback
-import com.mealzy.app.ui.common.showPaceRangeError
+import com.mealzy.app.ui.common.showPace
 import com.mealzy.app.ui.splash.SplashActivity
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -49,14 +51,17 @@ class OnboardingActivity : AppCompatActivity() {
     private val viewModel by screenViewModel { OnboardingViewModel(it.users) }
 
     // Title, emoji icon, description
-    private val activityOptions = listOf(
-        Triple("Sedentary", "🛋️", "Little or no exercise (0–1 days/week)"),
-        Triple("Lightly Active", "🚶", "Light exercise (1–2 days/week)"),
-        Triple("Moderately Active", "🚴", "Moderate exercise (3–5 days/week)"),
-        Triple("Active", "🏃", "Hard exercise (6–7 days/week)"),
-        Triple("Very Active", "🏆", "Very intense exercise or physical job")
-    )
-    private val paceValues = listOf(0.25, 0.5, 0.75, 1.0)
+    private val activityOptions = ActivityLevel.entries.map { level ->
+        when (level) {
+            ActivityLevel.SEDENTARY -> Triple(level.label, "🛋️", "Little or no exercise (0–1 days/week)")
+            ActivityLevel.LIGHT -> Triple(level.label, "🚶", "Light exercise (1–2 days/week)")
+            ActivityLevel.MODERATE -> Triple(level.label, "🚴", "Moderate exercise (3–5 days/week)")
+            ActivityLevel.ACTIVE -> Triple(level.label, "🏃", "Hard exercise (6–7 days/week)")
+            ActivityLevel.VERY_ACTIVE ->
+                Triple(level.label, "🏆", "Very intense exercise or physical job")
+        }
+    }
+    private val paceValues = CalorieCalculator.PACE_PRESETS
 
     private val weightLabels: Array<String> = Array(
         ((ProfileLimits.WEIGHT_MAX - ProfileLimits.WEIGHT_MIN) / WEIGHT_STEP).roundToInt() + 1
@@ -109,8 +114,8 @@ class OnboardingActivity : AppCompatActivity() {
         padForSystemBars()
 
         bindViews()
-        cardMale.setOnClickListener { viewModel.setGender("Male") }
-        cardFemale.setOnClickListener { viewModel.setGender("Female") }
+        cardMale.setOnClickListener { viewModel.setGender(Genders.MALE) }
+        cardFemale.setOnClickListener { viewModel.setGender(Genders.FEMALE) }
         setupPickers()
         activityRows = addOptionRows(findViewById(R.id.llActivityOptions), activityOptions) { index ->
             viewModel.setActivityLevel(activityOptions[index].first)
@@ -242,10 +247,10 @@ class OnboardingActivity : AppCompatActivity() {
     // ---------- Rendering ----------
 
     private fun render(state: OnboardingUiState) {
-        setCardSelected(cardMale, state.gender == "Male")
-        setCardSelected(cardFemale, state.gender == "Female")
-        tvMaleCheck.visibility = if (state.gender == "Male") View.VISIBLE else View.INVISIBLE
-        tvFemaleCheck.visibility = if (state.gender == "Female") View.VISIBLE else View.INVISIBLE
+        setCardSelected(cardMale, state.gender == Genders.MALE)
+        setCardSelected(cardFemale, state.gender == Genders.FEMALE)
+        tvMaleCheck.visibility = if (state.gender == Genders.MALE) View.VISIBLE else View.INVISIBLE
+        tvFemaleCheck.visibility = if (state.gender == Genders.FEMALE) View.VISIBLE else View.INVISIBLE
 
         activityRows.forEachIndexed { i, row ->
             setRowSelected(row, activityOptions[i].first == state.activityLevel)
@@ -263,21 +268,15 @@ class OnboardingActivity : AppCompatActivity() {
         setCardSelected(cardLose, state.goalType == GOAL_LOSE)
         setCardSelected(cardMaintain, state.goalType == GOAL_MAINTAIN)
         setCardSelected(cardGain, state.goalType == GOAL_GAIN)
-        llPaceSection.visibility = if (state.hasPace) View.VISIBLE else View.GONE
-        tvMaintainHint.visibility = if (state.goalType == GOAL_MAINTAIN) View.VISIBLE else View.GONE
+        llPaceSection.isVisible = state.hasPace
+        tvMaintainHint.isVisible = state.goalType == GOAL_MAINTAIN
 
         val selected =
             if (state.customPaceChosen) paceValues.size else paceValues.indexOf(state.presetPace)
         paceRows.forEachIndexed { i, row -> setRowSelected(row, i == selected) }
-        llCustomPace.visibility = if (state.customPaceChosen) View.VISIBLE else View.GONE
+        llCustomPace.isVisible = state.customPaceChosen
 
-        val plan = state.plan
-        when {
-            !state.hasPace -> tvPaceFeedback.visibility = View.GONE
-            state.pace == null -> tvPaceFeedback.showPaceRangeError()
-            plan == null -> tvPaceFeedback.visibility = View.GONE
-            else -> tvPaceFeedback.showPaceFeedback(plan)
-        }
+        tvPaceFeedback.showPace(state.hasPace, state.pace, state.plan)
     }
 
     private fun renderSummary(plan: GoalPlan) {
@@ -289,7 +288,7 @@ class OnboardingActivity : AppCompatActivity() {
         llSumPaceRow.visibility = if (plan.goalType == GOAL_MAINTAIN) View.GONE else View.VISIBLE
         tvSumPace.text = "${formatNumber(plan.weeklySpeed)} kg/week"
 
-        tvSumNote.visibility = if (plan.belowFloor) View.VISIBLE else View.GONE
+        tvSumNote.isVisible = plan.belowFloor
         tvSumNote.text = "Your target is below the ${formatInt(plan.floorKcal)} kcal " +
             "minimum Mealzy recommends. ${WeightLossWarning.NNC_NOTE} " +
             "Consider consulting a doctor or registered nutritionist-dietitian."
@@ -300,7 +299,7 @@ class OnboardingActivity : AppCompatActivity() {
         findViewById<View>(R.id.svInfos).scrollTo(0, 0) // each page starts at the top
 
         pages.forEachIndexed { i, page ->
-            page.visibility = if (i == step.ordinal) View.VISIBLE else View.GONE
+            page.isVisible = i == step.ordinal
         }
         pages[step.ordinal].alpha = 0f
         pages[step.ordinal].animate().alpha(1f).setDuration(200).start()
@@ -311,7 +310,7 @@ class OnboardingActivity : AppCompatActivity() {
 
         val first = step == Step.GENDER
         val last = step == Step.SUMMARY
-        tvGoBack.visibility = if (last) View.VISIBLE else View.GONE
+        tvGoBack.isVisible = last
         btnBack.visibility = if (first) View.INVISIBLE else View.VISIBLE
         backCallback.isEnabled = !first
         btnNext.text = if (last) "Finish" else "Next  →"
@@ -363,10 +362,10 @@ class OnboardingActivity : AppCompatActivity() {
             row.findViewById<TextView>(R.id.tvOptTitle).text = title
 
             val tvIcon = row.findViewById<TextView>(R.id.tvOptIcon)
-            if (icon == null) tvIcon.visibility = View.GONE else tvIcon.text = icon
+            if (icon == null) tvIcon.isVisible = false else tvIcon.text = icon
 
             val tvSub = row.findViewById<TextView>(R.id.tvOptSub)
-            if (sub == null) tvSub.visibility = View.GONE else tvSub.text = sub
+            if (sub == null) tvSub.isVisible = false else tvSub.text = sub
 
             row.setOnClickListener { onPick(index) }
             container.addView(row)

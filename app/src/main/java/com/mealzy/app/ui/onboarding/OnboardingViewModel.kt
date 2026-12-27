@@ -30,8 +30,7 @@ data class OnboardingUiState(
     val customPaceText: String = "",
     val saving: Boolean = false
 ) {
-    val hasPace: Boolean
-        get() = goalType == CalorieCalculator.GOAL_LOSE || goalType == CalorieCalculator.GOAL_GAIN
+    val hasPace: Boolean get() = CalorieCalculator.needsPace(goalType)
 
     /** Null when the custom pace is empty or outside the allowed range. */
     val pace: Double?

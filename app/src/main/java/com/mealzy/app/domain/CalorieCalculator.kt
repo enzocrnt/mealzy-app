@@ -15,6 +15,22 @@ data class PaceCheck(
     val safePace: Double
 )
 
+/** Stored in Firestore. */
+object Genders {
+    const val MALE = "Male"
+    const val FEMALE = "Female"
+    val ALL = listOf(MALE, FEMALE)
+}
+
+/** Activity levels from least to most active. [label] is stored in Firestore. */
+enum class ActivityLevel(val label: String, val multiplier: Double) {
+    SEDENTARY("Sedentary", 1.2),
+    LIGHT("Lightly Active", 1.375),
+    MODERATE("Moderately Active", 1.55),
+    ACTIVE("Active", 1.725),
+    VERY_ACTIVE("Very Active", 1.9)
+}
+
 object CalorieCalculator {
 
     const val KCAL_PER_KG_WEEK = 1100.0 // ~7700 kcal per kg / 7 days
@@ -24,30 +40,28 @@ object CalorieCalculator {
     // Allowed range for any pace, preset or custom (kg/week)
     const val PACE_MIN = 0.1
     const val PACE_MAX = 1.0
+    val PACE_PRESETS = listOf(0.25, 0.5, 0.75, 1.0)
 
     // Values stored in Firestore as goalType
     const val GOAL_LOSE = "Lose Weight"
     const val GOAL_MAINTAIN = "Maintain Weight"
     const val GOAL_GAIN = "Gain Weight"
 
-    fun floorFor(gender: String): Int = if (gender == "Male") FLOOR_MALE else FLOOR_FEMALE
+    val GOAL_TYPES = listOf(GOAL_LOSE, GOAL_MAINTAIN, GOAL_GAIN)
+
+    fun needsPace(goalType: String?): Boolean = goalType == GOAL_LOSE || goalType == GOAL_GAIN
+
+    fun floorFor(gender: String): Int = if (gender == Genders.MALE) FLOOR_MALE else FLOOR_FEMALE
 
     /** Mifflin-St Jeor: +5 for Male, -161 for Female. */
     fun bmr(gender: String, weightKg: Double, heightCm: Double, age: Int): Double {
         val base = 10 * weightKg + 6.25 * heightCm - 5 * age
-        return base + if (gender == "Male") 5 else -161
+        return base + if (gender == Genders.MALE) 5 else -161
     }
 
     fun tdee(bmr: Double, activityLevel: String): Double {
-        val multiplier = when (activityLevel) {
-            "Sedentary" -> 1.2
-            "Lightly Active" -> 1.375
-            "Moderately Active" -> 1.55
-            "Active" -> 1.725
-            "Very Active" -> 1.9
-            else -> 1.2
-        }
-        return bmr * multiplier
+        val level = ActivityLevel.entries.find { it.label == activityLevel } ?: ActivityLevel.SEDENTARY
+        return bmr * level.multiplier
     }
 
     /** Fastest weight-loss pace (kg/week) that keeps the target at or above the floor, rounded down to 2 decimals. */

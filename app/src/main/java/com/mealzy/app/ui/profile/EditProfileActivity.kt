@@ -3,41 +3,44 @@ package com.mealzy.app.ui.profile
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.ArrayRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.mealzy.app.R
 import com.mealzy.app.data.UserProfile
+import com.mealzy.app.domain.ActivityLevel
 import com.mealzy.app.domain.CalorieCalculator
+import com.mealzy.app.domain.Genders
 import com.mealzy.app.domain.GoalPlanner
 import com.mealzy.app.domain.ProfileLimits
+import com.mealzy.app.domain.formatNumber
+import com.mealzy.app.domain.toDecimalOrNull
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.common.AppDialog
 import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.WeightLossWarning
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.formatInt
-import com.mealzy.app.ui.common.formatNumber
 import com.mealzy.app.ui.common.paceRangeMessage
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
-import com.mealzy.app.ui.common.showPaceFeedback
-import com.mealzy.app.ui.common.showPaceRangeError
+import com.mealzy.app.ui.common.showPace
 import kotlin.math.abs
 
 class EditProfileActivity : AppCompatActivity() {
 
     private val viewModel by screenViewModel { EditProfileViewModel(it.users) }
 
-    // Same order as the first four items of @array/speed_options; the fifth item is "Custom pace".
-    private val speedValues = doubleArrayOf(0.25, 0.5, 0.75, 1.0)
+    private val speedValues = CalorieCalculator.PACE_PRESETS // followed by "Custom pace"
     private val customIndex = speedValues.size
+    private val activityLabels = ActivityLevel.entries.map { it.label }
 
     private lateinit var etName: EditText
     private lateinit var etAge: EditText
@@ -73,6 +76,11 @@ class EditProfileActivity : AppCompatActivity() {
 
         findViewById<ImageButton>(R.id.btnEditBack).setOnClickListener { finish() }
         btnSave.setOnClickListener { viewModel.save(readForm()) }
+
+        spGender.fill(Genders.ALL)
+        spActivity.fill(activityLabels)
+        spGoal.fill(CalorieCalculator.GOAL_TYPES)
+        spSpeed.fill(speedValues.map { "${formatNumber(it)} kg per week" } + "Custom pace")
 
         // Anything that changes the maintenance calories or the pace refreshes the live message.
         etAge.doAfterTextChanged { refreshPace() }
@@ -117,11 +125,9 @@ class EditProfileActivity : AppCompatActivity() {
         profile.weightKg?.let { etWeight.setText(formatNumber(it)) }
         profile.heightCm?.let { etHeight.setText(formatNumber(it)) }
 
-        spGender.setSelection(indexInArray(R.array.gender_options, profile.gender))
-        spActivity.setSelection(indexInArray(R.array.activity_options, profile.activityLevel))
-        spGoal.setSelection(
-            indexInArray(R.array.goal_options, profile.goalType ?: CalorieCalculator.GOAL_MAINTAIN)
-        )
+        spGender.select(Genders.ALL, profile.gender)
+        spActivity.select(activityLabels, profile.activityLevel)
+        spGoal.select(CalorieCalculator.GOAL_TYPES, profile.goalType ?: CalorieCalculator.GOAL_MAINTAIN)
 
         val pace = profile.weeklySpeed?.takeIf { it > 0 } ?: DEFAULT_PACE
         val preset = speedValues.indexOfFirst { abs(it - pace) < 0.001 }
@@ -129,15 +135,21 @@ class EditProfileActivity : AppCompatActivity() {
         if (preset < 0) etCustomPace.setText(formatNumber(pace))
     }
 
-    private fun indexInArray(@ArrayRes arrayId: Int, value: String?): Int =
-        resources.getStringArray(arrayId).indexOf(value).coerceAtLeast(0)
+    private fun Spinner.fill(options: List<String>) {
+        adapter = ArrayAdapter(this@EditProfileActivity, android.R.layout.simple_spinner_item, options)
+            .apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+    }
+
+    /** Selects [value], or the first option when it is not one of them. */
+    private fun Spinner.select(options: List<String>, value: String?) =
+        setSelection(options.indexOf(value).coerceAtLeast(0))
 
     private fun readForm() = ProfileForm(
         name = etName.text.toString(),
         gender = spGender.selectedItem.toString(),
         age = etAge.text.toString().trim().toIntOrNull(),
-        heightCm = etHeight.text.toString().trim().toDoubleOrNull(),
-        weightKg = etWeight.text.toString().trim().toDoubleOrNull(),
+        heightCm = etHeight.text.toString().toDecimalOrNull(),
+        weightKg = etWeight.text.toString().toDecimalOrNull(),
         activityLevel = spActivity.selectedItem.toString(),
         goalType = spGoal.selectedItem.toString(),
         pace = speedValues.getOrNull(spSpeed.selectedItemPosition)
@@ -147,17 +159,10 @@ class EditProfileActivity : AppCompatActivity() {
     /** Live message under the pace: what it gives, or why it is risky or not allowed. */
     private fun refreshPace() {
         val form = readForm()
-        llPace.visibility = if (form.hasPace) View.VISIBLE else View.GONE
-        etCustomPace.visibility =
-            if (spSpeed.selectedItemPosition == customIndex) View.VISIBLE else View.GONE
+        llPace.isVisible = form.hasPace
+        etCustomPace.isVisible = spSpeed.selectedItemPosition == customIndex
 
-        val plan = form.plan()
-        when {
-            !form.hasPace -> tvPaceInfo.visibility = View.GONE
-            form.pace == null -> tvPaceInfo.showPaceRangeError()
-            plan == null -> tvPaceInfo.visibility = View.GONE
-            else -> tvPaceInfo.showPaceFeedback(plan)
-        }
+        tvPaceInfo.showPace(form.hasPace, form.pace, form.plan())
     }
 
     // ---------- Results ----------

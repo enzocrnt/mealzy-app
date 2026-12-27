@@ -10,13 +10,13 @@ import androidx.appcompat.app.AppCompatActivity
 import com.mealzy.app.R
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.domain.CalorieCalculator
+import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.auth.LoginActivity
 import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.BottomNav
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.formatInt
-import com.mealzy.app.ui.common.formatNumber
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
 import com.mealzy.app.ui.history.HistoryActivity

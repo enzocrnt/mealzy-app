@@ -13,12 +13,11 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.mealzy.app.R
 import com.mealzy.app.data.Meal
 import com.mealzy.app.data.MealTypes
+import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.ui.common.FoodIcons
 import com.mealzy.app.ui.common.formatInt
-import com.mealzy.app.ui.common.formatNumber
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import com.mealzy.app.ui.common.formatWeekday
+import com.mealzy.app.ui.common.parseDateOrNull
 import kotlin.math.roundToInt
 
 /** Edits one meal's name, type and calories. Stays open until the change is saved. */
@@ -53,9 +52,8 @@ class EditMealSheet(
         openFully()
 
         view.findViewById<TextView>(R.id.tvEditIcon).text = FoodIcons.emojiFor(meal.name)
-        view.findViewById<TextView>(R.id.tvEditDate).text = runCatching {
-            LocalDate.parse(meal.date).format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.ENGLISH))
-        }.getOrDefault(meal.date)
+        view.findViewById<TextView>(R.id.tvEditDate).text =
+            parseDateOrNull(meal.date)?.let(::formatWeekday) ?: meal.date
         view.findViewById<TextView>(R.id.tvEditStatus).text =
             if (meal.isConsumed) "Consumed ✓" else "Planned"
         etName.setText(meal.name)

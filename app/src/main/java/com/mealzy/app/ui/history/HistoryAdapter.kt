@@ -12,7 +12,7 @@ import com.mealzy.app.R
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.formatShortDate
-import java.time.LocalDate
+import com.mealzy.app.ui.common.parseDateOrNull
 
 class HistoryAdapter(
     private val onDayClick: (DayTotal) -> Unit
@@ -22,6 +22,7 @@ class HistoryAdapter(
     private var goal: Int = UserProfile.DEFAULT_CALORIE_GOAL
 
     fun submit(list: List<DayTotal>, dailyGoal: Int) {
+        if (list == items && dailyGoal == goal) return
         items = list
         goal = dailyGoal
         notifyDataSetChanged()
@@ -43,7 +44,7 @@ class HistoryAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val day = items[position]
 
-        holder.date.text = runCatching { formatShortDate(LocalDate.parse(day.date)) }.getOrDefault(day.date)
+        holder.date.text = parseDateOrNull(day.date)?.let(::formatShortDate) ?: day.date
 
         holder.meals.text = if (day.mealCount == 1) "1 meal logged" else "${day.mealCount} meals logged"
         holder.kcal.text = "${formatInt(day.kcal)} / ${formatInt(goal)} kcal"

@@ -31,7 +31,7 @@ data class ProfileForm(
     /** Null when the typed pace is outside the allowed range. */
     val pace: Double?
 ) {
-    val hasPace: Boolean get() = goalType != CalorieCalculator.GOAL_MAINTAIN
+    val hasPace: Boolean get() = CalorieCalculator.needsPace(goalType)
 
     /** The goal this form gives, or null while something needed for it is missing. */
     fun plan(): GoalPlan? {

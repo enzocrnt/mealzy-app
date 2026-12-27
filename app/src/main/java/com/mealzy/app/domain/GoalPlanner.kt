@@ -34,7 +34,7 @@ object GoalPlanner {
             CalorieCalculator.bmr(body.gender, body.weightKg, body.heightCm, body.age),
             body.activityLevel
         )
-        val speed = if (goalType == CalorieCalculator.GOAL_MAINTAIN) 0.0 else pace
+        val speed = if (CalorieCalculator.needsPace(goalType)) pace else 0.0
         val check = CalorieCalculator.checkPace(body.gender, maintenance, goalType, speed)
         return GoalPlan(
             body = body,
@@ -50,6 +50,6 @@ object GoalPlanner {
     }
 
     /** The pace typed by the user, or null when it is not a number in the allowed range. */
-    fun parsePace(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
+    fun parsePace(text: String): Double? = text.toDecimalOrNull()
         ?.takeIf { it in CalorieCalculator.PACE_MIN..CalorieCalculator.PACE_MAX }
 }

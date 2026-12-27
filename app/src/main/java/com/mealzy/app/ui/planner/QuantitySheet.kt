@@ -12,7 +12,7 @@ import com.mealzy.app.data.FoodItem
 import com.mealzy.app.data.PER_100_G
 import com.mealzy.app.domain.Portion
 import com.mealzy.app.ui.common.formatInt
-import com.mealzy.app.ui.common.formatNumber
+import com.mealzy.app.domain.formatNumber
 
 /** Asks how much of [food] is eaten, with live calories. */
 class QuantitySheet(

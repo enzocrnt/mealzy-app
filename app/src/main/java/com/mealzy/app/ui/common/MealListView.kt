@@ -9,6 +9,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import com.mealzy.app.R
 import com.mealzy.app.data.Meal
 import com.mealzy.app.data.MealTypes
@@ -92,15 +93,15 @@ class MealListView(
         }
 
         if (manage) {
-            consume.visibility = View.GONE
-            edit.visibility = View.VISIBLE
-            delete.visibility = View.VISIBLE
+            consume.isVisible = false
+            edit.isVisible = true
+            delete.isVisible = true
             edit.setOnClickListener { onEdit(meal) }
             delete.setOnClickListener { onDelete(meal) }
         } else {
-            edit.visibility = View.GONE
-            delete.visibility = View.GONE
-            consume.visibility = View.VISIBLE
+            edit.isVisible = false
+            delete.isVisible = false
+            consume.isVisible = true
 
             if (meal.isConsumed) {
                 consume.text = "Consumed ✓"

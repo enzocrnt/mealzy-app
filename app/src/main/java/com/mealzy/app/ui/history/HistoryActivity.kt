@@ -2,12 +2,12 @@ package com.mealzy.app.ui.history
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mealzy.app.R
@@ -42,8 +42,8 @@ class HistoryActivity : AppCompatActivity() {
         collectWhileStarted(viewModel.state) { state ->
             state.days?.let { adapter.submit(it, state.goal) }
             tvEmpty.text = getString(R.string.history_empty, state.windowDays)
-            tvEmpty.visibility = if (state.days?.isEmpty() == true) View.VISIBLE else View.GONE
-            btnOlder.visibility = if (state.hasOlder) View.VISIBLE else View.GONE
+            tvEmpty.isVisible = state.days?.isEmpty() == true
+            btnOlder.isVisible = state.hasOlder
             btnOlder.isEnabled = !state.loading
         }
         collectWhileStarted(viewModel.loadErrors) { e ->

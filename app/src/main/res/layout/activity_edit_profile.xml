@@ -124,8 +124,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="20dp"
-                    android:backgroundTint="#648F0B"
-                    android:entries="@array/gender_options" />
+                    android:backgroundTint="#648F0B" />
 
                 <!-- Body Information -->
                 <TextView
@@ -195,8 +194,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="16dp"
-                    android:backgroundTint="#648F0B"
-                    android:entries="@array/goal_options" />
+                    android:backgroundTint="#648F0B" />
 
                 <!-- Pace (hidden when the goal is Maintain Weight) -->
                 <LinearLayout
@@ -219,8 +217,7 @@
                         android:layout_height="52dp"
                         android:layout_marginTop="7dp"
                         android:layout_marginBottom="12dp"
-                        android:backgroundTint="#648F0B"
-                        android:entries="@array/speed_options" />
+                        android:backgroundTint="#648F0B" />
 
                     <EditText
                         android:id="@+id/etEditCustomPace"
@@ -247,22 +244,6 @@
                         android:textSize="13sp"
                         android:visibility="gone" />
 
-                    <Button
-                        android:id="@+id/btnEditSafePace"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginBottom="12dp"
-                        android:backgroundTint="#E3FFA0"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:stateListAnimator="@null"
-                        android:text="Use fastest safe pace"
-                        android:textAllCaps="false"
-                        android:textColor="#26351F"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:visibility="gone"
-                        app:cornerRadius="22dp" />
                 </LinearLayout>
 
                 <!-- Activity Information -->
@@ -289,8 +270,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
-                    android:backgroundTint="#648F0B"
-                    android:entries="@array/activity_options" />
+                    android:backgroundTint="#648F0B" />
 
                 <Button
                     android:id="@+id/btnSaveProfile"

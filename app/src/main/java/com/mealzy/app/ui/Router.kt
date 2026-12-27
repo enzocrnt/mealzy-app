@@ -18,10 +18,6 @@ import kotlinx.coroutines.launch
 /** Sends the user to login, onboarding or Home, depending on their account. */
 object Router {
 
-    fun route(activity: ComponentActivity) {
-        activity.lifecycleScope.launch { open(activity) }
-    }
-
     /** False, after opening the login screen, when nobody is signed in. */
     fun requireSignIn(activity: ComponentActivity): Boolean {
         val signedIn = activity.container.auth.isSignedIn
@@ -56,7 +52,7 @@ object Router {
             title = "Can't reach Mealzy",
             message = "Check your internet connection and try again.",
             cancelText = "Log out",
-            onRetry = { route(activity) },
+            onRetry = { activity.lifecycleScope.launch { open(activity) } },
             onCancel = {
                 activity.container.auth.signOut()
                 goTo(activity, LoginActivity::class.java)

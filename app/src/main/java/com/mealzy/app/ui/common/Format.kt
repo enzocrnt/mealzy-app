@@ -7,11 +7,8 @@ import java.util.Locale
 /** 1500 -> "1,500" */
 fun formatInt(n: Int): String = String.format(Locale.US, "%,d", n)
 
-/** At most two decimals: 1.0 -> "1", 0.5 -> "0.5", 0.25 -> "0.25" */
-fun formatNumber(v: Double): String =
-    String.format(Locale.US, "%.2f", v).trimEnd('0').trimEnd('.')
-
 private val fullDate = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
+private val weekday = DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.ENGLISH)
 private val shortDate = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
 private val shortDateYear = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH)
 
@@ -27,3 +24,10 @@ fun dayLabel(date: LocalDate, today: LocalDate): String = when {
     date.year == today.year -> date.format(shortDate)
     else -> formatShortDate(date)
 }
+
+/** "Thursday, Dec 10" */
+fun formatWeekday(date: LocalDate): String = date.format(weekday)
+
+/** Reads a stored "yyyy-MM-dd" date. */
+fun parseDateOrNull(text: String?): LocalDate? =
+    text?.let { runCatching { LocalDate.parse(it) }.getOrNull() }

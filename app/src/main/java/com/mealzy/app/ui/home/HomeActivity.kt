@@ -9,6 +9,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import com.mealzy.app.R
 import com.mealzy.app.data.Meal
 import com.mealzy.app.ui.Router
@@ -22,6 +23,7 @@ import com.mealzy.app.ui.common.dayLabel
 import com.mealzy.app.ui.common.formatFullDate
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.padForSystemBars
+import com.mealzy.app.ui.common.parseDateOrNull
 import com.mealzy.app.ui.common.screenViewModel
 import com.mealzy.app.ui.planner.PlannerActivity
 import java.time.LocalDate
@@ -32,9 +34,7 @@ class HomeActivity : AppCompatActivity() {
 
     // Optional "date" extra (yyyy-MM-dd), e.g. from History; defaults to today.
     private val viewModel by screenViewModel {
-        val date = intent.getStringExtra("date")
-            ?.let { text -> runCatching { LocalDate.parse(text) }.getOrNull() }
-        HomeViewModel(it.meals, it.users, date)
+        HomeViewModel(it.meals, it.users, parseDateOrNull(intent.getStringExtra("date")))
     }
 
     private val quotes = listOf(
@@ -137,7 +137,7 @@ class HomeActivity : AppCompatActivity() {
 
         tvGreeting.text = "Hi, ${day.firstName} 👋"
         mealList.submit(day.meals, state.canConsume)
-        llPlanEmpty.visibility = if (day.meals.isEmpty()) View.VISIBLE else View.GONE
+        llPlanEmpty.isVisible = day.meals.isEmpty()
 
         txtCalorieGoal.text = "${formatInt(day.goal)} kcal"
         txtTotalCalories.text = formatInt(day.consumedKcal)

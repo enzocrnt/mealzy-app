@@ -17,7 +17,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.mealzy.app.R
 import com.mealzy.app.data.Meal
-import com.mealzy.app.data.MealRepository
+import com.mealzy.app.data.MealCallbacks
 import com.mealzy.app.data.MealStatus
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.common.AppDialog
@@ -205,7 +205,7 @@ class HomeActivity : AppCompatActivity() {
 
                 val goal = (userDoc.get("dailyCalorieGoal") as? Number)?.toInt() ?: 2000
 
-                MealRepository.loadMealsForDate(
+                MealCallbacks.loadMealsForDate(
                     uid = user.uid,
                     date = requestedDate.toString(),
                     onResult = { meals ->
@@ -253,7 +253,7 @@ class HomeActivity : AppCompatActivity() {
     // ---------- Consume a planned meal ----------
 
     private fun consume(meal: Meal) {
-        MealRepository.consumeMeal(meal.id) { result ->
+        MealCallbacks.consumeMeal(meal.id) { result ->
             result.onSuccess {
                 AppToast.success(this, "Consumed ${meal.name}")
                 refresh()

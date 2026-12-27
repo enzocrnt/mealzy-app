@@ -1,0 +1,54 @@
+package com.mealzy.app.data
+
+import java.io.IOException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class UsdaFoodParserTest {
+
+    private fun food(name: String, vararg nutrients: String) =
+        """{"description":"$name","foodNutrients":[${nutrients.joinToString(",")}]}"""
+
+    private fun nutrient(number: String, unit: String, value: String) =
+        """{"nutrientNumber":"$number","unitName":"$unit","value":$value}"""
+
+    private fun parse(vararg foods: String) =
+        UsdaFoodParser.parse("""{"foods":[${foods.joinToString(",")}]}""")
+
+    @Test
+    fun readsNameAndRoundedCalories() {
+        assertEquals(
+            listOf(FoodItem("Rice, white, cooked (100 g)", 130)),
+            parse(food("Rice, white, cooked", nutrient("208", "KCAL", "129.6")))
+        )
+    }
+
+    @Test
+    fun ignoresKilojoulesAndPrefersTheStandardEnergyValue() {
+        val energy = arrayOf(
+            nutrient("958", "KCAL", "99"), nutrient("208", "kJ", "544"), nutrient("208", "KCAL", "130")
+        )
+        assertEquals(130, parse(food("Rice", *energy)).single().kcal)
+        assertEquals(99, parse(food("Rice", energy[0], energy[1])).single().kcal)
+    }
+
+    @Test
+    fun makesAllCapsNamesReadable() {
+        assertEquals("Banana, raw (100 g)", parse(food("BANANA, RAW", nutrient("208", "KCAL", "89"))).single().name)
+    }
+
+    @Test
+    fun skipsFoodsWithoutANameOrCalories() {
+        assertEquals(
+            emptyList<FoodItem>(),
+            parse(food("Water", nutrient("208", "KCAL", "0")), food("Unknown"), food("", nutrient("208", "KCAL", "50")))
+        )
+    }
+
+    @Test
+    fun handlesUnexpectedAnswers() {
+        assertEquals(emptyList<FoodItem>(), UsdaFoodParser.parse("{}"))
+        assertThrows(IOException::class.java) { UsdaFoodParser.parse("<html>Too busy</html>") }
+    }
+}

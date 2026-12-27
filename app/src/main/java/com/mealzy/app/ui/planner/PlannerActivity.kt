@@ -39,7 +39,7 @@ import com.mealzy.app.data.FoodApiRepository
 import com.mealzy.app.data.FoodItem
 import com.mealzy.app.data.FoodRepository
 import com.mealzy.app.data.Meal
-import com.mealzy.app.data.MealRepository
+import com.mealzy.app.data.MealCallbacks
 import com.mealzy.app.data.MealStatus
 import com.mealzy.app.data.NetworkUtils
 import com.mealzy.app.domain.MealLimits
@@ -542,7 +542,7 @@ class PlannerActivity : AppCompatActivity() {
 
     private fun refreshPlanned() {
         val requestedDate = selectedDate
-        MealRepository.getMealsForDate(
+        MealCallbacks.getMealsForDate(
             date = requestedDate.toString(),
             onResult = { meals ->
                 // Ignore stale responses if the user already switched days.
@@ -584,7 +584,7 @@ class PlannerActivity : AppCompatActivity() {
     }
 
     private fun deleteMeal(meal: Meal) {
-        MealRepository.deleteMeal(meal.id) { result ->
+        MealCallbacks.deleteMeal(meal.id) { result ->
             result.onSuccess {
                 AppToast.success(this, "Meal deleted")
                 refreshPlanned()
@@ -719,7 +719,7 @@ class PlannerActivity : AppCompatActivity() {
             if (name.isEmpty()) return@setOnClickListener
 
             btnSave.isEnabled = false
-            MealRepository.updateMealDetails(meal.id, name, kcal, type) { result ->
+            MealCallbacks.updateMealDetails(meal.id, name, kcal, type) { result ->
                 result.onSuccess {
                     AppToast.success(this, "Meal updated")
                     refreshPlanned()
@@ -767,7 +767,7 @@ class PlannerActivity : AppCompatActivity() {
             status = MealStatus.PLANNED
         )
 
-        MealRepository.addMeal(meal) { result ->
+        MealCallbacks.addMeal(meal) { result ->
             isSaving = false
             result.onSuccess {
                 AppToast.success(this, "Planned $name for $selectedType")

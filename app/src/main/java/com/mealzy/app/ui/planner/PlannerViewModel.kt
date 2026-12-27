@@ -9,6 +9,7 @@ import com.mealzy.app.data.MealRepository
 import com.mealzy.app.data.MealStatus
 import com.mealzy.app.data.MealTypes
 import com.mealzy.app.data.OnlineFoodSource
+import com.mealzy.app.domain.Macros
 import com.mealzy.app.domain.MealLimits
 import com.mealzy.app.ui.common.attempt
 import com.mealzy.app.ui.common.orNullOnError
@@ -137,7 +138,7 @@ class PlannerViewModel(
 
     // ---------- Changing meals ----------
 
-    fun plan(name: String, kcal: Int) {
+    fun plan(name: String, kcal: Int, macros: Macros? = null) {
         if (saving) return
         saving = true
         val meal = Meal(
@@ -145,7 +146,8 @@ class PlannerViewModel(
             mealType = _state.value.mealType,
             name = name.take(MealLimits.NAME_LENGTH),
             kcal = kcal,
-            status = MealStatus.PLANNED
+            status = MealStatus.PLANNED,
+            macros = macros
         )
         viewModelScope.launch {
             val result = attempt { meals.add(meal) }
@@ -159,7 +161,10 @@ class PlannerViewModel(
     fun update(meal: Meal, name: String, kcal: Int, mealType: String) {
         viewModelScope.launch {
             val result = attempt {
-                meals.update(meal.id, name.trim().take(MealLimits.NAME_LENGTH), kcal, mealType)
+                meals.update(
+                    meal.id, name.trim().take(MealLimits.NAME_LENGTH), kcal, mealType,
+                    macros = meal.macrosFor(kcal)
+                )
             }
             _events.send(
                 result.fold({ PlannerEvent.Updated(meal.id) }, { PlannerEvent.UpdateFailed(meal.id, it) })

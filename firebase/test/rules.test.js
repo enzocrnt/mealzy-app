@@ -50,6 +50,7 @@ test('a user can plan, query, edit, consume and delete their meals', async () =>
   await assertSucceeds(setDoc(doc(db, 'users/ana/meals/m2'), meal));
   await assertSucceeds(getDocs(query(collection(db, 'users/ana/meals'), where('date', '==', meal.date))));
   await assertSucceeds(updateDoc(anaMeal(db), { name: 'Sinigang', kcal: 260, mealType: 'Dinner' }));
+  await assertSucceeds(updateDoc(anaMeal(db), { protein: 12.5, carbs: 30, fat: 0 }));
   await assertSucceeds(updateDoc(anaMeal(db), { status: 'consumed' }));
   await assertSucceeds(deleteDoc(anaMeal(db)));
 });
@@ -87,7 +88,8 @@ test('weight-loss goals need an adult and at least 800 kcal', async () => {
 
 test('invalid meals are rejected', async () => {
   const ref = doc(dbOf('ana'), 'users/ana/meals/m2');
-  for (const bad of [{ kcal: 0 }, { kcal: 1.5 }, { name: '' }, { date: 'today' }, { mealType: 'Brunch' }, { status: 'x' }]) {
+  for (const bad of [{ kcal: 0 }, { kcal: 1.5 }, { name: '' }, { date: 'today' }, { mealType: 'Brunch' }, { status: 'x' },
+    { protein: -1 }, { carbs: '12' }, { fat: 100001 }]) {
     await assertFails(setDoc(ref, { ...meal, ...bad }));
   }
 });

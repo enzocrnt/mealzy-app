@@ -6,6 +6,7 @@ import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.snapshots
+import com.mealzy.app.domain.Macros
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -27,7 +28,8 @@ interface MealRepository {
     /** Saves [meal] under a new id; [Meal.id] is ignored. */
     suspend fun add(meal: Meal)
 
-    suspend fun update(id: String, name: String, kcal: Int, mealType: String)
+    /** A null [macros] leaves the stored ones as they are. */
+    suspend fun update(id: String, name: String, kcal: Int, mealType: String, macros: Macros?)
 
     /** Setting the status twice changes nothing, so a double tap can't count a meal twice. */
     suspend fun markConsumed(id: String)
@@ -68,12 +70,16 @@ class FirestoreMealRepository(
                 "kcal" to meal.kcal,
                 "createdAt" to meal.createdAt,
                 "status" to meal.status
-            )
+            ) + meal.macros.toFields()
         )
     )
 
-    override suspend fun update(id: String, name: String, kcal: Int, mealType: String) = writes.await(
-        meals().document(id).update(mapOf("name" to name, "kcal" to kcal, "mealType" to mealType))
+    override suspend fun update(
+        id: String, name: String, kcal: Int, mealType: String, macros: Macros?
+    ) = writes.await(
+        meals().document(id).update(
+            mapOf("name" to name, "kcal" to kcal, "mealType" to mealType) + macros.toFields()
+        )
     )
 
     override suspend fun markConsumed(id: String) =
@@ -88,6 +94,19 @@ class FirestoreMealRepository(
         name = getString("name").orEmpty(),
         kcal = (get("kcal") as? Number)?.toInt() ?: 0,
         createdAt = getTimestamp("createdAt") ?: Timestamp(0, 0),
-        status = getString("status") ?: MealStatus.CONSUMED // meals from before planning existed
+        status = getString("status") ?: MealStatus.CONSUMED, // meals from before planning existed
+        macros = toMacros()
     )
+
+    private fun DocumentSnapshot.toMacros(): Macros? {
+        fun grams(field: String) = (get(field) as? Number)?.toDouble()
+        return Macros(
+            protein = grams("protein") ?: return null,
+            carbs = grams("carbs") ?: return null,
+            fat = grams("fat") ?: return null
+        )
+    }
+
+    private fun Macros?.toFields(): Map<String, Any> =
+        if (this == null) emptyMap() else mapOf("protein" to protein, "carbs" to carbs, "fat" to fat)
 }

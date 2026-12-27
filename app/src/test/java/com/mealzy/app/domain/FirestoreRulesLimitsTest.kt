@@ -28,6 +28,9 @@ class FirestoreRulesLimitsTest {
     fun mealLimits_matchTheRules() {
         assertRule("data.name.size() <= ${MealLimits.NAME_LENGTH}")
         assertRule("data.kcal <= ${MealLimits.KCAL_MAX}")
+        for (macro in listOf("protein", "carbs", "fat")) {
+            assertRule("optionalNumber(data, '$macro', 0, ${MealLimits.MACRO_MAX})")
+        }
     }
 
     @Test

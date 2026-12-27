@@ -46,6 +46,9 @@ service cloud.firestore {
         && data.mealType in ['Breakfast', 'Lunch', 'Dinner', 'Snacks']
         && data.name is string && data.name.size() > 0 && data.name.size() <= 500
         && data.kcal is int && data.kcal > 0 && data.kcal <= 1000000
+        && optionalNumber(data, 'protein', 0, 100000)
+        && optionalNumber(data, 'carbs', 0, 100000)
+        && optionalNumber(data, 'fat', 0, 100000)
         && data.get('status', 'consumed') in ['planned', 'consumed'];
     }
 

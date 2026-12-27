@@ -11,6 +11,7 @@ import com.mealzy.app.data.OnlineFoodSource
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.data.UserRepository
 import com.mealzy.app.domain.GoalPlan
+import com.mealzy.app.domain.Macros
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -113,8 +114,11 @@ class FakeMeals : MealRepository {
 
     override suspend fun add(meal: Meal) = write { it + meal.copy(id = "new${it.size}") }
 
-    override suspend fun update(id: String, name: String, kcal: Int, mealType: String) =
-        change(id) { it.copy(name = name, kcal = kcal, mealType = mealType) }
+    override suspend fun update(
+        id: String, name: String, kcal: Int, mealType: String, macros: Macros?
+    ) = change(id) {
+        it.copy(name = name, kcal = kcal, mealType = mealType, macros = macros ?: it.macros)
+    }
 
     override suspend fun markConsumed(id: String) = change(id) { it.copy(status = MealStatus.CONSUMED) }
 
@@ -144,8 +148,8 @@ class FakeOnlineFoods : OnlineFoodSource {
 
 fun meal(
     id: String, date: LocalDate, kcal: Int, name: String = "Adobo",
-    type: String = MealTypes.LUNCH, consumed: Boolean = false
+    type: String = MealTypes.LUNCH, consumed: Boolean = false, macros: Macros? = null
 ) = Meal(
     id, date.toString(), type, name, kcal, Timestamp(0, 0),
-    if (consumed) MealStatus.CONSUMED else MealStatus.PLANNED
+    if (consumed) MealStatus.CONSUMED else MealStatus.PLANNED, macros
 )

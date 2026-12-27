@@ -18,6 +18,7 @@ import com.mealzy.app.ui.auth.LoginActivity
 import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.BottomNav
 import com.mealzy.app.ui.common.InputDialog
+import com.mealzy.app.ui.common.ThemeMode
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.padForSystemBars
@@ -47,6 +48,11 @@ class ProfileActivity : AppCompatActivity() {
         opens(R.id.btnTerms, TermsActivity::class.java)
         opens(R.id.btnPrivacy, PrivacyActivity::class.java)
 
+        val tvTheme = findViewById<TextView>(R.id.tvThemeValue)
+        tvTheme.text = ThemeMode.saved(this).label
+        findViewById<View>(R.id.btnTheme).setOnClickListener {
+            showThemeDialog(this) { tvTheme.text = it.label }
+        }
         findViewById<View>(R.id.btnChangePassword).setOnClickListener {
             ChangePasswordDialog(this, viewModel).show()
         }

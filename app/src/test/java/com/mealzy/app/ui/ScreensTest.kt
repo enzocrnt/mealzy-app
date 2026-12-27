@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.NumberPicker
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.recyclerview.widget.RecyclerView
 import com.mealzy.app.FakeContainer
 import com.mealzy.app.R
@@ -22,6 +23,7 @@ import com.mealzy.app.domain.Macros
 import com.mealzy.app.meal
 import com.mealzy.app.ui.auth.LoginActivity
 import com.mealzy.app.ui.auth.RegisterActivity
+import com.mealzy.app.ui.common.ThemeMode
 import com.mealzy.app.ui.history.HistoryActivity
 import com.mealzy.app.ui.home.HomeActivity
 import com.mealzy.app.ui.info.AboutActivity
@@ -59,11 +61,16 @@ class ScreensTest {
     private val today = LocalDate.now()
     private val app: FakeContainer = (RuntimeEnvironment.getApplication() as TestApp).container
 
+    private val opened = mutableListOf<ActivityController<*>>()
+
+    @After
+    fun closeScreens() = opened.forEach { it.pause().stop().destroy() }
+
     @After
     fun onlyMealzysOwnMessagesAreUsed() = assertEquals(0, ShadowToast.shownToastCount())
 
     private inline fun <reified A : Activity> open(intent: Intent? = null): ActivityController<A> =
-        Robolectric.buildActivity(A::class.java, intent).setup().also { settle() }
+        Robolectric.buildActivity(A::class.java, intent).setup().also { opened += it; settle() }
 
     private fun settle(ms: Long = 1000) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
@@ -459,6 +466,32 @@ class ScreensTest {
         controller.get().click(R.id.btnSaveProfile)
         assertEquals(57.0, app.users.savedPlans.single().first.body.weightKg, 0.0)
         assertTrue(controller.get().isFinishing)
+    }
+
+    @Test
+    fun theThemeCanBeChanged() {
+        val profile = open<ProfileActivity>().get()
+        assertEquals("Same as phone", profile.text(R.id.tvThemeValue))
+        profile.click(R.id.btnTheme)
+        profile.savePicture("dialog_theme", ShadowDialog.getLatestDialog())
+        ShadowDialog.getLatestDialog().findViewById<ViewGroup>(R.id.llThemeOptions).getChildAt(2).performClick()
+        settle()
+        assertEquals(ThemeMode.DARK, ThemeMode.saved(profile))
+        assertEquals(AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.getDefaultNightMode())
+        ThemeMode.SYSTEM.apply()
+    }
+
+    @Test
+    fun screensHaveADarkVersion() {
+        RuntimeEnvironment.setQualifiers("+night")
+        addMeals()
+        addWeights()
+        val home = open<HomeActivity>().get()
+        assertEquals(0xFF12180F.toInt(), home.getColor(R.color.mealzy_bg))
+        home.savePicture("dark_home")
+        open<PlannerActivity>().get().savePicture("dark_planner")
+        open<HistoryActivity>().get().savePicture("dark_history")
+        open<ProfileActivity>().get().savePicture("dark_profile")
     }
 
     @Test

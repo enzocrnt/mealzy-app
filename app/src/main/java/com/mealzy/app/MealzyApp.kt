@@ -1,7 +1,7 @@
 package com.mealzy.app
 
 import android.app.Application
-import androidx.appcompat.app.AppCompatDelegate
+import com.mealzy.app.ui.common.ThemeMode
 
 open class MealzyApp : Application() {
 
@@ -9,6 +9,6 @@ open class MealzyApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+        ThemeMode.saved(this).apply()
     }
 }

@@ -49,6 +49,8 @@ service cloud.firestore {
         && optionalNumber(data, 'protein', 0, 100000)
         && optionalNumber(data, 'carbs', 0, 100000)
         && optionalNumber(data, 'fat', 0, 100000)
+        // All three or none: a missing one would look like zero.
+        && (data.keys().hasAll(['protein', 'carbs', 'fat']) || !data.keys().hasAny(['protein', 'carbs', 'fat']))
         && data.get('status', 'consumed') in ['planned', 'consumed'];
     }
 

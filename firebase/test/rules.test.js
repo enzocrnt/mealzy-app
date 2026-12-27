@@ -89,7 +89,8 @@ test('weight-loss goals need an adult and at least 800 kcal', async () => {
 test('invalid meals are rejected', async () => {
   const ref = doc(dbOf('ana'), 'users/ana/meals/m2');
   for (const bad of [{ kcal: 0 }, { kcal: 1.5 }, { name: '' }, { date: 'today' }, { mealType: 'Brunch' }, { status: 'x' },
-    { protein: -1 }, { carbs: '12' }, { fat: 100001 }]) {
+    { protein: -1, carbs: 1, fat: 1 }, { protein: 1, carbs: '12', fat: 1 }, { protein: 1, carbs: 1, fat: 100001 },
+    { protein: 12 }]) {
     await assertFails(setDoc(ref, { ...meal, ...bad }));
   }
 });

@@ -1,8 +1,25 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.Mealzy" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- Mealzy colors for everything Android draws itself: calendar, cursor, checkbox, ripples. -->
+        <item name="colorPrimary">@color/mealzy_green</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/mealzy_mint</item>
+        <item name="colorOnPrimaryContainer">@color/mealzy_text</item>
+        <item name="colorSecondary">@color/mealzy_green</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/mealzy_mint</item>
+        <item name="colorOnSecondaryContainer">@color/mealzy_text</item>
+        <item name="colorError">@color/mealzy_danger</item>
+        <item name="android:colorBackground">@color/mealzy_bg</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/mealzy_text</item>
+        <item name="colorOnSurfaceVariant">@color/mealzy_muted</item>
+        <item name="colorSurfaceContainer">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorSurfaceContainerHighest">@color/mealzy_mint_soft</item>
+        <item name="colorOutline">@color/mealzy_muted_light</item>
+        <item name="colorOutlineVariant">@color/mealzy_stroke</item>
     </style>
 
     <style name="Theme.Mealzy" parent="Base.Theme.Mealzy" />

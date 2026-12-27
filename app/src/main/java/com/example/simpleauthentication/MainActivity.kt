@@ -14,7 +14,22 @@ import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
 
-    val auth = FirebaseAuth.getInstance()
+    private val auth = FirebaseAuth.getInstance()
+
+    /** Leaves this screen whenever someone is signed in, also after a rotation during login. */
+    private val signedInListener = FirebaseAuth.AuthStateListener {
+        if (it.currentUser != null) Router.route(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        auth.addAuthStateListener(signedInListener)
+    }
+
+    override fun onStop() {
+        auth.removeAuthStateListener(signedInListener)
+        super.onStop()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,8 +66,6 @@ class MainActivity : AppCompatActivity() {
                                 "Login successful!",
                                 Toast.LENGTH_SHORT
                             ).show()
-
-                            Router.route(this)
 
                         } else {
                             btnLogin.isEnabled = true

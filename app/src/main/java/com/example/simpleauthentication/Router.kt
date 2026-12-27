@@ -49,9 +49,8 @@ object Router {
     }
 
     private fun go(activity: Activity, target: Class<out Activity>) {
-        // Stop if the user already left. A rotation also destroys the activity, but the user is
-        // still here and the recreated login screen would not navigate by itself.
-        if (activity.isFinishing || (activity.isDestroyed && !activity.isChangingConfigurations)) return
+        // Closed, or replaced by a rotation: the recreated splash or login screen routes by itself.
+        if (activity.isFinishing || activity.isDestroyed) return
         val intent = Intent(activity, target)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         activity.startActivity(intent)

@@ -82,6 +82,8 @@ object AppToast {
             text = detail
             isVisible = !detail.isNullOrBlank()
         }
+        // Screen readers read this out as soon as the message appears.
+        ViewCompat.setAccessibilityPaneTitle(view, listOfNotNull(title, detail).joinToString(". "))
         fun tint(colorRes: Int) = ColorStateList.valueOf(ContextCompat.getColor(activity, colorRes))
         view.findViewById<ImageView>(R.id.ivToastIcon).apply {
             setImageResource(type.icon)

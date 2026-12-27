@@ -222,6 +222,7 @@ class PlannerActivity : AppCompatActivity() {
             val selected = type == selectedType
             val accent = ContextCompat.getColor(this, tile.accentRes)
 
+            (tile.label.parent as View).isSelected = selected // screen readers say it
             tile.circle.backgroundTintList =
                 ColorStateList.valueOf(ContextCompat.getColor(this, tile.tintRes))
             tile.circle.foreground = if (selected) {

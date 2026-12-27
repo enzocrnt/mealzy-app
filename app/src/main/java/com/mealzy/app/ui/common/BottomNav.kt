@@ -51,6 +51,7 @@ object BottomNav {
     ) {
         val selected = tab == current
         val tabView = activity.findViewById<View>(tabId)
+        tabView.isSelected = selected
         val icon = activity.findViewById<ImageView>(iconId)
         val label = activity.findViewById<TextView>(labelId)
 

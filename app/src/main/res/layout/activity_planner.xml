@@ -51,6 +51,7 @@
                         android:layout_marginTop="20dp"
                         android:text="@string/plan_your_meals"
                         android:textColor="@color/white"
+                        android:accessibilityHeading="true"
                         android:textSize="30sp"
                         android:textStyle="bold" />
 
@@ -66,8 +67,8 @@
 
                         <ImageButton
                             android:id="@+id/btnLogPrevDay"
-                            android:layout_width="46dp"
-                            android:layout_height="46dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:contentDescription="@string/previous_day"
                             android:src="@drawable/ic_chevron_left" />
@@ -121,8 +122,8 @@
 
                         <ImageButton
                             android:id="@+id/btnLogNextDay"
-                            android:layout_width="46dp"
-                            android:layout_height="46dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:contentDescription="@string/next_day"
                             android:src="@drawable/ic_chevron_right" />
@@ -148,6 +149,7 @@
 
                         <EditText
                             android:id="@+id/etSearchFood"
+                            android:importantForAutofill="no"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_marginStart="10dp"
@@ -166,7 +168,7 @@
                     <Button
                         android:id="@+id/btnAddFood"
                         android:layout_width="wrap_content"
-                        android:layout_height="44dp"
+                        android:layout_height="48dp"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/bg_btn_gradient_lime"
                         android:insetTop="0dp"

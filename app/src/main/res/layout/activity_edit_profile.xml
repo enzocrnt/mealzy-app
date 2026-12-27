@@ -16,8 +16,8 @@
 
         <ImageButton
             android:id="@+id/btnEditBack"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/infos_back_cd"
             android:src="@drawable/ic_chevron_left"
@@ -27,6 +27,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/edit_profile"
+            android:accessibilityHeading="true"
             android:textSize="27sp"
             android:textStyle="bold"
             android:textColor="@color/mealzy_text"
@@ -67,6 +68,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+            android:labelFor="@+id/etEditName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/full_name"
@@ -76,6 +78,7 @@
 
                 <EditText
                     android:id="@+id/etEditName"
+                    android:autofillHints="name"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
@@ -90,6 +93,7 @@
                     android:textSize="14sp" />
 
                 <TextView
+            android:labelFor="@+id/etEditAge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/age"
@@ -99,6 +103,7 @@
 
                 <EditText
                     android:id="@+id/etEditAge"
+                    android:importantForAutofill="no"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
@@ -140,6 +145,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+            android:labelFor="@+id/etEditWeight"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/current_weight_kg"
@@ -149,6 +155,7 @@
 
                 <EditText
                     android:id="@+id/etEditWeight"
+                    android:importantForAutofill="no"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
@@ -163,6 +170,7 @@
                     android:textSize="14sp" />
 
                 <TextView
+            android:labelFor="@+id/etEditHeight"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/infos_height_label"
@@ -172,6 +180,7 @@
 
                 <EditText
                     android:id="@+id/etEditHeight"
+                    android:importantForAutofill="no"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="7dp"
@@ -228,6 +237,7 @@
 
                     <EditText
                         android:id="@+id/etEditCustomPace"
+                        android:importantForAutofill="no"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
                         android:layout_marginBottom="12dp"
@@ -301,7 +311,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="@string/mealzy_your_healthy_lifestyle"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textColor="@color/mealzy_muted_light"
             android:layout_marginTop="22dp"
             android:layout_marginBottom="15dp"/>

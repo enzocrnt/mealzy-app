@@ -28,6 +28,7 @@
             android:layout_height="wrap_content"
             android:text="@string/weight"
             android:textColor="@color/mealzy_text"
+            android:accessibilityHeading="true"
             android:textSize="28sp"
             android:textStyle="bold" />
     </LinearLayout>

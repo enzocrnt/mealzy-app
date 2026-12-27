@@ -19,6 +19,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/plan_smart_eat_better"
+        android:accessibilityHeading="true"
         android:textSize="24sp"
         android:textStyle="bold"
         android:textColor="@color/mealzy_text"

@@ -26,6 +26,7 @@
 
     <!-- Sections of the Terms and the Privacy Policy -->
     <style name="InfoHeading">
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/mealzy_green_bright</item>
@@ -43,7 +44,7 @@
 
     <style name="QtyChip">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_height">48dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginEnd">8dp</item>
         <item name="android:background">@drawable/bg_card_mint</item>

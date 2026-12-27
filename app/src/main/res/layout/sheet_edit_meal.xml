@@ -76,7 +76,7 @@
                 android:paddingBottom="4dp"
                 tools:text="Planned"
                 android:textColor="@color/mealzy_green"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -126,7 +126,7 @@
             <TextView
                 android:id="@+id/chipEditBreakfast"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip"
@@ -139,7 +139,7 @@
             <TextView
                 android:id="@+id/chipEditLunch"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip"
@@ -152,7 +152,7 @@
             <TextView
                 android:id="@+id/chipEditDinner"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="48dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip"
@@ -165,7 +165,7 @@
             <TextView
                 android:id="@+id/chipEditSnacks"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_chip"
                 android:gravity="center"
@@ -194,8 +194,9 @@
 
             <TextView
                 android:id="@+id/btnEditQtyMinus"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:contentDescription="@string/less"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_circle"
                 android:backgroundTint="@color/mealzy_mint"
                 android:gravity="center"
@@ -216,8 +217,9 @@
 
             <TextView
                 android:id="@+id/btnEditQtyPlus"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:contentDescription="@string/more"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_circle"
                 android:backgroundTint="@color/mealzy_mint"
                 android:gravity="center"

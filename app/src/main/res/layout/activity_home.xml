@@ -54,8 +54,8 @@
 
                 <ImageButton
                     android:id="@+id/btnPrevDay"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/previous_day"
                     android:src="@drawable/ic_chevron_left" />
@@ -109,8 +109,8 @@
 
                 <ImageButton
                     android:id="@+id/btnNextDay"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/next_day"
                     android:src="@drawable/ic_chevron_right" />
@@ -168,7 +168,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="@string/kcal_eaten"
                                 android:textColor="@color/mealzy_lime"
-                                android:textSize="11sp" />
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </FrameLayout>
 
@@ -185,7 +185,7 @@
                             android:letterSpacing="0.1"
                             android:text="@string/remaining"
                             android:textColor="@color/mealzy_lime"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -276,7 +276,7 @@
                     android:letterSpacing="0.1"
                     android:text="@string/daily_motivation"
                     android:textColor="@color/mealzy_green_bright"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView

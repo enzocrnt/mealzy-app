@@ -206,6 +206,15 @@ class ScreensTest {
     }
 
     @Test
+    fun screenReadersHearWhatIsSelected() {
+        val planner = open<PlannerActivity>().get()
+        planner.click(R.id.btnDinner)
+        assertTrue(planner.findViewById<View>(R.id.btnDinner).isSelected)
+        assertTrue(!planner.findViewById<View>(R.id.btnBreakfast).isSelected)
+        assertTrue(planner.findViewById<View>(R.id.btnLogMeal).isSelected)
+    }
+
+    @Test
     fun infoScreensOpen() {
         open<PrivacyActivity>().get().savePicture("privacy")
         open<TermsActivity>().get().savePicture("terms")

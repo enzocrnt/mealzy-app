@@ -297,4 +297,6 @@
     <string name="entries">Entries</string>
 
     <string name="app_version">Version %1$s</string>
+    <string name="less">Less</string>
+    <string name="more">More</string>
 </resources>

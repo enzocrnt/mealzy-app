@@ -51,10 +51,10 @@
     <Button
         android:id="@+id/btnPlanConsume"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
+        android:layout_height="48dp"
         android:backgroundTint="@color/mealzy_action"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
+        android:insetTop="6dp"
+        android:insetBottom="6dp"
         android:minWidth="0dp"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
@@ -68,8 +68,8 @@
 
     <ImageButton
         android:id="@+id/btnPlanEdit"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/edit_meal"
         android:padding="11dp"
@@ -79,8 +79,8 @@
 
     <ImageButton
         android:id="@+id/btnPlanDelete"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/delete_meal"
         android:padding="11dp"

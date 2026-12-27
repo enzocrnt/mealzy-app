@@ -25,6 +25,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/profile"
                 android:textColor="@color/mealzy_text"
+                android:accessibilityHeading="true"
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
@@ -102,7 +103,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/kcal_day"
                             android:textColor="@color/mealzy_lime"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -129,7 +130,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/current_kg"
                             android:textColor="@color/mealzy_lime"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -156,7 +157,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/goal"
                             android:textColor="@color/mealzy_lime"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

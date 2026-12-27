@@ -18,8 +18,8 @@
         android:paddingEnd="24dp">
 
         <ImageButton
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:id="@+id/btnInfosBack"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/infos_back_cd"
@@ -95,6 +95,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="@string/infos_gender_title"
+                                android:accessibilityHeading="true"
                                 android:textSize="25sp"
                                 android:textColor="@color/mealzy_text"
                                 android:gravity="center"
@@ -217,6 +218,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="@string/infos_age_title"
+                                android:accessibilityHeading="true"
                                 android:textSize="25sp"
                                 android:textColor="@color/mealzy_text"
                                 android:gravity="center"
@@ -269,6 +271,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="@string/infos_measure_title"
+                                android:accessibilityHeading="true"
                                 android:textSize="25sp"
                                 android:textColor="@color/mealzy_text"
                                 android:gravity="center"
@@ -377,6 +380,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="@string/infos_activity_title"
+                                android:accessibilityHeading="true"
                                 android:textSize="25sp"
                                 android:textColor="@color/mealzy_text"
                                 android:gravity="center"
@@ -409,6 +413,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="@string/infos_goal_title"
+                                android:accessibilityHeading="true"
                                 android:textSize="25sp"
                                 android:textColor="@color/mealzy_text"
                                 android:gravity="center"
@@ -445,6 +450,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/infos_symbol_lose"
+                                        android:accessibilityHeading="true"
                                         android:textSize="30sp"
                                         android:textColor="@color/mealzy_green"
                                         android:textStyle="bold" />
@@ -474,6 +480,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/infos_symbol_maintain"
+                                        android:accessibilityHeading="true"
                                         android:textSize="30sp"
                                         android:textColor="@color/mealzy_green"
                                         android:textStyle="bold" />
@@ -503,6 +510,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/infos_symbol_gain"
+                                        android:accessibilityHeading="true"
                                         android:textSize="30sp"
                                         android:textColor="@color/mealzy_green"
                                         android:textStyle="bold" />
@@ -526,6 +534,7 @@
                                 <!-- Live message: what this pace gives, or a warning when it is under the minimum -->
                                 <TextView
                                     android:id="@+id/tvPaceFeedback"
+                                    android:accessibilityLiveRegion="polite"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginBottom="10dp"
@@ -619,6 +628,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="@string/infos_summary_title"
+                                android:accessibilityHeading="true"
                                 android:textSize="25sp"
                                 android:textColor="@color/mealzy_text"
                                 android:gravity="center"

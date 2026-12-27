@@ -380,6 +380,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun setCardSelected(card: View, selected: Boolean) {
+        card.isSelected = selected // screen readers say it
         card.setBackgroundResource(
             if (selected) R.drawable.bg_option_selected else R.drawable.bg_card
         )

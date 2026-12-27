@@ -4,7 +4,6 @@ import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 
 object MealStatus {
     const val PLANNED = "planned"
@@ -63,25 +62,6 @@ object MealRepository {
 
         doc.set(data)
             .addOnSuccessListener { onDone(Result.success(doc.id)) }
-            .addOnFailureListener { onDone(Result.failure(it)) }
-    }
-
-    /** Updates only name and kcal of an existing meal; date, type and createdAt are untouched. */
-    fun updateMeal(id: String, name: String, kcal: Int, onDone: (Result<Unit>) -> Unit) {
-        val uid = currentUid()
-        if (uid == null) {
-            onDone(Result.failure(IllegalStateException("Not logged in")))
-            return
-        }
-
-        val updates = hashMapOf<String, Any>(
-            "name" to name,
-            "kcal" to kcal
-        )
-
-        mealsCollection(uid).document(id)
-            .update(updates)
-            .addOnSuccessListener { onDone(Result.success(Unit)) }
             .addOnFailureListener { onDone(Result.failure(it)) }
     }
 
@@ -166,26 +146,6 @@ object MealRepository {
             return
         }
         queryByDate(uid, date, onResult, onError)
-    }
-
-    /** Most recent [limit] meals across all dates, newest first. */
-    fun getRecentMeals(
-        limit: Int,
-        onResult: (List<Meal>) -> Unit,
-        onError: (Exception) -> Unit = {}
-    ) {
-        val uid = currentUid()
-        if (uid == null) {
-            onError(IllegalStateException("Not logged in"))
-            return
-        }
-
-        mealsCollection(uid)
-            .orderBy("createdAt", Query.Direction.DESCENDING)
-            .limit(limit.toLong())
-            .get()
-            .addOnSuccessListener { snapshot -> onResult(snapshot.documents.map { it.toMeal() }) }
-            .addOnFailureListener { onError(it) }
     }
 
     /**

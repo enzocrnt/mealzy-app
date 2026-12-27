@@ -186,17 +186,18 @@ private const val SERVER_WAIT_MS = 4_000L
  */
 fun <T> Task<Void>.whenSaved(value: T, onDone: (Result<T>) -> Unit) {
     val handler = Handler(Looper.getMainLooper())
-    var reported = false
+    // Dropped after use: offline, the task outlives the screen and would keep it in memory.
+    var callback: ((Result<T>) -> Unit)? = onDone
     fun report(result: Result<T>) {
-        if (reported) return
-        reported = true
+        val done = callback ?: return
+        callback = null
         handler.removeCallbacksAndMessages(null)
-        onDone(result)
+        done(result)
     }
 
     addOnSuccessListener { report(Result.success(value)) }
     addOnFailureListener {
-        if (reported) Log.w("Mealzy", "Server rejected a write that was already queued", it)
+        if (callback == null) Log.w("Mealzy", "Server rejected a write that was already queued", it)
         report(Result.failure(it))
     }
 

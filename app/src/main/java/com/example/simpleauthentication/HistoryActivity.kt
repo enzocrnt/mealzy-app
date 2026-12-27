@@ -80,6 +80,7 @@ class HistoryActivity : AppCompatActivity() {
         btnOlder.isEnabled = false
 
         val userRef = FirebaseFirestore.getInstance().collection("users").document(user.uid)
+        showOlderButton(userRef, cutoff, token) // needs nothing from the reads below
 
         userRef.get()
             .addOnSuccessListener { userDoc ->
@@ -102,7 +103,6 @@ class HistoryActivity : AppCompatActivity() {
                         adapter.submit(days, goal)
                         tvEmpty.text = getString(R.string.history_empty, windowDays)
                         tvEmpty.visibility = if (days.isEmpty()) View.VISIBLE else View.GONE
-                        showOlderButton(userRef, cutoff, token)
                     }
                     .addOnFailureListener { e ->
                         if (token != loadToken) return@addOnFailureListener

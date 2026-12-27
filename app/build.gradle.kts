@@ -16,7 +16,7 @@ val localProps = Properties().apply {
 }
 
 android {
-    namespace = "com.example.simpleauthentication"
+    namespace = "com.mealzy.app"
     compileSdk {
         version = release(37)
     }

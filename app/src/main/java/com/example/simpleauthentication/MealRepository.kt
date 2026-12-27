@@ -2,6 +2,7 @@ package com.example.simpleauthentication
 
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseApp
 import com.google.firebase.Timestamp
@@ -194,7 +195,10 @@ fun <T> Task<Void>.whenSaved(value: T, onDone: (Result<T>) -> Unit) {
     }
 
     addOnSuccessListener { report(Result.success(value)) }
-    addOnFailureListener { report(Result.failure(it)) }
+    addOnFailureListener {
+        if (reported) Log.w("Mealzy", "Server rejected a write that was already queued", it)
+        report(Result.failure(it))
+    }
 
     val online = NetworkUtils.isOnline(FirebaseApp.getInstance().applicationContext)
     handler.postDelayed({ report(Result.success(value)) }, if (online) SERVER_WAIT_MS else 0L)

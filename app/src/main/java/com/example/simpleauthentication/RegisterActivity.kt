@@ -88,7 +88,20 @@ class RegisterActivity : AppCompatActivity() {
                                 db.collection("users")
                                     .document(user.uid)
                                     .set(userData)
-                                    .addOnSuccessListener {
+                                    .whenSaved(Unit) { result ->
+                                        result.onFailure { e ->
+                                            // Roll back so no auth account is left without a profile document.
+                                            user.delete().addOnCompleteListener {
+                                                auth.signOut()
+                                                btnRegister.isEnabled = true
+                                                Toast.makeText(
+                                                    this,
+                                                    "Error saving data: ${e.message}",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            }
+                                            return@whenSaved
+                                        }
 
                                         Toast.makeText(
                                             this,
@@ -105,18 +118,6 @@ class RegisterActivity : AppCompatActivity() {
 
                                         startActivity(intent)
                                         finish()
-                                    }
-                                    .addOnFailureListener { e ->
-                                        // Roll back so no auth account is left without a profile document.
-                                        user.delete().addOnCompleteListener {
-                                            auth.signOut()
-                                            btnRegister.isEnabled = true
-                                            Toast.makeText(
-                                                this,
-                                                "Error saving data: ${e.message}",
-                                                Toast.LENGTH_LONG
-                                            ).show()
-                                        }
                                     }
 
                             } else {

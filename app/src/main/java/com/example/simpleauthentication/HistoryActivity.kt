@@ -105,11 +105,13 @@ class HistoryActivity : AppCompatActivity() {
                         showOlderButton(userRef, cutoff, token)
                     }
                     .addOnFailureListener { e ->
+                        if (token != loadToken) return@addOnFailureListener
                         btnOlder.isEnabled = true
                         Toast.makeText(this, "Unable to load history: ${e.message}", Toast.LENGTH_LONG).show()
                     }
             }
             .addOnFailureListener { e ->
+                if (token != loadToken) return@addOnFailureListener
                 btnOlder.isEnabled = true
                 Toast.makeText(this, "Unable to load profile: ${e.message}", Toast.LENGTH_LONG).show()
             }
@@ -123,6 +125,6 @@ class HistoryActivity : AppCompatActivity() {
                 btnOlder.isEnabled = true
                 btnOlder.visibility = if (older.isEmpty) View.GONE else View.VISIBLE
             }
-            .addOnFailureListener { btnOlder.isEnabled = true }
+            .addOnFailureListener { if (token == loadToken) btnOlder.isEnabled = true }
     }
 }

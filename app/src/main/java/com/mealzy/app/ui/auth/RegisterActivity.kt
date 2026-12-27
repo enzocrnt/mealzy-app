@@ -2,7 +2,6 @@ package com.mealzy.app.ui.auth
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Patterns
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -21,9 +20,7 @@ import com.mealzy.app.ui.onboarding.OnboardingActivity
 
 class RegisterActivity : AppCompatActivity() {
 
-    private val viewModel by screenViewModel {
-        RegisterViewModel(it.auth, it.users) { email -> Patterns.EMAIL_ADDRESS.matcher(email).matches() }
-    }
+    private val viewModel by screenViewModel { RegisterViewModel(it.auth, it.users, ::isEmail) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

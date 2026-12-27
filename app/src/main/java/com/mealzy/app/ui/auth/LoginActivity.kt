@@ -3,7 +3,6 @@ package com.mealzy.app.ui.auth
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
-import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -17,11 +16,12 @@ import com.mealzy.app.ui.common.InputDialog
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
+import com.mealzy.app.ui.common.showResult
 
 class LoginActivity : AppCompatActivity() {
 
     private var resetDialog: InputDialog? = null
-    private val viewModel by screenViewModel { LoginViewModel(it.auth) { email -> Patterns.EMAIL_ADDRESS.matcher(email).matches() } }
+    private val viewModel by screenViewModel { LoginViewModel(it.auth, ::isEmail) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,18 +84,14 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun showReset(state: ResetState) {
-        resetDialog?.setBusy(state == ResetState.Sending)
         val problem = when (state) {
             ResetState.BadEmail -> "Please enter a valid email address"
             is ResetState.Failed -> state.cause.localizedMessage ?: "Couldn't send the email"
             else -> null
         }
-        resetDialog?.showError(problem)
-        // The dialog is gone after a rotation.
-        if (problem != null && resetDialog == null) {
-            AppToast.error(this, "No reset link sent", problem)
-            viewModel.clearReset()
-        }
+        resetDialog.showResult(
+            this, state == ResetState.Sending, problem, "No reset link sent", viewModel::clearReset
+        )
         if (state == ResetState.Sent) {
             resetDialog?.dismiss()
             viewModel.clearReset()

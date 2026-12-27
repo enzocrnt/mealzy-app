@@ -23,6 +23,7 @@ import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
+import com.mealzy.app.ui.common.showResult
 import com.mealzy.app.ui.history.HistoryActivity
 import com.mealzy.app.ui.info.AboutActivity
 import com.mealzy.app.ui.info.PrivacyActivity
@@ -104,19 +105,15 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun showDeletion(state: DeletionState) {
-        deleteDialog?.setBusy(state == DeletionState.Deleting)
         val problem = when {
             state !is DeletionState.Failed -> null
             state.cause == null -> "Enter your password"
             state.cause is WrongPasswordException -> "That password is incorrect"
             else -> "Your account couldn't be deleted completely. Check your connection and try again."
         }
-        deleteDialog?.showError(problem)
-        // The dialog is gone after a rotation.
-        if (problem != null && deleteDialog == null) {
-            AppToast.error(this, "Account not deleted", problem)
-            viewModel.clearDeletion()
-        }
+        deleteDialog.showResult(
+            this, state == DeletionState.Deleting, problem, "Account not deleted", viewModel::clearDeletion
+        )
         if (state == DeletionState.Deleted) {
             deleteDialog?.dismiss()
             AppToast.postNext("Account deleted", "Your data has been removed.", AppToast.Type.DELETED)

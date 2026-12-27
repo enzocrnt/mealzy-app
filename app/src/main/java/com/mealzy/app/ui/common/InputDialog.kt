@@ -76,3 +76,19 @@ class InputDialog(
         dialog.setCancelable(!busy)
     }
 }
+
+/**
+ * Shows [problem] in the dialog, or as a toast titled [toastTitle] when the dialog is gone after a
+ * rotation. [onToast] then clears the problem, so it isn't shown twice.
+ */
+fun InputDialog?.showResult(
+    activity: Activity, busy: Boolean, problem: String?, toastTitle: String, onToast: () -> Unit
+) {
+    if (this != null) {
+        setBusy(busy)
+        showError(problem)
+    } else if (problem != null) {
+        AppToast.error(activity, toastTitle, problem)
+        onToast()
+    }
+}

@@ -3,6 +3,7 @@ package com.mealzy.app.ui.common
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -32,8 +33,10 @@ fun <T> ComponentActivity.collectWhileStarted(flow: Flow<T>, action: suspend (T)
 
 /** Keeps the root view (R.id.main) clear of the status and navigation bars. */
 fun ComponentActivity.padForSystemBars() {
-    ViewCompat.setOnApplyWindowInsetsListener(findViewById<View>(R.id.main)) { v, insets ->
-        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+    val root = findViewById<View>(R.id.main)
+    val own = Insets.of(root.paddingLeft, root.paddingTop, root.paddingRight, root.paddingBottom)
+    ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+        val bars = Insets.add(insets.getInsets(WindowInsetsCompat.Type.systemBars()), own)
         v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
         insets
     }

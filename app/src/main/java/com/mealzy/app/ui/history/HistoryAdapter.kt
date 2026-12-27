@@ -1,12 +1,12 @@
 package com.mealzy.app.ui.history
 
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.mealzy.app.R
 import com.mealzy.app.data.UserProfile
@@ -52,9 +52,13 @@ class HistoryAdapter(
         val over = day.kcal > goal
         holder.progress.max = goal.coerceAtLeast(1)
         holder.progress.progress = minOf(day.kcal, goal).coerceAtLeast(0)
-        holder.progress.progressTintList =
-            ColorStateList.valueOf(Color.parseColor(if (over) "#B3261E" else "#4F7942"))
-        holder.kcal.setTextColor(Color.parseColor(if (over) "#B3261E" else "#222222"))
+        val context = holder.itemView.context
+        holder.progress.progressTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(context, if (over) R.color.mealzy_danger else R.color.mealzy_green)
+        )
+        holder.kcal.setTextColor(
+            ContextCompat.getColor(context, if (over) R.color.mealzy_danger else R.color.mealzy_text)
+        )
 
         holder.itemView.setOnClickListener { onDayClick(day) }
     }

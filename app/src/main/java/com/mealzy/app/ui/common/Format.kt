@@ -13,6 +13,7 @@ fun formatInt(n: Int): String = String.format(Locale.US, "%,d", n)
 private val fullDate = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH)
 private val weekday = DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.ENGLISH)
 private val shortDate = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH)
+private val monthDay = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH)
 private val shortDateYear = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH)
 
 /** "December 10, 2026" */
@@ -30,6 +31,12 @@ fun dayLabel(date: LocalDate, today: LocalDate): String = when {
 
 /** "Thursday, Dec 10" */
 fun formatWeekday(date: LocalDate): String = date.format(weekday)
+
+/** "Thu, Dec 10" */
+fun formatDay(date: LocalDate): String = date.format(shortDate)
+
+/** "Dec 10" */
+fun formatMonthDay(date: LocalDate): String = date.format(monthDay)
 
 /** Reads a stored "yyyy-MM-dd" date. */
 fun parseDateOrNull(text: String?): LocalDate? =

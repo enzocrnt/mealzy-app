@@ -16,6 +16,7 @@ import android.widget.TextView
 import com.mealzy.app.FakeContainer
 import com.mealzy.app.R
 import com.mealzy.app.TestApp
+import com.mealzy.app.data.WeightEntry
 import com.mealzy.app.domain.Macros
 import com.mealzy.app.meal
 import com.mealzy.app.ui.auth.LoginActivity
@@ -27,6 +28,7 @@ import com.mealzy.app.ui.planner.PlannerActivity
 import com.mealzy.app.ui.profile.EditProfileActivity
 import com.mealzy.app.ui.profile.ProfileActivity
 import com.mealzy.app.ui.splash.SplashActivity
+import com.mealzy.app.ui.weight.WeightActivity
 import java.io.File
 import java.io.IOException
 import java.time.Duration
@@ -333,6 +335,40 @@ class ScreensTest {
         consume().performClick()
         settle()
         assertTrue(consume().isEnabled)
+    }
+
+    private fun addWeights() {
+        app.weights.all.value = listOf(60.4, 60.1, 59.8, 60.0, 59.3, 58.9, 58.5)
+            .mapIndexed { i, kg -> WeightEntry(today.minusDays(42L - 7 * i), kg) }
+    }
+
+    @Test
+    fun weightIsLoggedAndTheGoalUpdated() {
+        addWeights()
+        val screen = open<WeightActivity>().get()
+        assertEquals("58.5 kg", screen.text(R.id.tvWeightCurrent))
+        assertTrue(screen.shows("Down 1.9 kg"))
+        screen.savePicture("weight")
+
+        screen.click(R.id.btnLogWeight)
+        assertTrue((dialogView(R.id.tvWeightNote) as TextView).text.startsWith("Replaces 58.5 kg"))
+        (dialogView(R.id.etWeightKg) as EditText).setText("20")
+        assertTrue(!dialogView(R.id.btnWeightSave).isEnabled)
+        (dialogView(R.id.etWeightKg) as EditText).setText("57,8")
+        screen.savePicture("sheet_weight", ShadowDialog.getLatestDialog())
+        dialogView(R.id.btnWeightSave).performClick()
+        settle()
+        assertEquals("57.8 kg", screen.text(R.id.tvWeightCurrent))
+        screen.savePicture("dialog_goal", ShadowDialog.getLatestDialog())
+        dialogView(R.id.btnDialogConfirm).performClick()
+        settle()
+        assertEquals(57.8, app.users.savedPlans.single().first.body.weightKg, 0.0)
+    }
+
+    @Test
+    fun anEmptyWeightLogExplainsItself() {
+        val screen = open<WeightActivity>().get()
+        assertTrue(screen.shows("Log your weight to see"))
     }
 
     @Test

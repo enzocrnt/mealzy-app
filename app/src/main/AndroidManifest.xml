@@ -58,6 +58,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.weight.WeightActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.info.AboutActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

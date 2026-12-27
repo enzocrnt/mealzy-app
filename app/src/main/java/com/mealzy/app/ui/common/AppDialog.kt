@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.mealzy.app.R
 
-/** Mealzy-styled dialogs: a delete confirmation and a one-button notice. */
+/** Mealzy-styled dialogs: confirmations, questions and one-button notices. */
 object AppDialog {
 
     fun confirmDelete(context: Context, title: String, message: String, onConfirm: () -> Unit) {
@@ -50,6 +50,30 @@ object AppDialog {
             confirmColorRes = R.color.mealzy_green,
             cancelText = null,
             onConfirm = {}
+        )
+    }
+
+    /** A question the user can also leave as it is. */
+    fun ask(
+        context: Context,
+        @DrawableRes icon: Int,
+        title: String,
+        message: String,
+        confirmText: String,
+        cancelText: String,
+        onConfirm: () -> Unit
+    ) {
+        show(
+            context = context,
+            icon = icon,
+            iconTintRes = R.color.mealzy_mint,
+            iconColorRes = R.color.mealzy_green,
+            title = title,
+            message = message,
+            confirmText = confirmText,
+            confirmColorRes = R.color.mealzy_green,
+            cancelText = cancelText,
+            onConfirm = onConfirm
         )
     }
 

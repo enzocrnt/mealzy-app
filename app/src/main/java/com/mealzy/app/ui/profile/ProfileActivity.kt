@@ -22,6 +22,7 @@ import com.mealzy.app.ui.common.screenViewModel
 import com.mealzy.app.ui.history.HistoryActivity
 import com.mealzy.app.ui.info.AboutActivity
 import com.mealzy.app.ui.info.TermsActivity
+import com.mealzy.app.ui.weight.WeightActivity
 
 class ProfileActivity : AppCompatActivity() {
 
@@ -35,6 +36,7 @@ class ProfileActivity : AppCompatActivity() {
         BottomNav.setup(this, BottomNav.Tab.PROFILE)
 
         opens(R.id.btnEditProfile, EditProfileActivity::class.java)
+        opens(R.id.btnWeight, WeightActivity::class.java)
         opens(R.id.btnHistory, HistoryActivity::class.java)
         opens(R.id.btnInformation, AboutActivity::class.java)
         opens(R.id.btnTerms, TermsActivity::class.java)

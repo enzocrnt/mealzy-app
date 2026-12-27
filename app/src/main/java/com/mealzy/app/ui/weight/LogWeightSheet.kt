@@ -11,18 +11,18 @@ import com.mealzy.app.R
 import com.mealzy.app.data.WeightEntry
 import com.mealzy.app.domain.ProfileLimits
 import com.mealzy.app.domain.formatNumber
+import com.mealzy.app.domain.roundToTenth
 import com.mealzy.app.domain.toDecimalOrNull
 import com.mealzy.app.ui.common.dayLabel
 import com.mealzy.app.ui.common.openFully
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 /** Asks for the weight on one day. [onPickDate] opens the calendar, which answers with [setDate]. */
 class LogWeightSheet(
     activity: Activity,
     private val entries: List<WeightEntry>,
     private val today: LocalDate,
-    date: LocalDate = today,
+    private var date: LocalDate,
     private val onPickDate: (LocalDate) -> Unit,
     private val onSave: (date: LocalDate, kg: Double) -> Unit
 ) : BottomSheetDialog(activity) {
@@ -33,16 +33,14 @@ class LogWeightSheet(
     private val tvNote = view.findViewById<TextView>(R.id.tvWeightNote)
     private val btnSave = view.findViewById<Button>(R.id.btnWeightSave)
 
-    private var date = date
-
     init {
         setContentView(view)
         openFully()
-        view.findViewById<View>(R.id.btnWeightDate).setOnClickListener { onPickDate(this.date) }
+        view.findViewById<View>(R.id.btnWeightDate).setOnClickListener { onPickDate(date) }
         etKg.doAfterTextChanged { render() }
         btnSave.setOnClickListener {
             val kg = kg() ?: return@setOnClickListener
-            onSave(this.date, kg)
+            onSave(date, kg)
             dismiss()
         }
         val known = saved() ?: entries.firstOrNull()
@@ -60,7 +58,7 @@ class LogWeightSheet(
 
     /** Kept to 0.1 kg. Null when the typed weight is not usable. */
     private fun kg(): Double? = etKg.text.toString().toDecimalOrNull()
-        ?.let { (it * 10).roundToInt() / 10.0 }
+        ?.let(::roundToTenth)
         ?.takeIf { it in ProfileLimits.WEIGHT_MIN..ProfileLimits.WEIGHT_MAX }
 
     private fun render() {

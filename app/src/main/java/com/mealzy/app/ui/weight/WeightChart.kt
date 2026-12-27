@@ -3,13 +3,13 @@ package com.mealzy.app.ui.weight
 import com.mealzy.app.R
 import com.mealzy.app.data.WeightEntry
 import com.mealzy.app.domain.formatNumber
+import com.mealzy.app.domain.roundToTenth
 import com.mealzy.app.ui.chart.ChartData
 import com.mealzy.app.ui.chart.ChartView
 import com.mealzy.app.ui.common.formatDay
 import com.mealzy.app.ui.common.formatMonthDay
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /** Draws [newestFirst] on a time axis: a week without entries is as wide as any other week. */
 fun ChartView.showWeights(newestFirst: List<WeightEntry>) {
@@ -37,7 +37,7 @@ fun ChartView.showWeights(newestFirst: List<WeightEntry>) {
 fun weightChange(newestFirst: List<WeightEntry>): String {
     if (newestFirst.size < 2) return "Log again in a few days to see your trend"
     val first = newestFirst.last()
-    val change = ((newestFirst.first().kg - first.kg) * 10).roundToInt() / 10.0
+    val change = roundToTenth(newestFirst.first().kg - first.kg)
     val since = "since ${formatMonthDay(first.date)}"
     return when {
         change < 0 -> "Down ${formatNumber(abs(change))} kg $since"

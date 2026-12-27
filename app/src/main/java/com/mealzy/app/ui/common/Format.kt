@@ -2,6 +2,7 @@ package com.mealzy.app.ui.common
 
 import com.mealzy.app.domain.Macros
 import com.mealzy.app.domain.formatNumber
+import com.mealzy.app.domain.roundToTenth
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -50,4 +51,4 @@ fun formatMacros(macros: Macros?): String =
 
 /** "4.5 g", or whole grams from 10 g up */
 fun formatGrams(grams: Double): String =
-    if (grams >= 10) "${formatInt(grams.roundToInt())} g" else "${formatNumber((grams * 10).roundToInt() / 10.0)} g"
+    if (grams >= 10) "${formatInt(grams.roundToInt())} g" else "${formatNumber(roundToTenth(grams))} g"

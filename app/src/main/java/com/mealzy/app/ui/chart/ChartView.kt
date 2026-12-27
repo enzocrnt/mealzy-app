@@ -80,6 +80,10 @@ class ChartView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         pathEffect = DashPathEffect(floatArrayOf(dp(6f), dp(4f)), 0f)
     }
+    private val pointer = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = color(R.color.mealzy_muted)
+        strokeWidth = dp(1f)
+    }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -138,7 +142,7 @@ class ChartView @JvmOverloads constructor(
 
     private fun tickLabel(value: Double) =
         if (abs(value) >= 1000) formatInt(value.roundToInt())
-        else formatNumber((value * 100).roundToInt() / 100.0)
+        else formatNumber(value)
 
     private fun drawGrid(canvas: Canvas, data: ChartData) {
         axisText.textAlign = Paint.Align.RIGHT
@@ -220,7 +224,7 @@ class ChartView @JvmOverloads constructor(
         val x = x(point)
         val top = paddingTop.toFloat()
         val end = point.value?.let(::y) ?: plot.bottom
-        canvas.drawLine(x, top + bubbleHeight, x, end, dashed.solid())
+        canvas.drawLine(x, top + bubbleHeight, x, end, pointer)
         if (data.style == ChartData.Style.LINE && point.value != null) drawDot(canvas, point)
 
         val half = bubbleText.measureText(point.label) / 2 + dp(10f)
@@ -230,12 +234,6 @@ class ChartView @JvmOverloads constructor(
         canvas.drawText(
             point.label, center, shape.centerY() - (bubbleText.ascent() + bubbleText.descent()) / 2, bubbleText
         )
-    }
-
-    private val pointer = Paint(Paint.ANTI_ALIAS_FLAG)
-    private fun Paint.solid() = pointer.also {
-        it.color = color
-        it.strokeWidth = dp(1f)
     }
 
     // Scrolling still works: the parent takes over as soon as the finger moves up or down.

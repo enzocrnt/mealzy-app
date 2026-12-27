@@ -42,13 +42,12 @@ fun customMealDialog(
         val problem = when {
             name.isEmpty() -> "Enter a food name"
             kcal == null -> context.kcalRangeMessage()
-            !noMacros && macroFields.all { it.text.isNotBlank() } && grams.size < 3 ->
-                "Enter macros from 0 to ${formatInt(MealLimits.MACRO_MAX)} g"
-            !noMacros && grams.size < 3 -> "Fill in protein, carbs and fat, or leave all three empty"
-            else -> null
+            noMacros || grams.size == 3 -> null
+            macroFields.any { it.text.isBlank() } -> "Fill in protein, carbs and fat, or leave all three empty"
+            else -> "Enter macros from 0 to ${formatInt(MealLimits.MACRO_MAX)} g"
         }
         if (problem == null && kcal != null) {
-            onAdd(name, kcal, if (noMacros) null else Macros(grams[0], grams[1], grams[2]) * 1.0)
+            onAdd(name, kcal, if (noMacros) null else Macros(grams[0], grams[1], grams[2]))
             dialog.dismiss()
         } else {
             tvError.text = problem

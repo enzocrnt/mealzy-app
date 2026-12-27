@@ -6,6 +6,7 @@ import com.mealzy.app.FakeWeights
 import com.mealzy.app.MainDispatcherRule
 import com.mealzy.app.collected
 import com.mealzy.app.data.WeightEntry
+import com.mealzy.app.data.WrongPasswordException
 import com.mealzy.app.domain.GoalSafety
 import java.io.IOException
 import java.time.LocalDate
@@ -110,5 +111,25 @@ class ProfileViewModelsTest {
         assertEquals("secret1", auth.password)
         assertEquals(PasswordState.Changed, change("secret1", "newpass"))
         assertEquals("newpass", auth.password)
+    }
+
+    @Test
+    fun deletingTheAccountNeedsThePasswordAndRemovesTheDataFirst() {
+        val viewModel = ProfileViewModel(auth, users)
+        viewModel.deleteAccount("")
+        assertEquals(DeletionState.Failed(null), viewModel.deletion.value)
+        viewModel.deleteAccount("wrong")
+        assertTrue((viewModel.deletion.value as DeletionState.Failed).cause is WrongPasswordException)
+        assertFalse(users.dataDeleted)
+
+        users.writeError = IOException("offline")
+        viewModel.deleteAccount("secret1")
+        assertTrue(viewModel.deletion.value is DeletionState.Failed)
+        assertFalse(auth.deleted) // the account stays while data is left
+
+        users.writeError = null
+        viewModel.deleteAccount("secret1")
+        assertEquals(DeletionState.Deleted, viewModel.deletion.value)
+        assertTrue(users.dataDeleted && auth.deleted)
     }
 }

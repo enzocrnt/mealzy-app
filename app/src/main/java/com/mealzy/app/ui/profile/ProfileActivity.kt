@@ -3,29 +3,34 @@ package com.mealzy.app.ui.profile
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.mealzy.app.R
 import com.mealzy.app.data.UserProfile
+import com.mealzy.app.data.WrongPasswordException
 import com.mealzy.app.domain.CalorieCalculator
 import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.auth.LoginActivity
 import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.BottomNav
+import com.mealzy.app.ui.common.InputDialog
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
 import com.mealzy.app.ui.history.HistoryActivity
 import com.mealzy.app.ui.info.AboutActivity
+import com.mealzy.app.ui.info.PrivacyActivity
 import com.mealzy.app.ui.info.TermsActivity
 import com.mealzy.app.ui.weight.WeightActivity
 
 class ProfileActivity : AppCompatActivity() {
 
+    private var deleteDialog: InputDialog? = null
     private val viewModel by screenViewModel { ProfileViewModel(it.auth, it.users) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +45,7 @@ class ProfileActivity : AppCompatActivity() {
         opens(R.id.btnHistory, HistoryActivity::class.java)
         opens(R.id.btnInformation, AboutActivity::class.java)
         opens(R.id.btnTerms, TermsActivity::class.java)
+        opens(R.id.btnPrivacy, PrivacyActivity::class.java)
 
         findViewById<View>(R.id.btnChangePassword).setOnClickListener {
             ChangePasswordDialog(this, viewModel).show()
@@ -48,6 +54,9 @@ class ProfileActivity : AppCompatActivity() {
             viewModel.signOut()
             Router.goTo(this, LoginActivity::class.java)
         }
+
+        findViewById<View>(R.id.btnDeleteAccount).setOnClickListener { openDeleteAccount() }
+        collectWhileStarted(viewModel.deletion, ::showDeletion)
 
         // Shown right away; the profile replaces it when it arrives.
         findViewById<TextView>(R.id.tvProfileEmail).text = viewModel.email
@@ -66,6 +75,43 @@ class ProfileActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         AppToast.showPending(this)
+    }
+
+    override fun onDestroy() {
+        deleteDialog?.dismiss()
+        super.onDestroy()
+    }
+
+    private fun openDeleteAccount() {
+        deleteDialog = InputDialog(
+            activity = this,
+            icon = R.drawable.ic_trash,
+            title = "Delete your account?",
+            message = "Your profile, meals and weight log will be deleted for good. This can't be undone.",
+            label = "Enter your password to confirm",
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            confirmText = "Delete account",
+            danger = true,
+            onDismiss = viewModel::clearDeletion,
+            onConfirm = viewModel::deleteAccount
+        ).also { it.show() }
+    }
+
+    private fun showDeletion(state: DeletionState) {
+        deleteDialog?.setBusy(state == DeletionState.Deleting)
+        deleteDialog?.showError(
+            when {
+                state !is DeletionState.Failed -> null
+                state.cause == null -> "Enter your password"
+                state.cause is WrongPasswordException -> "That password is incorrect"
+                else -> "Your account couldn't be deleted completely. Check your connection and try again."
+            }
+        )
+        if (state == DeletionState.Deleted) {
+            deleteDialog?.dismiss()
+            AppToast.postNext("Account deleted", "Your data has been removed.", AppToast.Type.DELETED)
+            Router.goTo(this, LoginActivity::class.java)
+        }
     }
 
     private fun opens(viewId: Int, screen: Class<out Activity>) =

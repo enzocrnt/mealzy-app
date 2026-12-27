@@ -24,6 +24,9 @@ import com.mealzy.app.ui.auth.LoginActivity
 import com.mealzy.app.ui.auth.RegisterActivity
 import com.mealzy.app.ui.history.HistoryActivity
 import com.mealzy.app.ui.home.HomeActivity
+import com.mealzy.app.ui.info.AboutActivity
+import com.mealzy.app.ui.info.PrivacyActivity
+import com.mealzy.app.ui.info.TermsActivity
 import com.mealzy.app.ui.onboarding.OnboardingActivity
 import com.mealzy.app.ui.planner.PlannerActivity
 import com.mealzy.app.ui.profile.EditProfileActivity
@@ -146,6 +149,43 @@ class ScreensTest {
         login.click(R.id.btnLogin)
         assertEquals(HomeActivity::class.java.name, login.next())
         assertTrue(open<HomeActivity>().get().shows("Welcome back!"))
+    }
+
+    @Test
+    fun aForgottenPasswordCanBeReset() {
+        app.auth.signOut()
+        val login = open<LoginActivity>().get()
+        login.findViewById<EditText>(R.id.etEmail).setText("ana@example.com")
+        login.click(R.id.tvForgotPassword)
+        login.savePicture("dialog_reset", ShadowDialog.getLatestDialog())
+        dialogView(R.id.btnInputConfirm).performClick()
+        settle()
+        assertEquals(listOf("ana@example.com"), app.auth.resetEmails)
+        assertEquals("Check your email", (dialogView(R.id.tvDialogTitle) as TextView).text)
+    }
+
+    @Test
+    fun theAccountCanBeDeleted() {
+        val profile = open<ProfileActivity>().get()
+        profile.click(R.id.btnDeleteAccount)
+        (dialogView(R.id.etInput) as EditText).setText("wrong")
+        dialogView(R.id.btnInputConfirm).performClick()
+        settle()
+        assertEquals("That password is incorrect", (dialogView(R.id.tvInputError) as TextView).text)
+        profile.savePicture("dialog_delete_account", ShadowDialog.getLatestDialog())
+        (dialogView(R.id.etInput) as EditText).setText("secret1")
+        dialogView(R.id.btnInputConfirm).performClick()
+        settle()
+        assertTrue(app.auth.deleted)
+        assertEquals(LoginActivity::class.java.name, profile.next())
+        assertTrue(open<LoginActivity>().get().shows("Account deleted"))
+    }
+
+    @Test
+    fun infoScreensOpen() {
+        open<PrivacyActivity>().get().savePicture("privacy")
+        open<TermsActivity>().get().savePicture("terms")
+        open<AboutActivity>().get().savePicture("about")
     }
 
     @Test

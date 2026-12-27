@@ -27,9 +27,18 @@ sealed interface PasswordState {
 
 enum class PasswordProblem { CURRENT_MISSING, TOO_SHORT, SAME_AS_CURRENT, MISMATCH, WRONG_CURRENT, FAILED }
 
+sealed interface DeletionState {
+    data object Idle : DeletionState
+    data object Deleting : DeletionState
+    data object Deleted : DeletionState
+
+    /** [cause] is null when the password field was empty. */
+    data class Failed(val cause: Throwable?) : DeletionState
+}
+
 class ProfileViewModel(
     private val auth: AuthRepository,
-    users: UserRepository
+    private val users: UserRepository
 ) : ViewModel() {
 
     private val _loadErrors = Channel<Throwable>(Channel.BUFFERED)
@@ -72,6 +81,31 @@ class ProfileViewModel(
                     else PasswordState.Problem(PasswordProblem.FAILED, it)
                 }
             )
+        }
+    }
+
+    private val _deletion = MutableStateFlow<DeletionState>(DeletionState.Idle)
+    val deletion = _deletion.asStateFlow()
+
+    /** Call when the delete-account dialog closes. */
+    fun clearDeletion() {
+        if (_deletion.value is DeletionState.Failed) _deletion.value = DeletionState.Idle
+    }
+
+    /** Removes everything stored about the user, then the account itself. */
+    fun deleteAccount(password: String) {
+        if (_deletion.value == DeletionState.Deleting) return
+        if (password.isEmpty()) {
+            _deletion.value = DeletionState.Failed(null)
+            return
+        }
+        _deletion.value = DeletionState.Deleting
+        viewModelScope.launch {
+            _deletion.value = attempt {
+                auth.confirmPassword(password)
+                users.deleteAllData()
+                auth.deleteAccount()
+            }.fold({ DeletionState.Deleted }, { DeletionState.Failed(it) })
         }
     }
 

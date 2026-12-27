@@ -21,6 +21,7 @@ import com.mealzy.app.ui.common.MealListView
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.dayLabel
 import com.mealzy.app.ui.common.formatFullDate
+import com.mealzy.app.ui.common.formatGrams
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.parseDateOrNull
@@ -157,11 +158,31 @@ class HomeActivity : AppCompatActivity() {
             remaining < 0 -> "You're over your goal by ${formatInt(-remaining)} kcal"
             else -> "${day.percentOfGoal}% of your daily goal"
         }
+        renderMacros(day)
         tvMealCount.text = "${day.consumedCount} of ${day.meals.size} consumed"
     }
 
+    private fun renderMacros(day: HomeUiState.Day) {
+        fun show(id: Int, grams: Double?) {
+            findViewById<TextView>(id).text = grams?.let(::formatGrams) ?: "—"
+        }
+        show(R.id.tvMacroProtein, day.macros?.protein)
+        show(R.id.tvMacroCarbs, day.macros?.carbs)
+        show(R.id.tvMacroFat, day.macros?.fat)
+
+        val missing = day.mealsWithoutMacros
+        findViewById<TextView>(R.id.tvMacroNote).apply {
+            isVisible = missing > 0
+            text = when {
+                day.macros == null -> "No protein, carbs or fat data for these meals"
+                missing == 1 -> "1 meal has no data and isn't counted here"
+                else -> "$missing meals have no data and aren't counted here"
+            }
+        }
+    }
+
     private fun onEvent(event: HomeEvent) = when (event) {
-        is HomeEvent.Consumed -> 
+        is HomeEvent.Consumed ->
             AppToast.show(this, AppToast.Type.CONSUMED, "Meal consumed", event.name)
         is HomeEvent.ConsumeFailed -> {
             render(viewModel.state.value) // enables the button again

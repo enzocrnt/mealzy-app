@@ -16,6 +16,7 @@ import android.widget.TextView
 import com.mealzy.app.FakeContainer
 import com.mealzy.app.R
 import com.mealzy.app.TestApp
+import com.mealzy.app.domain.Macros
 import com.mealzy.app.meal
 import com.mealzy.app.ui.auth.LoginActivity
 import com.mealzy.app.ui.auth.RegisterActivity
@@ -91,7 +92,7 @@ class ScreensTest {
 
     private fun addMeals() {
         app.meals.all.value = listOf(
-            meal("a", today, 350, "Tapsilog", "Breakfast", consumed = true),
+            meal("a", today, 350, "Tapsilog", "Breakfast", consumed = true, macros = Macros(24.5, 31.0, 9.2)),
             meal("b", today, 420, "Chicken adobo with rice", "Lunch"),
             meal("c", today.minusDays(1), 1650, "Pancit canton", "Dinner", consumed = true),
             meal("d", today.minusDays(2), 2100, "Lechon", "Dinner", consumed = true)
@@ -196,6 +197,8 @@ class ScreensTest {
         assertEquals("Hi, Ana 👋", home.text(R.id.tvGreeting))
         assertEquals("350", home.text(R.id.txtTotalCalories))
         assertEquals("1,450", home.text(R.id.txtRemainingCalories))
+        assertEquals("25 g", home.text(R.id.tvMacroProtein))
+        assertEquals("9.2 g", home.text(R.id.tvMacroFat))
         home.savePicture("home")
 
         home.window.decorView.all().first { it is Button && it.text == "Consume" }.performClick()
@@ -204,9 +207,11 @@ class ScreensTest {
         assertTrue(home.shows("Meal consumed"))
         home.savePicture("toast_consumed")
         assertEquals("2 of 2 consumed", home.text(R.id.tvMealCount))
+        assertTrue(home.shows("1 meal has no data"))
 
         home.click(R.id.btnPrevDay)
         assertEquals("1,650", home.text(R.id.txtTotalCalories))
+        assertEquals("—", home.text(R.id.tvMacroProtein))
     }
 
     @Test
@@ -233,6 +238,7 @@ class ScreensTest {
         dialogView(R.id.btnEditSave).performClick()
         settle()
         assertEquals(500, app.meals.all.value.first { it.id == "a" }.kcal)
+        assertEquals(35.0, app.meals.all.value.first { it.id == "a" }.macros!!.protein, 0.0)
         assertTrue(!ShadowDialog.getLatestDialog().isShowing)
         planner.savePicture("toast_updated")
 
@@ -279,10 +285,18 @@ class ScreensTest {
         planner.savePicture("dialog_custom_meal_error", ShadowDialog.getLatestDialog())
 
         (dialogView(R.id.etCustomKcal) as EditText).setText("320")
+        (dialogView(R.id.etCustomProtein) as EditText).setText("20")
+        dialogView(R.id.btnCustomAdd).performClick()
+        settle()
+        assertTrue(app.meals.all.value.isEmpty()) // all three macros, or none
+        (dialogView(R.id.etCustomCarbs) as EditText).setText("12,5")
+        (dialogView(R.id.etCustomFat) as EditText).setText("0")
+        planner.savePicture("dialog_custom_meal", ShadowDialog.getLatestDialog())
         dialogView(R.id.btnCustomAdd).performClick()
         settle()
         val added = app.meals.all.value.single()
         assertEquals(listOf("Sinigang", 320, "Lunch"), listOf(added.name, added.kcal, added.mealType))
+        assertEquals(Macros(20.0, 12.5, 0.0), added.macros)
         assertTrue(!ShadowDialog.getLatestDialog().isShowing)
     }
 

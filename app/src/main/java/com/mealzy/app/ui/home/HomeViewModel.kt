@@ -7,6 +7,7 @@ import com.mealzy.app.data.MealRepository
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.data.UserRepository
 import com.mealzy.app.data.consumedTotal
+import com.mealzy.app.domain.Macros
 import com.mealzy.app.ui.common.attempt
 import com.mealzy.app.ui.common.orNullOnError
 import com.mealzy.app.ui.common.whileVisible
@@ -38,6 +39,9 @@ data class HomeUiState(
         private val consumed = meals.consumedTotal()
         val consumedCount: Int = consumed.mealCount
         val consumedKcal: Int = consumed.kcal
+        /** Null when no consumed meal has data. */
+        val macros: Macros? = consumed.macros
+        val mealsWithoutMacros: Int = consumed.mealCount - consumed.mealsWithMacros
         val remainingKcal: Int = goal - consumedKcal
         val percentOfGoal: Int = (consumedKcal * 100f / goal.coerceAtLeast(1)).roundToInt()
     }

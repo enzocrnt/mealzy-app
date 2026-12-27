@@ -252,6 +252,14 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- Protein, carbs and fat of the consumed meals -->
+            <include
+                android:id="@+id/viewMacros"
+                layout="@layout/view_macros"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" />
+
             <!-- Motivational quote -->
             <LinearLayout
                 android:layout_width="match_parent"

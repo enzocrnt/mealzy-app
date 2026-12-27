@@ -41,4 +41,13 @@ class WriteAwaiterTest {
         }
         assertTrue(result.exceptionOrNull() is IOException)
     }
+
+    @Test
+    fun deletionsMustBeConfirmedByTheServer() = runTest(main.dispatcher) {
+        val awaiter = WriteAwaiter { true }
+        awaiter.awaitServer(Tasks.forResult(null))
+        val result = runCatching { awaiter.awaitServer(neverConfirmed) }
+        assertTrue(result.exceptionOrNull() is IOException)
+        assertEquals(30_000L, currentTime)
+    }
 }

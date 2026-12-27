@@ -1,8 +1,11 @@
 package com.mealzy.app.data
 
+import android.util.Log
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -30,6 +33,15 @@ interface AuthRepository {
 
     /** Throws [WrongPasswordException] when [current] is not the account's password. */
     suspend fun changePassword(current: String, new: String)
+
+    /** Emails a reset link. Doesn't tell whether an account exists, so nobody can probe for emails. */
+    suspend fun sendPasswordReset(email: String)
+
+    /** Needed before deleting the account. Throws [WrongPasswordException] like [changePassword]. */
+    suspend fun confirmPassword(password: String)
+
+    /** Deletes the sign-in account for good. Delete the user's data first: this ends the access to it. */
+    suspend fun deleteAccount()
 
     fun signOut()
 }
@@ -62,15 +74,34 @@ class FirebaseAuthRepository(private val auth: FirebaseAuth) : AuthRepository {
     }
 
     override suspend fun changePassword(current: String, new: String) {
-        val user = auth.currentUser ?: throw NotSignedInException()
+        confirmPassword(current)
+        currentUser().updatePassword(new).await()
+    }
+
+    override suspend fun sendPasswordReset(email: String) {
+        try {
+            auth.sendPasswordResetEmail(email).await()
+        } catch (e: FirebaseAuthInvalidUserException) {
+            Log.i("Mealzy", "Password reset for an unknown account", e)
+        }
+    }
+
+    override suspend fun confirmPassword(password: String) {
+        val user = currentUser()
         val email = user.email ?: throw NotSignedInException()
         try {
-            user.reauthenticate(EmailAuthProvider.getCredential(email, current)).await()
+            user.reauthenticate(EmailAuthProvider.getCredential(email, password)).await()
         } catch (e: FirebaseAuthInvalidCredentialsException) {
             throw WrongPasswordException(e)
         }
-        user.updatePassword(new).await()
     }
+
+    override suspend fun deleteAccount() {
+        currentUser().delete().await()
+        auth.signOut()
+    }
+
+    private fun currentUser(): FirebaseUser = auth.currentUser ?: throw NotSignedInException()
 
     override fun signOut() = auth.signOut()
 }

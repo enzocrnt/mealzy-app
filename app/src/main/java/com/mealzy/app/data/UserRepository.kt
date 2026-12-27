@@ -1,10 +1,12 @@
 package com.mealzy.app.data
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.snapshots
 import com.mealzy.app.domain.BodyProfile
 import com.mealzy.app.domain.CalorieCalculator
@@ -64,6 +66,9 @@ interface UserRepository {
 
     /** Changes only the current weight. The calorie goal stays as it is. */
     suspend fun saveWeight(kg: Double)
+
+    /** Deletes the profile, meals and weight log on the server. Needs internet; throws when it can't finish. */
+    suspend fun deleteAllData()
 }
 
 class FirestoreUserRepository(
@@ -111,6 +116,28 @@ class FirestoreUserRepository(
 
     override suspend fun saveWeight(kg: Double) =
         writes.await(document().set(mapOf("weight" to kg), SetOptions.merge()))
+
+    override suspend fun deleteAllData() {
+        val user = document()
+        // The profile goes last, so an interrupted deletion can be started again.
+        for (name in listOf("meals", "weights")) deleteAll(user.collection(name))
+        writes.awaitServer(user.delete())
+    }
+
+    private suspend fun deleteAll(collection: CollectionReference) {
+        while (true) {
+            // Asked from the server: the phone may not know about every document.
+            val documents = collection.limit(BATCH).get(Source.SERVER).await().documents
+            if (documents.isEmpty()) return
+            val batch = db.batch()
+            documents.forEach { batch.delete(it.reference) }
+            writes.awaitServer(batch.commit())
+        }
+    }
+
+    private companion object {
+        const val BATCH = 400L // Firestore allows 500 writes at once
+    }
 
     private fun DocumentSnapshot.toProfile(): UserProfile {
         val weight = (get("weight") as? Number)?.toDouble()

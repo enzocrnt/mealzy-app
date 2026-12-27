@@ -58,8 +58,26 @@ class FakeAuth : AuthRepository {
 
     override suspend fun changePassword(current: String, new: String) {
         error?.let { throw it }
-        if (current != password) throw com.mealzy.app.data.WrongPasswordException(Exception())
+        confirmPassword(current)
         password = new
+    }
+
+    val resetEmails = mutableListOf<String>()
+    var deleted = false
+
+    override suspend fun sendPasswordReset(email: String) {
+        error?.let { throw it }
+        resetEmails += email
+    }
+
+    override suspend fun confirmPassword(password: String) {
+        error?.let { throw it }
+        if (password != this.password) throw com.mealzy.app.data.WrongPasswordException(Exception())
+    }
+
+    override suspend fun deleteAccount() {
+        deleted = true
+        signedIn.value = false
     }
 
     override fun signOut() {
@@ -100,6 +118,13 @@ class FakeUsers : UserRepository {
                 weeklySpeed = plan.weeklySpeed, dailyCalorieGoal = plan.targetKcal
             )
         }
+    }
+
+    var dataDeleted = false
+
+    override suspend fun deleteAllData() {
+        writeError?.let { throw it }
+        dataDeleted = true
     }
 
     override suspend fun saveWeight(kg: Double) {

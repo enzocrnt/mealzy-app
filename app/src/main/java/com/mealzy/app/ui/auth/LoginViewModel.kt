@@ -17,7 +17,18 @@ sealed interface LoginEvent {
     data class Failed(val cause: Throwable) : LoginEvent
 }
 
-class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
+sealed interface ResetState {
+    data object Idle : ResetState
+    data object Sending : ResetState
+    data object Sent : ResetState
+    data object BadEmail : ResetState
+    data class Failed(val cause: Throwable) : ResetState
+}
+
+class LoginViewModel(
+    private val auth: AuthRepository,
+    private val isEmail: (String) -> Boolean
+) : ViewModel() {
 
     private val _busy = MutableStateFlow(false)
     val busy = _busy.asStateFlow()
@@ -26,6 +37,27 @@ class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
     val events = _events.receiveAsFlow()
 
     val signedIn: Flow<Boolean> = auth.signedIn
+
+    private val _reset = MutableStateFlow<ResetState>(ResetState.Idle)
+    val reset = _reset.asStateFlow()
+
+    /** Call when the reset dialog closes. */
+    fun clearReset() {
+        if (_reset.value != ResetState.Sending) _reset.value = ResetState.Idle
+    }
+
+    fun resetPassword(email: String) {
+        if (_reset.value == ResetState.Sending) return
+        if (!isEmail(email.trim())) {
+            _reset.value = ResetState.BadEmail
+            return
+        }
+        _reset.value = ResetState.Sending
+        viewModelScope.launch {
+            _reset.value = attempt { auth.sendPasswordReset(email.trim()) }
+                .fold({ ResetState.Sent }, { ResetState.Failed(it) })
+        }
+    }
 
     fun signIn(email: String, password: String) {
         if (_busy.value) return

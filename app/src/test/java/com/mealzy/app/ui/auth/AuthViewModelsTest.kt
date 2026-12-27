@@ -18,7 +18,7 @@ class AuthViewModelsTest {
 
     private val auth = FakeAuth().apply { signOut() }
     private val users = FakeUsers()
-    private val login = LoginViewModel(auth)
+    private val login = LoginViewModel(auth) { "@" in it }
     private val register = RegisterViewModel(auth, users) { "@" in it }
 
     private val form = RegisterForm(" Ana Reyes ", "ana@example.com", "ana", "secret1", "secret1", true)
@@ -41,6 +41,21 @@ class AuthViewModelsTest {
 
         assertTrue(collected(login.events).single() is LoginEvent.Failed)
         assertFalse(login.busy.value)
+    }
+
+    @Test
+    fun sendsAPasswordResetToAValidEmail() = runTest(main.dispatcher) {
+        login.resetPassword("ana")
+        assertEquals(ResetState.BadEmail, login.reset.value)
+        login.resetPassword(" ana@example.com ")
+        assertEquals(ResetState.Sent, login.reset.value)
+        assertEquals(listOf("ana@example.com"), auth.resetEmails)
+
+        auth.error = IOException("no internet")
+        login.resetPassword("ana@example.com")
+        assertTrue(login.reset.value is ResetState.Failed)
+        login.clearReset()
+        assertEquals(ResetState.Idle, login.reset.value)
     }
 
     @Test

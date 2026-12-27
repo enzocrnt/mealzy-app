@@ -19,6 +19,12 @@ service cloud.firestore {
         || (data[field] is string && data[field].size() <= maxLength);
     }
 
+    // Same limits as GoalSafety in the app: weight loss is for adults, at 800 kcal a day or more.
+    function safeGoal(data) {
+      return data.get('goalType', '') != 'Lose Weight'
+        || (data.get('age', 0) >= 18 && data.get('dailyCalorieGoal', 0) >= 800);
+    }
+
     function validProfile(data) {
       return optionalString(data, 'fullName', 200)
         && optionalString(data, 'email', 320)
@@ -31,7 +37,8 @@ service cloud.firestore {
         && (!('gender' in data) || data.gender in ['Male', 'Female'])
         && (!('goalType' in data)
           || data.goalType in ['Lose Weight', 'Maintain Weight', 'Gain Weight'])
-        && (!('profileCompleted' in data) || data.profileCompleted is bool);
+        && (!('profileCompleted' in data) || data.profileCompleted is bool)
+        && safeGoal(data);
     }
 
     function validMeal(data) {

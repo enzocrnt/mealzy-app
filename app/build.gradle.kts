@@ -62,3 +62,8 @@ dependencies {
     implementation(libs.material)
     testImplementation(libs.junit)
 }
+
+// FirestoreRulesLimitsTest reads the rules, so changing them must rerun the unit tests.
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("firebase/firestore.rules"))
+}

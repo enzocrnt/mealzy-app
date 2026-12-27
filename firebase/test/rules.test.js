@@ -76,6 +76,15 @@ test('invalid profiles are rejected', async () => {
   }
 });
 
+test('weight-loss goals need an adult and at least 800 kcal', async () => {
+  const ref = doc(dbOf('ana'), 'users/ana');
+  await assertFails(setDoc(ref, { ...measurements, age: 17 }, { merge: true }));
+  await assertFails(setDoc(ref, { ...measurements, dailyCalorieGoal: 799 }, { merge: true }));
+  await assertSucceeds(setDoc(ref, { ...measurements, age: 18, dailyCalorieGoal: 800 }, { merge: true }));
+  await assertFails(setDoc(ref, { age: 17 }, { merge: true })); // checked against the merged profile
+  await assertSucceeds(setDoc(ref, { ...measurements, goalType: 'Maintain Weight', age: 12 }, { merge: true }));
+});
+
 test('invalid meals are rejected', async () => {
   const ref = doc(dbOf('ana'), 'users/ana/meals/m2');
   for (const bad of [{ kcal: 0 }, { kcal: 1.5 }, { name: '' }, { date: 'today' }, { mealType: 'Brunch' }, { status: 'x' }]) {

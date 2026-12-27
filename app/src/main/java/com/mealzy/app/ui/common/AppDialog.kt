@@ -10,6 +10,7 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import com.mealzy.app.R
 
 /** Mealzy-styled dialogs: a delete confirmation and a one-button notice. */
@@ -33,8 +34,7 @@ object AppDialog {
         context: Context,
         icon: String,
         title: String,
-        message: String,
-        buttonText: String = "Got it"
+        message: String
     ) {
         show(
             context = context,
@@ -42,7 +42,7 @@ object AppDialog {
             iconTintRes = R.color.mealzy_amber_tint,
             title = title,
             message = message,
-            confirmText = buttonText,
+            confirmText = "Got it",
             confirmColorRes = R.color.mealzy_green,
             cancelText = null,
             onConfirm = {}
@@ -102,11 +102,9 @@ object AppDialog {
             ColorStateList.valueOf(ContextCompat.getColor(context, confirmColorRes))
 
         val btnCancel = view.findViewById<Button>(R.id.btnDialogCancel)
-        if (cancelText == null) btnCancel.visibility = View.GONE else btnCancel.text = cancelText
+        if (cancelText == null) btnCancel.isVisible = false else btnCancel.text = cancelText
 
-        val dialog = AlertDialog.Builder(context).setView(view).create()
-        // The layout draws its own rounded card, so the window itself must be transparent.
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        val dialog = cardDialog(context, view)
 
         dialog.setCancelable(cancelable)
         btnCancel.setOnClickListener {
@@ -120,3 +118,9 @@ object AppDialog {
         dialog.show()
     }
 }
+
+/** A dialog for layouts that draw their own rounded card, so the window itself is transparent. */
+fun cardDialog(context: Context, view: View): AlertDialog =
+    AlertDialog.Builder(context).setView(view).create().apply {
+        window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+    }

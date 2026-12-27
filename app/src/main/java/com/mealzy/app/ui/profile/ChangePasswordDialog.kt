@@ -1,19 +1,17 @@
 package com.mealzy.app.ui.profile
 
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
-import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.mealzy.app.R
 import com.mealzy.app.ui.auth.PASSWORD_MIN_LENGTH
 import com.mealzy.app.ui.common.AppToast
+import com.mealzy.app.ui.common.cardDialog
 import kotlinx.coroutines.launch
 
 class ChangePasswordDialog(
@@ -29,8 +27,7 @@ class ChangePasswordDialog(
         val tvError = view.findViewById<TextView>(R.id.tvPwError)
         val btnUpdate = view.findViewById<Button>(R.id.btnPwUpdate)
 
-        val dialog = AlertDialog.Builder(activity).setView(view).create()
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        val dialog = cardDialog(activity, view)
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
         view.findViewById<Button>(R.id.btnPwCancel).setOnClickListener { dialog.dismiss() }
@@ -44,7 +41,7 @@ class ChangePasswordDialog(
         val updates = activity.lifecycleScope.launch {
             viewModel.password.collect { state ->
                 btnUpdate.isEnabled = state != PasswordState.Saving
-                tvError.visibility = if (state is PasswordState.Problem) View.VISIBLE else View.GONE
+                tvError.isVisible = state is PasswordState.Problem
                 if (state is PasswordState.Problem) tvError.text = messageFor(state)
                 if (state == PasswordState.Changed) {
                     dialog.dismiss()

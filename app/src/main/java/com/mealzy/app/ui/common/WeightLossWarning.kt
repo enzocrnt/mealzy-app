@@ -1,11 +1,8 @@
 package com.mealzy.app.ui.common
 
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import com.mealzy.app.R
 
 /** Shared NNC wording and the "beyond safe weight loss" confirmation dialog. */
@@ -23,12 +20,7 @@ object WeightLossWarning {
             context.getString(R.string.weight_warning_message, formatInt(targetKcal), formatInt(floorKcal))
         view.findViewById<TextView>(R.id.tvWarnNnc).text = NNC_NOTE
 
-        val dialog = AlertDialog.Builder(context)
-            .setView(view)
-            .create()
-
-        // The layout draws its own rounded card, so the window itself must be transparent.
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        val dialog = cardDialog(context, view)
 
         view.findViewById<android.view.View>(R.id.btnWarnCancel).setOnClickListener {
             dialog.dismiss()

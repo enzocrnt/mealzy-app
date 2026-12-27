@@ -85,13 +85,17 @@ class LoginActivity : AppCompatActivity() {
 
     private fun showReset(state: ResetState) {
         resetDialog?.setBusy(state == ResetState.Sending)
-        resetDialog?.showError(
-            when (state) {
-                ResetState.BadEmail -> "Please enter a valid email address"
-                is ResetState.Failed -> state.cause.localizedMessage ?: "Couldn't send the email"
-                else -> null
-            }
-        )
+        val problem = when (state) {
+            ResetState.BadEmail -> "Please enter a valid email address"
+            is ResetState.Failed -> state.cause.localizedMessage ?: "Couldn't send the email"
+            else -> null
+        }
+        resetDialog?.showError(problem)
+        // The dialog is gone after a rotation.
+        if (problem != null && resetDialog == null) {
+            AppToast.error(this, "No reset link sent", problem)
+            viewModel.clearReset()
+        }
         if (state == ResetState.Sent) {
             resetDialog?.dismiss()
             viewModel.clearReset()

@@ -189,6 +189,23 @@ class ScreensTest {
     }
 
     @Test
+    fun aFailedDeletionIsReportedAfterARotation() {
+        val pending = CompletableDeferred<Unit>()
+        app.users.beforeDelete = { pending.await() }
+        val controller = open<ProfileActivity>()
+        controller.get().click(R.id.btnDeleteAccount)
+        (dialogView(R.id.etInput) as EditText).setText("secret1")
+        dialogView(R.id.btnInputConfirm).performClick()
+        controller.recreate()
+        settle()
+        app.users.writeError = IOException("offline")
+        pending.complete(Unit)
+        settle()
+        assertTrue(controller.get().shows("Account not deleted"))
+        assertTrue(!app.auth.deleted)
+    }
+
+    @Test
     fun infoScreensOpen() {
         open<PrivacyActivity>().get().savePicture("privacy")
         open<TermsActivity>().get().savePicture("terms")

@@ -11,6 +11,13 @@ import androidx.appcompat.app.AppCompatActivity
 
 class SplashActivity : AppCompatActivity() {
 
+    private companion object {
+        /** Long enough to read the logo; loading the profile usually adds a little more. */
+        const val LOGO_MS = 700L
+    }
+
+    private val handler = Handler(Looper.getMainLooper())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -21,8 +28,12 @@ class SplashActivity : AppCompatActivity() {
             insets
         }
 
-        Handler(Looper.getMainLooper()).postDelayed({
-            Router.route(this)
-        }, 2000)
+        handler.postDelayed({ Router.route(this) }, LOGO_MS)
+    }
+
+    override fun onDestroy() {
+        // Leaving during the splash must not reopen the app a moment later.
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 }

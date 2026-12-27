@@ -26,7 +26,10 @@ Every update must be signed with the same key. **If you lose it, people must uni
    base64 < mealzy-release.jks | tr -d '\n' > mealzy-release.txt
    ```
 
-3. In the GitHub repository, open **Settings → Secrets and variables → Actions** and add:
+3. Make the repository public first: GitHub's free plan has environments only for public repositories.
+   Then open **Settings → Environments → New environment** and name it `release`.
+   - Under **Deployment branches and tags**, choose **Selected branches and tags** and add the **tag** rule `v*`.
+   - Under **Environment secrets**, add the secrets below. Don't add them as repository secrets: any workflow on any branch could read those.
 
    | Secret | Value |
    |---|---|
@@ -37,6 +40,8 @@ Every update must be signed with the same key. **If you lose it, people must uni
    | `USDA_API_KEY` | a free USDA key made for this app (optional) |
 
    Anyone can read the USDA key out of the APK, so don't use one you need elsewhere.
+
+4. Open **Settings → Rules → Rulesets → New tag ruleset**, target `v*`, turn on **Restrict creations**, **Restrict updates** and **Restrict deletions**, and add yourself to the bypass list. Then only you can start a release.
 
 ## Every release
 

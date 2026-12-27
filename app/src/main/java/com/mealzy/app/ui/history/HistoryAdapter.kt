@@ -9,26 +9,17 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.mealzy.app.R
-import java.text.NumberFormat
+import com.mealzy.app.data.UserProfile
+import com.mealzy.app.ui.common.formatInt
+import com.mealzy.app.ui.common.formatShortDate
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-data class DayTotal(
-    val date: String,      // "yyyy-MM-dd"
-    val kcal: Int,
-    val mealCount: Int
-)
 
 class HistoryAdapter(
     private val onDayClick: (DayTotal) -> Unit
 ) : RecyclerView.Adapter<HistoryAdapter.VH>() {
 
     private var items: List<DayTotal> = emptyList()
-    private var goal: Int = 2000
-
-    private val numberFormat = NumberFormat.getIntegerInstance(Locale.US)
-    private val displayFormat = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH)
+    private var goal: Int = UserProfile.DEFAULT_CALORIE_GOAL
 
     fun submit(list: List<DayTotal>, dailyGoal: Int) {
         items = list
@@ -52,14 +43,10 @@ class HistoryAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val day = items[position]
 
-        holder.date.text = try {
-            LocalDate.parse(day.date).format(displayFormat)
-        } catch (e: Exception) {
-            day.date
-        }
+        holder.date.text = runCatching { formatShortDate(LocalDate.parse(day.date)) }.getOrDefault(day.date)
 
         holder.meals.text = if (day.mealCount == 1) "1 meal logged" else "${day.mealCount} meals logged"
-        holder.kcal.text = "${numberFormat.format(day.kcal)} / ${numberFormat.format(goal)} kcal"
+        holder.kcal.text = "${formatInt(day.kcal)} / ${formatInt(goal)} kcal"
 
         val over = day.kcal > goal
         holder.progress.max = goal.coerceAtLeast(1)

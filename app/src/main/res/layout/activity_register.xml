@@ -56,10 +56,11 @@
                     android:layout_marginBottom="24dp"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etRegFullName"
                     android:autofillHints="name"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:background="@drawable/bg_login_input"
                     android:drawableStart="@drawable/ic_user"
                     android:drawableTint="@color/mealzy_green"
@@ -73,10 +74,11 @@
                     android:singleLine="true"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etRegEmail"
                     android:autofillHints="emailAddress"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="13dp"
                     android:background="@drawable/bg_login_input"
                     android:drawableStart="@drawable/ic_mail"
@@ -91,10 +93,11 @@
                     android:singleLine="true"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etRegUsername"
                     android:autofillHints="username"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="13dp"
                     android:background="@drawable/bg_login_input"
                     android:drawableStart="@drawable/ic_at"
@@ -109,10 +112,11 @@
                     android:singleLine="true"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etRegPassword"
                     android:autofillHints="password"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="13dp"
                     android:background="@drawable/bg_login_input"
                     android:drawableStart="@drawable/ic_lock"
@@ -127,10 +131,11 @@
                     android:singleLine="true"/>
 
                 <EditText
+                    android:minHeight="54dp"
                     android:id="@+id/etConfirmPassword"
                     android:autofillHints="password"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="13dp"
                     android:background="@drawable/bg_login_input"
                     android:drawableStart="@drawable/ic_lock"

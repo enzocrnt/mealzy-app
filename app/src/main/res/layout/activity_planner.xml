@@ -198,6 +198,16 @@
                 android:paddingEnd="20dp"
                 android:paddingBottom="20dp">
 
+                <TextView
+                    android:id="@+id/tvSearchStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/mealzy_muted"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
                 <!-- Live suggestions (shown while typing) -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvSuggestions"
@@ -211,6 +221,7 @@
 
                 <!-- Meal types -->
                 <TextView
+                    android:accessibilityHeading="true"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/meal_types"
@@ -238,6 +249,7 @@
                         android:paddingBottom="4dp">
 
                         <TextView
+                            android:importantForAccessibility="no"
                             android:id="@+id/circleBreakfast"
                             android:layout_width="60dp"
                             android:layout_height="60dp"
@@ -271,6 +283,7 @@
                         android:paddingBottom="4dp">
 
                         <TextView
+                            android:importantForAccessibility="no"
                             android:id="@+id/circleLunch"
                             android:layout_width="60dp"
                             android:layout_height="60dp"
@@ -304,6 +317,7 @@
                         android:paddingBottom="4dp">
 
                         <TextView
+                            android:importantForAccessibility="no"
                             android:id="@+id/circleDinner"
                             android:layout_width="60dp"
                             android:layout_height="60dp"
@@ -337,6 +351,7 @@
                         android:paddingBottom="4dp">
 
                         <TextView
+                            android:importantForAccessibility="no"
                             android:id="@+id/circleSnacks"
                             android:layout_width="60dp"
                             android:layout_height="60dp"
@@ -359,6 +374,7 @@
 
                 <!-- Meals on this day (planned + consumed) -->
                 <TextView
+                    android:accessibilityHeading="true"
                     android:id="@+id/tvRecentTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -387,6 +403,7 @@
 
                 <!-- Popular foods -->
                 <TextView
+                    android:accessibilityHeading="true"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"

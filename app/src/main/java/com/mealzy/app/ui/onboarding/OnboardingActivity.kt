@@ -15,6 +15,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -29,8 +30,8 @@ import com.mealzy.app.domain.GoalPlan
 import com.mealzy.app.domain.ProfileLimits
 import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.ui.Router
-import com.mealzy.app.ui.common.WeightLossWarning
 import com.mealzy.app.ui.common.AppToast
+import com.mealzy.app.ui.common.WeightLossWarning
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.paceRangeMessage
@@ -45,6 +46,10 @@ import kotlin.math.roundToInt
 class OnboardingActivity : AppCompatActivity() {
 
     private companion object {
+        val PAGE_TITLES = listOf(
+            R.string.infos_gender_title, R.string.infos_age_title, R.string.infos_measure_title,
+            R.string.infos_activity_title, R.string.infos_goal_title, R.string.infos_summary_title
+        )
         const val WEIGHT_STEP = 0.5
     }
 
@@ -301,6 +306,11 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun showStep(step: Step) {
         shownStep = step
+        val number = step.ordinal + 1
+        val spoken = getString(R.string.step_of, number, Step.entries.size)
+        // Screen readers read the title of a page when it appears.
+        val title = getString(PAGE_TITLES[step.ordinal])
+        ViewCompat.setAccessibilityPaneTitle(pages[step.ordinal], "$spoken. $title")
         findViewById<View>(R.id.svInfos).scrollTo(0, 0) // each page starts at the top
 
         pages.forEachIndexed { i, page ->
@@ -309,9 +319,9 @@ class OnboardingActivity : AppCompatActivity() {
         pages[step.ordinal].alpha = 0f
         pages[step.ordinal].animate().alpha(1f).setDuration(200).start()
 
-        val number = step.ordinal + 1
         pbProgress.setProgressCompat(number, true)
         tvStep.text = "$number / ${Step.entries.size}"
+        tvStep.contentDescription = spoken
 
         val first = step == Step.GENDER
         val last = step == Step.SUMMARY

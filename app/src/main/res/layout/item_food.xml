@@ -10,6 +10,7 @@
     android:padding="12dp">
 
     <TextView
+        android:importantForAccessibility="no"
         android:id="@+id/tvFoodIcon"
         android:layout_width="48dp"
         android:layout_height="48dp"

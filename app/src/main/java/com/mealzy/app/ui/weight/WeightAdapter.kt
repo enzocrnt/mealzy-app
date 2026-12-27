@@ -37,6 +37,8 @@ class WeightAdapter(
         holder.date.text = formatShortDate(entry.date)
         holder.kg.text = "${formatNumber(entry.kg)} kg"
         holder.itemView.setOnClickListener { onEdit(entry) }
+        holder.delete.contentDescription =
+            holder.delete.context.getString(R.string.delete_named, "${holder.kg.text}, ${holder.date.text}")
         holder.delete.setOnClickListener { onDelete(entry) }
     }
 

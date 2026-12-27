@@ -132,6 +132,7 @@
                                         android:gravity="center">
 
                                         <TextView
+                                            android:importantForAccessibility="no"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="@string/infos_symbol_male"
@@ -177,6 +178,7 @@
                                         android:gravity="center">
 
                                         <TextView
+                                            android:importantForAccessibility="no"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="@string/infos_symbol_female"
@@ -434,8 +436,11 @@
                                 android:orientation="horizontal">
 
                                 <LinearLayout
+                                    android:paddingBottom="8dp"
+                                    android:paddingTop="8dp"
+                                    android:minHeight="110dp"
                                     android:layout_width="0dp"
-                                    android:layout_height="110dp"
+                                    android:layout_height="match_parent"
                                     android:orientation="vertical"
                                     android:id="@+id/cardLose"
                                     android:layout_weight="1"
@@ -447,10 +452,10 @@
                                     android:focusable="true">
 
                                     <TextView
+                                        android:importantForAccessibility="no"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/infos_symbol_lose"
-                                        android:accessibilityHeading="true"
                                         android:textSize="30sp"
                                         android:textColor="@color/mealzy_green"
                                         android:textStyle="bold" />
@@ -464,8 +469,11 @@
                                         android:textStyle="bold" />
                                 </LinearLayout>
                                 <LinearLayout
+                                    android:paddingBottom="8dp"
+                                    android:paddingTop="8dp"
+                                    android:minHeight="110dp"
                                     android:layout_width="0dp"
-                                    android:layout_height="110dp"
+                                    android:layout_height="match_parent"
                                     android:orientation="vertical"
                                     android:id="@+id/cardMaintain"
                                     android:layout_weight="1"
@@ -477,10 +485,10 @@
                                     android:focusable="true">
 
                                     <TextView
+                                        android:importantForAccessibility="no"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/infos_symbol_maintain"
-                                        android:accessibilityHeading="true"
                                         android:textSize="30sp"
                                         android:textColor="@color/mealzy_green"
                                         android:textStyle="bold" />
@@ -494,8 +502,11 @@
                                         android:textStyle="bold" />
                                 </LinearLayout>
                                 <LinearLayout
+                                    android:paddingBottom="8dp"
+                                    android:paddingTop="8dp"
+                                    android:minHeight="110dp"
                                     android:layout_width="0dp"
-                                    android:layout_height="110dp"
+                                    android:layout_height="match_parent"
                                     android:orientation="vertical"
                                     android:id="@+id/cardGain"
                                     android:layout_weight="1"
@@ -507,10 +518,10 @@
                                     android:focusable="true">
 
                                     <TextView
+                                        android:importantForAccessibility="no"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/infos_symbol_gain"
-                                        android:accessibilityHeading="true"
                                         android:textSize="30sp"
                                         android:textColor="@color/mealzy_green"
                                         android:textStyle="bold" />
@@ -571,6 +582,7 @@
                                     android:visibility="gone">
 
                                     <TextView
+                                        android:labelFor="@+id/etCustomPace"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/infos_custom_pace_label"
@@ -806,6 +818,7 @@
                         android:textStyle="bold"
                         app:cornerRadius="27dp" />
                     <TextView
+                        android:minHeight="48dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/infos_go_back"

@@ -49,14 +49,19 @@ class ColorContrastTest {
         "mealzy_danger" to "mealzy_surface", "mealzy_danger" to "mealzy_coral_tint",
         "mealzy_warning_text" to "mealzy_warning",
         "white" to "mealzy_action", "white" to "mealzy_danger_action", "white" to "mealzy_inverse",
-        "white" to "mealzy_hero_start", "mealzy_on_inverse" to "mealzy_inverse", "mealzy_on_lime" to "mealzy_lime"
+        "white" to "mealzy_hero_start", "white" to "mealzy_hero_end",
+        "mealzy_on_hero" to "mealzy_hero_end", "mealzy_lime" to "mealzy_hero_end",
+        "white" to "mealzy_action_bright", "white" to "button_start", "white" to "button_end",
+        "mealzy_muted_light" to "mealzy_bg", "mealzy_muted_light" to "mealzy_auth_field",
+        "mealzy_green_bright" to "mealzy_bg", "mealzy_green_bright" to "mealzy_mint_soft",
+        "mealzy_orange_dark" to "mealzy_surface", "mealzy_orange_dark" to "mealzy_amber_tint",
+        "mealzy_on_inverse" to "mealzy_inverse", "mealzy_on_lime" to "mealzy_lime"
     )
 
     @Test
     fun largeTextIconsAndChartsAreVisible() = check(
         3.0,
-        "mealzy_green" to "mealzy_mint", "mealzy_green_bright" to "mealzy_bg", "white" to "mealzy_action_bright",
-        "mealzy_nav_active" to "mealzy_mint", "chart_calories" to "mealzy_surface",
+        "mealzy_green" to "mealzy_mint", "mealzy_nav_active" to "mealzy_mint", "chart_calories" to "mealzy_surface",
         "chart_weight" to "mealzy_surface"
     )
 }

@@ -82,6 +82,7 @@
 
         <!-- Name -->
         <TextView
+            android:labelFor="@+id/etEditMealName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
@@ -118,12 +119,20 @@
             android:textStyle="bold" />
 
         <LinearLayout
+            android:baselineAligned="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:orientation="horizontal">
 
             <TextView
+                android:paddingEnd="4dp"
+                android:paddingStart="4dp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/chipEditBreakfast"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
@@ -137,6 +146,13 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:paddingEnd="4dp"
+                android:paddingStart="4dp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/chipEditLunch"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
@@ -150,6 +166,13 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:paddingEnd="4dp"
+                android:paddingStart="4dp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/chipEditDinner"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
@@ -163,6 +186,13 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:paddingEnd="4dp"
+                android:paddingStart="4dp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
                 android:id="@+id/chipEditSnacks"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
@@ -206,6 +236,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:accessibilityLiveRegion="polite"
                 android:id="@+id/tvEditQtyCount"
                 android:layout_width="64dp"
                 android:layout_height="wrap_content"
@@ -231,6 +262,7 @@
 
         <!-- Calories -->
         <TextView
+            android:labelFor="@+id/etEditMealKcal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -275,6 +307,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:accessibilityLiveRegion="polite"
                 android:id="@+id/tvEditDelta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

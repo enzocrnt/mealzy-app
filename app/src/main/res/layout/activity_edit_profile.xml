@@ -118,6 +118,7 @@
                     android:textSize="14sp" />
 
                 <TextView
+                    android:labelFor="@+id/spEditGender"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/gender"
@@ -195,6 +196,7 @@
                     android:textSize="14sp" />
 
                 <TextView
+                    android:labelFor="@+id/spEditGoal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/infos_sum_goal"
@@ -219,6 +221,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:labelFor="@+id/spEditSpeed"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/weekly_speed"
@@ -252,6 +255,7 @@
                         android:visibility="gone" />
 
                     <TextView
+                        android:accessibilityLiveRegion="polite"
                         android:id="@+id/tvEditPaceInfo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -276,6 +280,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:labelFor="@+id/spEditActivity"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/activity_level"

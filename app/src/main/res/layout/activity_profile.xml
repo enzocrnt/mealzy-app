@@ -54,7 +54,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     tools:text="user@email.com"
-                    android:textColor="#CCFFFFFF"
+                    android:textColor="@color/mealzy_on_hero"
                     android:textSize="13sp" />
 
                 <TextView

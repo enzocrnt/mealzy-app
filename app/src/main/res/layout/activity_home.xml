@@ -202,7 +202,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/kcal_left"
-                            android:textColor="#CCFFFFFF"
+                            android:textColor="@color/mealzy_on_hero"
                             android:textSize="12sp" />
 
                         <View
@@ -222,7 +222,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/daily_goal"
-                                android:textColor="#CCFFFFFF"
+                                android:textColor="@color/mealzy_on_hero"
                                 android:textSize="12sp" />
 
                             <TextView
@@ -300,6 +300,7 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:accessibilityHeading="true"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

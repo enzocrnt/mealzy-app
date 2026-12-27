@@ -12,6 +12,7 @@
     android:padding="14dp">
 
     <TextView
+        android:importantForAccessibility="no"
         android:id="@+id/tvOptIcon"
         android:layout_width="40dp"
         android:layout_height="40dp"
@@ -48,6 +49,7 @@
     </LinearLayout>
 
     <TextView
+        android:importantForAccessibility="no"
         android:id="@+id/tvOptCheck"
         android:layout_width="24dp"
         android:layout_height="24dp"

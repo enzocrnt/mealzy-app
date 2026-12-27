@@ -215,6 +215,42 @@ class ScreensTest {
     }
 
     @Test
+    fun rowButtonsSayWhichMealTheyActOn() {
+        addMeals()
+        val home = open<HomeActivity>().get()
+        val spoken = home.window.decorView.all().filter { it is Button && it.isShown }
+            .mapNotNull { it.contentDescription?.toString() }.toList()
+        assertTrue(spoken.toString(), "Consume Chicken adobo with rice" in spoken && "Tapsilog, consumed" in spoken)
+    }
+
+    @Test
+    fun aSearchSaysWhetherAnythingWasFound() {
+        val planner = open<PlannerActivity>().get()
+        val search = planner.findViewById<EditText>(R.id.etSearchFood)
+        search.setText("sinigang")
+        settle(2000)
+        assertTrue(planner.text(R.id.tvSearchStatus), "match" in planner.text(R.id.tvSearchStatus))
+        search.setText("zzzz")
+        settle(2000)
+        assertTrue(planner.shows("No matches"))
+    }
+
+    @Test
+    fun largeTextStillFits() {
+        RuntimeEnvironment.setFontScale(2f)
+        addMeals()
+        open<HomeActivity>().get().savePicture("large_home")
+        open<ProfileActivity>().get().savePicture("large_profile")
+        val planner = open<PlannerActivity>().get()
+        planner.savePicture("large_planner")
+        planner.window.decorView.all().first { it.id == R.id.btnPlanEdit && it.isShown }.performClick()
+        settle()
+        planner.savePicture("large_edit_meal", ShadowDialog.getLatestDialog())
+        app.auth.signOut()
+        open<LoginActivity>().get().savePicture("large_login")
+    }
+
+    @Test
     fun infoScreensOpen() {
         open<PrivacyActivity>().get().savePicture("privacy")
         open<TermsActivity>().get().savePicture("terms")

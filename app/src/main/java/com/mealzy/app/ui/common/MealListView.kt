@@ -4,6 +4,7 @@ import android.graphics.drawable.Drawable
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -44,6 +45,7 @@ class MealListView(
 
     /** consumeEnabled = false greys out Consume (e.g. future dates). */
     fun submit(meals: List<Meal>, consumeEnabled: Boolean = true) {
+        val focus = focusedButton()
         container.removeAllViews()
         rowsById.clear()
         val inflater = LayoutInflater.from(container.context)
@@ -54,6 +56,7 @@ class MealListView(
 
             val header = inflater.inflate(R.layout.item_plan_header, container, false) as TextView
             header.text = "${icons[type].orEmpty()} $type"
+            header.contentDescription = type
             container.addView(header)
 
             for (meal in group) {
@@ -61,6 +64,32 @@ class MealListView(
                 bindItem(row, meal, consumeEnabled)
                 container.addView(row)
                 rowsById[meal.id] = row
+            }
+        }
+        focus?.let(::restoreFocus)
+    }
+
+    private class Focus(val mealId: String, val viewId: Int, val spoken: Boolean)
+
+    /** Where a screen reader or keyboard is in this list, so that redrawing doesn't lose the place. */
+    private fun focusedButton(): Focus? {
+        for ((id, row) in rowsById) {
+            val views = listOf(row) + BUTTONS.map { row.findViewById<View>(it) }
+            val view = views.firstOrNull { it.isAccessibilityFocused || it.isFocused } ?: continue
+            return Focus(id, view.id, view.isAccessibilityFocused)
+        }
+        return null
+    }
+
+    private fun restoreFocus(focus: Focus) {
+        // The meal may have been deleted: then go to the top of the list.
+        val row = rowsById[focus.mealId]
+        val view = row?.findViewById<View>(focus.viewId) ?: row ?: container.getChildAt(0) ?: return
+        view.post {
+            if (focus.spoken) {
+                view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+            } else {
+                view.requestFocus()
             }
         }
     }
@@ -79,6 +108,12 @@ class MealListView(
         val consumedTag =
             if (manage && meal.isConsumed) " · Consumed ✓" else ""
         kcal.text = "${formatInt(meal.kcal)} kcal$consumedTag"
+
+        val res = row.resources
+        edit.contentDescription = res.getString(R.string.edit_named, meal.name)
+        delete.contentDescription = res.getString(R.string.delete_named, meal.name)
+        consume.contentDescription =
+            res.getString(if (meal.isConsumed) R.string.consumed_named else R.string.consume_named, meal.name)
 
         if (meal.id == highlightId) {
             row.setBackgroundResource(R.drawable.bg_option_selected)
@@ -121,6 +156,10 @@ class MealListView(
                 }
             }
         }
+    }
+
+    private companion object {
+        val BUTTONS = listOf(R.id.btnPlanConsume, R.id.btnPlanEdit, R.id.btnPlanDelete)
     }
 
     private fun selectableForeground(view: View): Drawable? {

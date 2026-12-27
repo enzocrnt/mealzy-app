@@ -3,11 +3,13 @@ package com.mealzy.app.ui.common
 import android.app.Activity
 import android.app.Dialog
 import android.content.res.ColorStateList
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
@@ -111,7 +113,16 @@ object AppToast {
 
         val hide = Runnable { fadeOut(view) }
         hideRunnable = hide
-        handler.postDelayed(hide, SHOW_MS)
+        handler.postDelayed(hide, showTime(activity))
+    }
+
+    /** Longer for people who asked Android for more time to read messages. */
+    private fun showTime(activity: Activity): Long {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return SHOW_MS
+        return activity.getSystemService(AccessibilityManager::class.java).getRecommendedTimeoutMillis(
+            SHOW_MS.toInt(),
+            AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_ICONS
+        ).toLong()
     }
 
     private fun fadeOut(view: View) {

@@ -40,6 +40,7 @@ class FoodAdapter(
         holder.icon.text = FoodIcons.emojiFor(item.name)
         holder.name.text = item.name
         holder.kcal.text = "${item.kcal} kcal"
+        holder.add.contentDescription = holder.add.context.getString(R.string.add_named, item.name)
         holder.add.setOnClickListener { onAdd(item) }
     }
 

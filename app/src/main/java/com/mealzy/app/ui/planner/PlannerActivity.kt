@@ -255,6 +255,21 @@ class PlannerActivity : AppCompatActivity() {
 
         suggestionAdapter.submit(state.suggestions)
         rvSuggestions.visibility = if (state.suggestions.isEmpty()) View.GONE else View.VISIBLE
+        renderSearchStatus(state)
+    }
+
+    private fun renderSearchStatus(state: PlannerUiState) {
+        val found = state.suggestions.size
+        val nothing = state.query.length >= 2 && found == 0 && state.foods.isEmpty()
+        val status = when {
+            found > 0 -> resources.getQuantityString(R.plurals.foods_found, found, found)
+            nothing -> getString(R.string.no_foods_found)
+            else -> ""
+        }
+        findViewById<TextView>(R.id.tvSearchStatus).apply {
+            isVisible = status.isNotEmpty()
+            if (text.toString() != status) text = status // set only on a change: it is read aloud
+        }
     }
 
     private fun renderMeals(meals: List<Meal>) {

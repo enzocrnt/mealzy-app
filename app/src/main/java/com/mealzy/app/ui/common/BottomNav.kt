@@ -84,12 +84,12 @@ object BottomNav {
                 icon.imageTintList = null
             }
 
-            // The label stays orange in both states.
-            label.setTextColor(orange)
+            // The label stays orange in both states, in a shade that is dark enough to read.
+            label.setTextColor(ContextCompat.getColor(activity, R.color.mealzy_orange_dark))
         } else {
             val color = ContextCompat.getColor(
                 activity,
-                if (selected) R.color.mealzy_nav_active else R.color.mealzy_muted_light
+                if (selected) R.color.mealzy_nav_active else R.color.mealzy_muted
             )
             icon.imageTintList = ColorStateList.valueOf(color)
             icon.setBackgroundResource(if (selected) R.drawable.bg_nav_active else 0)

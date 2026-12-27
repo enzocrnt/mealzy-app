@@ -1,6 +1,5 @@
 package com.mealzy.app.ui.profile
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
@@ -9,37 +8,37 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.Spinner
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.ArrayRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.DocumentSnapshot
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
 import com.mealzy.app.R
-import com.mealzy.app.data.whenSaved
+import com.mealzy.app.data.UserProfile
 import com.mealzy.app.domain.CalorieCalculator
-import com.mealzy.app.domain.GoalSafety
+import com.mealzy.app.domain.GoalPlanner
 import com.mealzy.app.domain.ProfileLimits
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.common.AppDialog
 import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.WeightLossWarning
-import java.util.Locale
+import com.mealzy.app.ui.common.collectWhileStarted
+import com.mealzy.app.ui.common.formatInt
+import com.mealzy.app.ui.common.formatNumber
+import com.mealzy.app.ui.common.paceRangeMessage
+import com.mealzy.app.ui.common.padForSystemBars
+import com.mealzy.app.ui.common.screenViewModel
+import com.mealzy.app.ui.common.showPaceFeedback
+import com.mealzy.app.ui.common.showPaceRangeError
 import kotlin.math.abs
 
 class EditProfileActivity : AppCompatActivity() {
 
-    private enum class Tone { INFO, WARNING, ERROR }
+    private val viewModel by screenViewModel { EditProfileViewModel(it.users) }
 
     // Same order as the first four items of @array/speed_options; the fifth item is "Custom pace".
     private val speedValues = doubleArrayOf(0.25, 0.5, 0.75, 1.0)
     private val customIndex = speedValues.size
+
     private lateinit var etName: EditText
     private lateinit var etAge: EditText
     private lateinit var spGender: Spinner
@@ -57,12 +56,7 @@ class EditProfileActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_edit_profile)
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+        padForSystemBars()
 
         etName = findViewById(R.id.etEditName)
         etAge = findViewById(R.id.etEditAge)
@@ -77,10 +71,8 @@ class EditProfileActivity : AppCompatActivity() {
         spActivity = findViewById(R.id.spEditActivity)
         btnSave = findViewById(R.id.btnSaveProfile)
 
-        // The old "Use fastest safe pace" button (btnEditSafePace) is no longer used by the code.
-        // It stays hidden in the layout and can be deleted from activity_edit_profile.xml.
-
         findViewById<ImageButton>(R.id.btnEditBack).setOnClickListener { finish() }
+        btnSave.setOnClickListener { viewModel.save(readForm()) }
 
         // Anything that changes the maintenance calories or the pace refreshes the live message.
         etAge.doAfterTextChanged { refreshPace() }
@@ -92,11 +84,20 @@ class EditProfileActivity : AppCompatActivity() {
         spSpeed.onPick { refreshPace() }
         spActivity.onPick { refreshPace() }
 
-        // Disabled until the saved profile has loaded, so a blank form can never be saved.
-        btnSave.isEnabled = false
-        btnSave.setOnClickListener { saveProfile() }
+        collectWhileStarted(viewModel.state) { state ->
+            if (state.profile != null && !viewModel.prefilled) {
+                viewModel.prefilled = true
+                prefill(state.profile)
+            }
+            btnSave.isEnabled = state.canSave
+            refreshPace()
+        }
+        collectWhileStarted(viewModel.events, ::onEvent)
+    }
 
-        loadProfile()
+    override fun onStart() {
+        super.onStart()
+        Router.requireSignIn(this)
     }
 
     private fun Spinner.onPick(action: () -> Unit) {
@@ -108,288 +109,93 @@ class EditProfileActivity : AppCompatActivity() {
         }
     }
 
-    // ---------- Load ----------
+    // ---------- Form ----------
 
-    private fun loadProfile() {
-        val user = FirebaseAuth.getInstance().currentUser
-        if (user == null) {
-            Router.route(this)
-            return
-        }
+    private fun prefill(profile: UserProfile) {
+        etName.setText(profile.fullName)
+        profile.age?.let { etAge.setText(it.toString()) }
+        profile.weightKg?.let { etWeight.setText(formatNumber(it)) }
+        profile.heightCm?.let { etHeight.setText(formatNumber(it)) }
 
-        FirebaseFirestore.getInstance()
-            .collection("users")
-            .document(user.uid)
-            .get()
-            .addOnSuccessListener { doc ->
-                prefill(doc)
-                btnSave.isEnabled = true
-                refreshPace()
-            }
-            .addOnFailureListener { e ->
-                AppToast.error(this, "Unable to load profile: ${e.message}")
-            }
-    }
+        spGender.setSelection(indexInArray(R.array.gender_options, profile.gender))
+        spActivity.setSelection(indexInArray(R.array.activity_options, profile.activityLevel))
+        spGoal.setSelection(
+            indexInArray(R.array.goal_options, profile.goalType ?: CalorieCalculator.GOAL_MAINTAIN)
+        )
 
-    private fun prefill(doc: DocumentSnapshot) {
-        etName.setText(doc.getString("fullName").orEmpty())
-
-        val weight = (doc.get("weight") as? Number)?.toDouble()
-        val goalWeight = (doc.get("goalWeight") as? Number)?.toDouble() // older accounts only
-
-        (doc.get("age") as? Number)?.let { etAge.setText(it.toInt().toString()) }
-        weight?.let { etWeight.setText(formatNumber(it)) }
-        (doc.get("height") as? Number)?.let { etHeight.setText(formatNumber(it.toDouble())) }
-
-        spGender.setSelection(indexInArray(R.array.gender_options, doc.getString("gender")))
-        spActivity.setSelection(indexInArray(R.array.activity_options, doc.getString("activityLevel")))
-
-        val goalType = CalorieCalculator.resolveGoalType(doc.getString("goalType"), weight, goalWeight)
-            ?: CalorieCalculator.GOAL_MAINTAIN
-        spGoal.setSelection(indexInArray(R.array.goal_options, goalType))
-
-        val savedSpeed = (doc.get("weeklySpeed") as? Number)?.toDouble()
-        when {
-            savedSpeed == null || savedSpeed <= 0.0 -> spSpeed.setSelection(1) // default 0.5 kg/week
-            else -> {
-                val presetIndex = speedValues.indexOfFirst { abs(it - savedSpeed) < 0.001 }
-                if (presetIndex >= 0) {
-                    spSpeed.setSelection(presetIndex)
-                } else {
-                    spSpeed.setSelection(customIndex)
-                    etCustomPace.setText(formatNumber(savedSpeed))
-                }
-            }
-        }
+        val pace = profile.weeklySpeed?.takeIf { it > 0 } ?: DEFAULT_PACE
+        val preset = speedValues.indexOfFirst { abs(it - pace) < 0.001 }
+        spSpeed.setSelection(if (preset >= 0) preset else customIndex)
+        if (preset < 0) etCustomPace.setText(formatNumber(pace))
     }
 
     private fun indexInArray(@ArrayRes arrayId: Int, value: String?): Int =
         resources.getStringArray(arrayId).indexOf(value).coerceAtLeast(0)
 
-    private fun formatNumber(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString()
-        else String.format(Locale.US, "%.2f", v).trimEnd('0').trimEnd('.')
+    private fun readForm() = ProfileForm(
+        name = etName.text.toString(),
+        gender = spGender.selectedItem.toString(),
+        age = etAge.text.toString().trim().toIntOrNull(),
+        heightCm = etHeight.text.toString().trim().toDoubleOrNull(),
+        weightKg = etWeight.text.toString().trim().toDoubleOrNull(),
+        activityLevel = spActivity.selectedItem.toString(),
+        goalType = spGoal.selectedItem.toString(),
+        pace = speedValues.getOrNull(spSpeed.selectedItemPosition)
+            ?: GoalPlanner.parsePace(etCustomPace.text.toString())
+    )
 
-    private fun formatInt(n: Int): String = String.format(Locale.US, "%,d", n)
-
-    // ---------- Pace ----------
-
-    private fun customPaceValue(): Double? =
-        etCustomPace.text.toString().trim().replace(',', '.').toDoubleOrNull()
-            ?.takeIf { it >= CalorieCalculator.PACE_MIN && it <= CalorieCalculator.PACE_MAX }
-
-    /** The pace chosen in the spinner or custom field; null when the custom value is invalid. */
-    private fun selectedPace(): Double? {
-        val position = spSpeed.selectedItemPosition
-        return if (position in speedValues.indices) speedValues[position] else customPaceValue()
-    }
-
-    private fun currentAge(): Int? = etAge.text.toString().trim().toIntOrNull()
-
-    private fun currentMaintenance(): Double? {
-        val age = currentAge() ?: return null
-        val weight = etWeight.text.toString().trim().toDoubleOrNull() ?: return null
-        val height = etHeight.text.toString().trim().toDoubleOrNull() ?: return null
-        if (age <= 0 || weight <= 0 || height <= 0) return null
-
-        val gender = spGender.selectedItem?.toString() ?: return null
-        val activity = spActivity.selectedItem?.toString() ?: return null
-        return CalorieCalculator.tdee(CalorieCalculator.bmr(gender, weight, height, age), activity)
-    }
-
+    /** Live message under the pace: what it gives, or why it is risky or not allowed. */
     private fun refreshPace() {
-        val goal = spGoal.selectedItem?.toString()
-        val hasPace = goal == CalorieCalculator.GOAL_LOSE || goal == CalorieCalculator.GOAL_GAIN
-
-        llPace.visibility = if (hasPace) View.VISIBLE else View.GONE
+        val form = readForm()
+        llPace.visibility = if (form.hasPace) View.VISIBLE else View.GONE
         etCustomPace.visibility =
             if (spSpeed.selectedItemPosition == customIndex) View.VISIBLE else View.GONE
-        tvPaceInfo.visibility = View.GONE
-        if (!hasPace) return
 
-        val pace = selectedPace()
-        if (pace == null) {
-            showPaceMessage(
-                "Enter a pace between ${formatNumber(CalorieCalculator.PACE_MIN)} and " +
-                        "${formatNumber(CalorieCalculator.PACE_MAX)} kg/week.",
-                Tone.ERROR
-            )
-            return
-        }
-
-        val maintenance = currentMaintenance() ?: return
-        val gender = spGender.selectedItem.toString()
-        val check = CalorieCalculator.checkPace(gender, maintenance, goal, pace)
-
-        val block = currentAge()?.let { GoalSafety.check(goal, it, check.targetKcal) }
-
+        val plan = form.plan()
         when {
-            block != null -> showPaceMessage(
-                getString(block.message, block.limit), Tone.ERROR
-            )
-
-            !check.belowFloor ->
-                showPaceMessage("This gives you about ${formatInt(check.targetKcal)} kcal/day.", Tone.INFO)
-
-            check.safePace >= CalorieCalculator.PACE_MIN -> showPaceMessage(
-                "At this pace your target would be ${formatInt(check.targetKcal)} kcal, below the " +
-                        "${formatInt(check.floorKcal)} kcal minimum. Your fastest safe pace is " +
-                        "${formatNumber(check.safePace)} kg/week.",
-                Tone.WARNING
-            )
-
-            else -> showPaceMessage(
-                "Your target would be ${formatInt(check.targetKcal)} kcal, below the " +
-                        "${formatInt(check.floorKcal)} kcal minimum, and no safe pace is available.",
-                Tone.WARNING
-            )
+            !form.hasPace -> tvPaceInfo.visibility = View.GONE
+            form.pace == null -> tvPaceInfo.showPaceRangeError()
+            plan == null -> tvPaceInfo.visibility = View.GONE
+            else -> tvPaceInfo.showPaceFeedback(plan)
         }
     }
 
-    private fun showPaceMessage(message: String, tone: Tone) {
-        tvPaceInfo.text = message
-        when (tone) {
-            Tone.INFO -> {
-                tvPaceInfo.setBackgroundResource(R.drawable.bg_card_mint)
-                tvPaceInfo.setTextColor(ContextCompat.getColor(this, R.color.mealzy_text))
-            }
-            Tone.WARNING -> {
-                tvPaceInfo.setBackgroundColor(Color.parseColor("#FFF3CD"))
-                tvPaceInfo.setTextColor(Color.parseColor("#7A5B00"))
-            }
-            Tone.ERROR -> {
-                tvPaceInfo.setBackgroundResource(R.drawable.bg_card_mint)
-                tvPaceInfo.setTextColor(ContextCompat.getColor(this, R.color.mealzy_danger))
-            }
-        }
-        tvPaceInfo.visibility = View.VISIBLE
-    }
+    // ---------- Results ----------
 
-    // ---------- Save ----------
-
-    private fun saveProfile() {
-        val name = etName.text.toString().trim().take(ProfileLimits.NAME_LENGTH)
-        val age = currentAge()
-        val weight = etWeight.text.toString().trim().toDoubleOrNull()
-        val height = etHeight.text.toString().trim().toDoubleOrNull()
-
-        if (name.isEmpty()) {
-            AppToast.warning(this, "Please enter your name")
-            return
-        }
-        if (age == null || weight == null || height == null) {
-            AppToast.warning(this, "Please complete all fields")
-            return
-        }
-        if (age !in ProfileLimits.AGE_MIN..ProfileLimits.AGE_MAX) {
-            AppToast.warning(
-                this, "Please enter an age between ${ProfileLimits.AGE_MIN} and ${ProfileLimits.AGE_MAX}"
-            )
-            return
-        }
-        if (weight !in ProfileLimits.WEIGHT_MIN..ProfileLimits.WEIGHT_MAX) {
-            AppToast.warning(
-                this,
-                "Please enter a weight between ${formatNumber(ProfileLimits.WEIGHT_MIN)} and " +
-                        "${formatNumber(ProfileLimits.WEIGHT_MAX)} kg"
-            )
-            return
-        }
-        if (height < ProfileLimits.HEIGHT_MIN || height > ProfileLimits.HEIGHT_MAX) {
-            AppToast.warning(
-                this,
-                "Please enter a height between ${ProfileLimits.HEIGHT_MIN} and " +
-                        "${ProfileLimits.HEIGHT_MAX} cm"
-            )
-            return
-        }
-
-        val goalType = spGoal.selectedItem.toString()
-        val speed: Double = if (goalType == CalorieCalculator.GOAL_MAINTAIN) {
-            0.0
-        } else {
-            selectedPace() ?: run {
-                Toast.makeText(
-                    this,
-                    "Enter a pace between ${formatNumber(CalorieCalculator.PACE_MIN)} and " +
-                            "${formatNumber(CalorieCalculator.PACE_MAX)} kg/week",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return
-            }
-        }
-
-        val user = FirebaseAuth.getInstance().currentUser
-        if (user == null) {
-            AppToast.error(this, "Please log in again")
-            return
-        }
-
-        val gender = spGender.selectedItem.toString()
-        val activityLevel = spActivity.selectedItem.toString()
-
-        // The calculator only needs the direction of the goal, not a real target weight.
-        val direction = when (goalType) {
-            CalorieCalculator.GOAL_LOSE -> -1.0
-            CalorieCalculator.GOAL_GAIN -> 1.0
-            else -> 0.0
-        }
-        val result = CalorieCalculator.dailyGoal(
-            gender = gender,
-            weightKg = weight,
-            heightCm = height,
-            age = age,
-            activityLevel = activityLevel,
-            goalWeightKg = weight + direction,
-            weeklySpeed = speed
+    private fun onEvent(event: EditProfileEvent) = when (event) {
+        is EditProfileEvent.Invalid -> AppToast.warning(this, messageFor(event.problem))
+        is EditProfileEvent.Blocked -> AppDialog.notice(
+            this, "⚠️", "This goal isn't available",
+            getString(event.block.message, event.block.limit)
         )
-
-        GoalSafety.check(goalType, age, result.kcal)?.let { block ->
-            AppDialog.notice(
-                this, "⚠️", "This goal isn't available",
-                getString(block.message, block.limit)
-            )
-            return
+        is EditProfileEvent.ConfirmLowTarget ->
+            WeightLossWarning.show(this, event.plan.targetKcal, event.plan.floorKcal) {
+                viewModel.save(event.form, confirmed = true)
+            }
+        is EditProfileEvent.Saved -> {
+            AppToast.postNext("Profile updated. New daily goal: ${formatInt(event.targetKcal)} kcal")
+            finish()
         }
-
-        val updates = hashMapOf<String, Any>(
-            "fullName" to name,
-            "gender" to gender,
-            "age" to age,
-            "activityLevel" to activityLevel,
-            "weight" to weight,
-            "height" to height,
-            "goalType" to goalType,
-            "weeklySpeed" to speed,
-            "dailyCalorieGoal" to result.kcal
-        )
-
-        val write = { writeProfile(user.uid, updates, result.kcal) }
-
-        // A loss target under the recommended minimum needs an explicit confirmation.
-        if (goalType == CalorieCalculator.GOAL_LOSE && result.hitFloor) {
-            WeightLossWarning.show(this, result.kcal, CalorieCalculator.floorFor(gender), write)
-        } else {
-            write()
-        }
+        is EditProfileEvent.SaveFailed ->
+            AppToast.error(this, "Unable to save: ${event.cause.message}")
+        is EditProfileEvent.LoadFailed ->
+            AppToast.error(this, "Unable to load profile: ${event.cause.message}")
     }
 
-    private fun writeProfile(uid: String, updates: HashMap<String, Any>, kcal: Int) {
-        btnSave.isEnabled = false
+    private fun messageFor(problem: ProfileProblem): String = when (problem) {
+        ProfileProblem.NAME -> "Please enter your name"
+        ProfileProblem.MISSING_FIELDS -> "Please complete all fields"
+        ProfileProblem.AGE ->
+            "Please enter an age between ${ProfileLimits.AGE_MIN} and ${ProfileLimits.AGE_MAX}"
+        ProfileProblem.WEIGHT ->
+            "Please enter a weight between ${formatNumber(ProfileLimits.WEIGHT_MIN)} and " +
+                "${formatNumber(ProfileLimits.WEIGHT_MAX)} kg"
+        ProfileProblem.HEIGHT ->
+            "Please enter a height between ${ProfileLimits.HEIGHT_MIN} and ${ProfileLimits.HEIGHT_MAX} cm"
+        ProfileProblem.PACE -> paceRangeMessage()
+    }
 
-        // Profile fields and the recalculated goal go out in one write.
-        FirebaseFirestore.getInstance()
-            .collection("users")
-            .document(uid)
-            .set(updates, SetOptions.merge())
-            .whenSaved(Unit) { result ->
-                result.onSuccess {
-                    AppToast.postNext("Profile updated. New daily goal: ${formatInt(kcal)} kcal")
-                    finish()
-                }.onFailure { e ->
-                    btnSave.isEnabled = true
-                    AppToast.error(this, "Unable to save: ${e.message}")
-                }
-            }
+    private companion object {
+        const val DEFAULT_PACE = 0.5
     }
 }

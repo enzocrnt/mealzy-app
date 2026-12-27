@@ -1,251 +1,102 @@
 package com.mealzy.app.ui.profile
 
+import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.WindowManager
-import android.widget.Button
-import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import com.google.firebase.auth.EmailAuthProvider
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 import com.mealzy.app.R
+import com.mealzy.app.data.UserProfile
 import com.mealzy.app.domain.CalorieCalculator
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.auth.LoginActivity
 import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.BottomNav
+import com.mealzy.app.ui.common.collectWhileStarted
+import com.mealzy.app.ui.common.formatInt
+import com.mealzy.app.ui.common.formatNumber
+import com.mealzy.app.ui.common.padForSystemBars
+import com.mealzy.app.ui.common.screenViewModel
 import com.mealzy.app.ui.history.HistoryActivity
 import com.mealzy.app.ui.info.AboutActivity
 import com.mealzy.app.ui.info.TermsActivity
-import java.util.Locale
 
 class ProfileActivity : AppCompatActivity() {
 
-    private lateinit var auth: FirebaseAuth
-    private lateinit var tvProfileName: TextView
-    private lateinit var tvProfileEmail: TextView
-    private lateinit var tvProfilePlan: TextView
-    private lateinit var tvStatGoal: TextView
-    private lateinit var tvStatWeight: TextView
-    private lateinit var tvStatTarget: TextView
+    private val viewModel by screenViewModel { ProfileViewModel(it.auth, it.users) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_profile)
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-
-        auth = FirebaseAuth.getInstance()
-
-        tvProfileName = findViewById(R.id.tvProfileName)
-        tvProfileEmail = findViewById(R.id.tvProfileEmail)
-        tvProfilePlan = findViewById(R.id.tvProfilePlan)
-        tvStatGoal = findViewById(R.id.tvStatGoal)
-        tvStatWeight = findViewById(R.id.tvStatWeight)
-        tvStatTarget = findViewById(R.id.tvStatTarget)
-
-        // Bottom navigation
+        padForSystemBars()
         BottomNav.setup(this, BottomNav.Tab.PROFILE)
 
-        // Account settings
-        findViewById<View>(R.id.btnEditProfile).setOnClickListener {
-            startActivity(Intent(this, EditProfileActivity::class.java))
-        }
+        opens(R.id.btnEditProfile, EditProfileActivity::class.java)
+        opens(R.id.btnHistory, HistoryActivity::class.java)
+        opens(R.id.btnInformation, AboutActivity::class.java)
+        opens(R.id.btnTerms, TermsActivity::class.java)
 
         findViewById<View>(R.id.btnChangePassword).setOnClickListener {
-            showChangePasswordDialog()
+            ChangePasswordDialog(this, viewModel).show()
         }
-
-        findViewById<View>(R.id.btnHistory).setOnClickListener {
-            startActivity(Intent(this, HistoryActivity::class.java))
-        }
-
-        findViewById<View>(R.id.btnInformation).setOnClickListener {
-            startActivity(Intent(this, AboutActivity::class.java))
-        }
-
-        findViewById<View>(R.id.btnTerms).setOnClickListener {
-            startActivity(Intent(this, TermsActivity::class.java))
-        }
-
         findViewById<View>(R.id.btnLogout).setOnClickListener {
-            auth.signOut()
-
-            val intent = Intent(this, LoginActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
-            finish()
+            viewModel.signOut()
+            Router.goTo(this, LoginActivity::class.java)
         }
+
+        // Shown right away; the profile replaces it when it arrives.
+        findViewById<TextView>(R.id.tvProfileEmail).text = viewModel.email
+
+        collectWhileStarted(viewModel.profile) { profile -> profile?.let(::render) }
+        collectWhileStarted(viewModel.loadErrors) { e ->
+            AppToast.error(this, "Unable to load profile: ${e.message}")
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Router.requireSignIn(this)
     }
 
     override fun onResume() {
         super.onResume()
         AppToast.showPending(this)
-        loadProfile()
     }
 
-    private fun loadProfile() {
-        val user = auth.currentUser
-        if (user == null) {
-            Router.route(this)
-            return
+    private fun opens(viewId: Int, screen: Class<out Activity>) =
+        findViewById<View>(viewId).setOnClickListener { startActivity(Intent(this, screen)) }
+
+    private fun render(profile: UserProfile) {
+        findViewById<TextView>(R.id.tvProfileName).text = profile.fullName.ifEmpty { "User" }
+        findViewById<TextView>(R.id.tvProfileEmail).text = profile.email.ifEmpty { viewModel.email }
+
+        findViewById<TextView>(R.id.tvStatGoal).text = profile.dailyCalorieGoal?.let(::formatInt) ?: "—"
+        findViewById<TextView>(R.id.tvStatWeight).text = profile.weightKg?.let(::formatNumber) ?: "—"
+        findViewById<TextView>(R.id.tvStatTarget).text = when (profile.goalType) {
+            CalorieCalculator.GOAL_LOSE -> "Lose"
+            CalorieCalculator.GOAL_GAIN -> "Gain"
+            CalorieCalculator.GOAL_MAINTAIN -> "Maintain"
+            else -> "—"
         }
 
-        // Show the auth email right away; Firestore values replace it when they arrive.
-        tvProfileEmail.text = user.email.orEmpty()
-
-        FirebaseFirestore.getInstance()
-            .collection("users")
-            .document(user.uid)
-            .get()
-            .addOnSuccessListener { doc ->
-                val fullName = doc.getString("fullName")?.trim().orEmpty()
-                val email = doc.getString("email")?.trim().orEmpty()
-
-                tvProfileName.text = fullName.ifEmpty { "User" }
-                tvProfileEmail.text = email.ifEmpty { user.email.orEmpty() }
-
-                val goal = (doc.get("dailyCalorieGoal") as? Number)?.toInt()
-                val weight = (doc.get("weight") as? Number)?.toDouble()
-                val height = (doc.get("height") as? Number)?.toDouble()
-                val age = (doc.get("age") as? Number)?.toInt()
-                val goalWeight = (doc.get("goalWeight") as? Number)?.toDouble() // older accounts only
-                val speed = (doc.get("weeklySpeed") as? Number)?.toDouble()
-                val activity = doc.getString("activityLevel")
-                val gender = doc.getString("gender")
-
-                // New accounts store goalType; older ones are worked out from goalWeight.
-                val goalType = CalorieCalculator.resolveGoalType(
-                    doc.getString("goalType"), weight, goalWeight
-                )
-
-                tvStatGoal.text = goal?.let { "%,d".format(it) } ?: "—"
-                tvStatWeight.text = weight?.let { formatKg(it) } ?: "—"
-                tvStatTarget.text = when (goalType) {
-                    CalorieCalculator.GOAL_LOSE -> "Lose"
-                    CalorieCalculator.GOAL_GAIN -> "Gain"
-                    CalorieCalculator.GOAL_MAINTAIN -> "Maintain"
-                    else -> "—"
-                }
-
-                // Show the pace the user really gets. Older documents may hold a pace that the
-                // calorie floor cut short, so it is worked out again from the saved data.
-                var shownSpeed = speed
-                if (goalType == CalorieCalculator.GOAL_LOSE && speed != null &&
-                    gender != null && age != null && height != null &&
-                    weight != null && activity != null
-                ) {
-                    val maintenance = CalorieCalculator.tdee(
-                        CalorieCalculator.bmr(gender, weight, height, age), activity
-                    )
-                    val result = CalorieCalculator.dailyGoal(
-                        gender, weight, height, age, activity, weight - 1.0, speed
-                    )
-                    shownSpeed = CalorieCalculator.effectivePace(gender, maintenance, result, speed)
-                }
-
-                // e.g. "Moderately Active · lose 0.5 kg/week"
-                val parts = mutableListOf<String>()
-                if (!activity.isNullOrEmpty()) parts.add(activity)
-                when (goalType) {
-                    CalorieCalculator.GOAL_LOSE ->
-                        shownSpeed?.let { parts.add("lose ${formatKg(it)} kg/week") }
-                    CalorieCalculator.GOAL_GAIN ->
-                        shownSpeed?.let { parts.add("gain ${formatKg(it)} kg/week") }
-                    CalorieCalculator.GOAL_MAINTAIN -> parts.add("maintain weight")
-                }
-                tvProfilePlan.text = parts.joinToString(" · ")
-                tvProfilePlan.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
-            }
-            .addOnFailureListener { e ->
-                AppToast.error(this, "Unable to load profile: ${e.message}")
-            }
+        val plan = planText(profile)
+        val tvPlan = findViewById<TextView>(R.id.tvProfilePlan)
+        tvPlan.text = plan
+        tvPlan.visibility = if (plan.isEmpty()) View.GONE else View.VISIBLE
     }
 
-    private fun formatKg(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString()
-        else String.format(Locale.US, "%.2f", v).trimEnd('0').trimEnd('.')
-
-    // ---------- Change password ----------
-
-    private fun showChangePasswordDialog() {
-        val user = auth.currentUser
-        val email = user?.email
-        if (user == null || email.isNullOrEmpty()) {
-            AppToast.error(this, "Please log in again")
-            return
+    /** e.g. "Moderately Active · lose 0.5 kg/week" */
+    private fun planText(profile: UserProfile): String {
+        val pace = profile.weeklySpeed?.let(::formatNumber)
+        val goal = when (profile.goalType) {
+            CalorieCalculator.GOAL_LOSE -> pace?.let { "lose $it kg/week" }
+            CalorieCalculator.GOAL_GAIN -> pace?.let { "gain $it kg/week" }
+            CalorieCalculator.GOAL_MAINTAIN -> "maintain weight"
+            else -> null
         }
-
-        val view = LayoutInflater.from(this).inflate(R.layout.dialog_change_password, null)
-        val etCurrent = view.findViewById<EditText>(R.id.etPwCurrent)
-        val etNew = view.findViewById<EditText>(R.id.etPwNew)
-        val etConfirm = view.findViewById<EditText>(R.id.etPwConfirm)
-        val tvError = view.findViewById<TextView>(R.id.tvPwError)
-        val btnUpdate = view.findViewById<Button>(R.id.btnPwUpdate)
-        val btnCancel = view.findViewById<Button>(R.id.btnPwCancel)
-
-        val dialog = AlertDialog.Builder(this).setView(view).create()
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-
-        fun showError(message: String) {
-            tvError.text = message
-            tvError.visibility = View.VISIBLE
-        }
-
-        btnCancel.setOnClickListener { dialog.dismiss() }
-
-        btnUpdate.setOnClickListener {
-            val current = etCurrent.text.toString()
-            val newPass = etNew.text.toString()
-            val confirm = etConfirm.text.toString()
-            tvError.visibility = View.GONE
-
-            when {
-                current.isEmpty() -> showError("Enter your current password")
-                newPass.length < 6 -> showError("New password must be at least 6 characters")
-                newPass == current -> showError("New password must differ from your current password")
-                newPass != confirm -> showError("New passwords do not match")
-                else -> {
-                    btnUpdate.isEnabled = false
-
-                    // Re-authenticate with the current password, then update.
-                    val credential = EmailAuthProvider.getCredential(email, current)
-                    user.reauthenticate(credential)
-                        .addOnSuccessListener {
-                            user.updatePassword(newPass)
-                                .addOnSuccessListener {
-                                    dialog.dismiss()
-                                    AppToast.success(this, "Password updated successfully")
-                                }
-                                .addOnFailureListener { e ->
-                                    btnUpdate.isEnabled = true
-                                    showError(e.localizedMessage ?: "Unable to update password")
-                                }
-                        }
-                        .addOnFailureListener {
-                            btnUpdate.isEnabled = true
-                            showError("Current password is incorrect")
-                        }
-                }
-            }
-        }
-        dialog.show()
+        return listOfNotNull(profile.activityLevel?.ifEmpty { null }, goal).joinToString(" · ")
     }
 }

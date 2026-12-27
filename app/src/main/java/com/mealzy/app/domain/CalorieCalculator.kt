@@ -1,14 +1,7 @@
 package com.mealzy.app.domain
 
-import com.mealzy.app.ui.profile.ProfileActivity
 import kotlin.math.floor
 import kotlin.math.roundToInt
-
-/**
- * [kcal] is the daily target. [hitFloor] is true when that target is below the gender's
- * recommended minimum. The target is no longer raised to the minimum; the user is warned instead.
- */
-data class DailyGoalResult(val kcal: Int, val hitFloor: Boolean)
 
 /**
  * Result of checking a chosen pace.
@@ -57,35 +50,6 @@ object CalorieCalculator {
         return bmr * multiplier
     }
 
-    /**
-     * Loss: tdee - weeklySpeed * 1100. Not clamped; hitFloor = true when the target is under
-     * the gender floor so the UI can warn. Gain: tdee + weeklySpeed * 1100. Same weight: tdee.
-     * Rounded to the nearest int.
-     */
-    fun dailyGoal(
-        gender: String,
-        weightKg: Double,
-        heightCm: Double,
-        age: Int,
-        activityLevel: String,
-        goalWeightKg: Double,
-        weeklySpeed: Double
-    ): DailyGoalResult {
-        val maintenance = tdee(bmr(gender, weightKg, heightCm, age), activityLevel)
-        val adjustment = weeklySpeed * KCAL_PER_KG_WEEK
-
-        return when {
-            goalWeightKg < weightKg -> {
-                val target = (maintenance - adjustment).roundToInt()
-                DailyGoalResult(target, target < floorFor(gender))
-            }
-            goalWeightKg > weightKg ->
-                DailyGoalResult((maintenance + adjustment).roundToInt(), false)
-            else ->
-                DailyGoalResult(maintenance.roundToInt(), false)
-        }
-    }
-
     /** Fastest weight-loss pace (kg/week) that keeps the target at or above the floor, rounded down to 2 decimals. */
     fun maxSafeLossPace(gender: String, maintenance: Double): Double {
         val raw = (maintenance - floorFor(gender)) / KCAL_PER_KG_WEEK
@@ -93,18 +57,9 @@ object CalorieCalculator {
     }
 
     /**
-     * The pace the user really gets. Targets are no longer clamped, so this is always the
-     * selected pace. Kept so existing callers (ProfileActivity) keep compiling.
+     * The daily target for a pace. [goalType] is one of the GOAL_* values. Loss targets are not
+     * raised to the recommended minimum; belowFloor is true instead, so the user can be warned.
      */
-    @Suppress("UNUSED_PARAMETER")
-    fun effectivePace(
-        gender: String,
-        maintenance: Double,
-        result: DailyGoalResult,
-        selectedPace: Double
-    ): Double = selectedPace
-
-    /** Used for live feedback while the user picks a pace. [goalType] is one of the GOAL_* values. */
     fun checkPace(gender: String, maintenance: Double, goalType: String, pace: Double): PaceCheck {
         val floor = floorFor(gender)
         val adjustment = pace * KCAL_PER_KG_WEEK

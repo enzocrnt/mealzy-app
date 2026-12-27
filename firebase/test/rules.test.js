@@ -72,7 +72,7 @@ for (const [who, uid] of [['another user', 'ben'], ['a signed-out visitor', null
 
 test('invalid profiles are rejected', async () => {
   const ref = doc(dbOf('ana'), 'users/ana');
-  for (const bad of [{ age: 9 }, { weight: 29 }, { height: '160' }, { gender: 'x' }, { goalType: 'x' }, { weeklySpeed: 2 }]) {
+  for (const bad of [{ age: 9 }, { weight: 29 }, { height: '160' }, { gender: 'x' }, { goalType: 'x' }, { weeklySpeed: 2 }, { activityLevel: 5 }]) {
     await assertFails(setDoc(ref, bad, { merge: true }));
   }
 });

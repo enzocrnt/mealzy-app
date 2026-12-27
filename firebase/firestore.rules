@@ -29,6 +29,7 @@ service cloud.firestore {
       return optionalString(data, 'fullName', 200)
         && optionalString(data, 'email', 320)
         && optionalString(data, 'username', 200)
+        && optionalString(data, 'activityLevel', 40)
         && optionalNumber(data, 'age', 10, 100)
         && optionalNumber(data, 'height', 100, 250)
         && optionalNumber(data, 'weight', 30, 250)

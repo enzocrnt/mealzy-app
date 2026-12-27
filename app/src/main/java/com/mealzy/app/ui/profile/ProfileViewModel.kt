@@ -10,6 +10,7 @@ import com.mealzy.app.ui.auth.PASSWORD_MIN_LENGTH
 import com.mealzy.app.ui.common.attempt
 import com.mealzy.app.ui.common.orNullOnError
 import com.mealzy.app.ui.common.whileVisible
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface PasswordState {
     data object Idle : PasswordState
@@ -101,11 +103,14 @@ class ProfileViewModel(
         }
         _deletion.value = DeletionState.Deleting
         viewModelScope.launch {
-            _deletion.value = attempt {
-                auth.confirmPassword(password)
-                users.deleteAllData()
-                auth.deleteAccount()
-            }.fold({ DeletionState.Deleted }, { DeletionState.Failed(it) })
+            // Leaving the screen must not stop this halfway.
+            withContext(NonCancellable) {
+                _deletion.value = attempt {
+                    auth.confirmPassword(password)
+                    users.deleteAllData()
+                    auth.deleteAccount()
+                }.fold({ DeletionState.Deleted }, { DeletionState.Failed(it) })
+            }
         }
     }
 

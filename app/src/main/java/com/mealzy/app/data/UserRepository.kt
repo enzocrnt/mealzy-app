@@ -132,6 +132,7 @@ class FirestoreUserRepository(
             val batch = db.batch()
             documents.forEach { batch.delete(it.reference) }
             writes.awaitServer(batch.commit())
+            if (documents.size < BATCH) return
         }
     }
 

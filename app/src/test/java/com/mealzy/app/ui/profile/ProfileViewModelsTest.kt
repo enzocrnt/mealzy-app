@@ -1,5 +1,6 @@
 package com.mealzy.app.ui.profile
 
+import androidx.lifecycle.viewModelScope
 import com.mealzy.app.FakeAuth
 import com.mealzy.app.FakeUsers
 import com.mealzy.app.FakeWeights
@@ -10,6 +11,8 @@ import com.mealzy.app.data.WrongPasswordException
 import com.mealzy.app.domain.GoalSafety
 import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -131,5 +134,19 @@ class ProfileViewModelsTest {
         viewModel.deleteAccount("secret1")
         assertEquals(DeletionState.Deleted, viewModel.deletion.value)
         assertTrue(users.dataDeleted && auth.deleted)
+    }
+
+    @Test
+    fun leavingTheScreenDoesNotStopADeletionHalfway() = runTest(main.dispatcher) {
+        val auth = FakeAuth()
+        val users = FakeUsers()
+        val pending = CompletableDeferred<Unit>()
+        users.beforeDelete = { pending.await() }
+        val viewModel = ProfileViewModel(auth, users)
+        viewModel.deleteAccount("secret1")
+        viewModel.viewModelScope.cancel()
+        pending.complete(Unit)
+        assertTrue(users.dataDeleted)
+        assertTrue(auth.deleted)
     }
 }

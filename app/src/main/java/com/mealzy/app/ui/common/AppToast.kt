@@ -24,7 +24,7 @@ object AppToast {
 
     enum class Type(@DrawableRes val icon: Int, val colorRes: Int, val tintRes: Int) {
         PLANNED(R.drawable.ic_calendar, R.color.mealzy_green, R.color.mealzy_mint),
-        CONSUMED(R.drawable.ic_meal, R.color.mealzy_green, R.color.mealzy_lime),
+        CONSUMED(R.drawable.ic_meal, R.color.mealzy_green, R.color.mealzy_lime_tint),
         UPDATED(R.drawable.ic_edit, R.color.mealzy_teal, R.color.mealzy_teal_tint),
         DELETED(R.drawable.ic_trash, R.color.mealzy_danger, R.color.mealzy_coral_tint),
         SUCCESS(R.drawable.ic_check, R.color.mealzy_green, R.color.mealzy_mint),

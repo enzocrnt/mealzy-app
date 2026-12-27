@@ -3,20 +3,20 @@
     <style name="Base.Theme.Mealzy" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Mealzy colors for everything Android draws itself: calendar, cursor, checkbox, ripples. -->
         <item name="colorPrimary">@color/mealzy_green</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnPrimary">@color/mealzy_on_green</item>
         <item name="colorPrimaryContainer">@color/mealzy_mint</item>
         <item name="colorOnPrimaryContainer">@color/mealzy_text</item>
         <item name="colorSecondary">@color/mealzy_green</item>
-        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorOnSecondary">@color/mealzy_on_green</item>
         <item name="colorSecondaryContainer">@color/mealzy_mint</item>
         <item name="colorOnSecondaryContainer">@color/mealzy_text</item>
         <item name="colorError">@color/mealzy_danger</item>
         <item name="android:colorBackground">@color/mealzy_bg</item>
-        <item name="colorSurface">@color/white</item>
+        <item name="colorSurface">@color/mealzy_surface</item>
         <item name="colorOnSurface">@color/mealzy_text</item>
         <item name="colorOnSurfaceVariant">@color/mealzy_muted</item>
-        <item name="colorSurfaceContainer">@color/white</item>
-        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorSurfaceContainer">@color/mealzy_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/mealzy_surface</item>
         <item name="colorSurfaceContainerHighest">@color/mealzy_mint_soft</item>
         <item name="colorOutline">@color/mealzy_muted_light</item>
         <item name="colorOutlineVariant">@color/mealzy_stroke</item>
@@ -24,13 +24,12 @@
 
     <style name="Theme.Mealzy" parent="Base.Theme.Mealzy" />
 
-    <!--  ADD this inside <resources> in res/values/themes.xml (below your existing styles)  -->
     <style name="QtyChip">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">36dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginEnd">8dp</item>
-        <item name="android:background">@drawable/bg_pill_light</item>
+        <item name="android:background">@drawable/bg_card_mint</item>
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/mealzy_green</item>
         <item name="android:textSize">13sp</item>

@@ -27,7 +27,7 @@ object AppDialog {
             title = title,
             message = message,
             confirmText = "Delete",
-            confirmColorRes = R.color.mealzy_danger,
+            confirmColorRes = R.color.mealzy_danger_action,
             cancelText = "Keep it",
             onConfirm = onConfirm
         )
@@ -47,7 +47,7 @@ object AppDialog {
             title = title,
             message = message,
             confirmText = "Got it",
-            confirmColorRes = R.color.mealzy_green,
+            confirmColorRes = R.color.mealzy_action,
             cancelText = null,
             onConfirm = {}
         )
@@ -71,7 +71,7 @@ object AppDialog {
             title = title,
             message = message,
             confirmText = confirmText,
-            confirmColorRes = R.color.mealzy_green,
+            confirmColorRes = R.color.mealzy_action,
             cancelText = cancelText,
             onConfirm = onConfirm
         )
@@ -94,7 +94,7 @@ object AppDialog {
             title = title,
             message = message,
             confirmText = "Try again",
-            confirmColorRes = R.color.mealzy_green,
+            confirmColorRes = R.color.mealzy_action,
             cancelText = cancelText,
             onConfirm = onRetry,
             onCancel = onCancel,

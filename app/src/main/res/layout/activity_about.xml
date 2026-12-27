@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F9F3"
+    android:background="@color/mealzy_bg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardBackgroundColor="#E3FFA0"
+            app:cardBackgroundColor="@color/mealzy_auth_card"
             app:cardCornerRadius="25dp"
             app:cardElevation="4dp">
 
@@ -42,7 +42,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Version 1.0"
-                    android:textColor="#64734F"
+                    android:textColor="@color/mealzy_muted"
                     android:textSize="13sp" />
 
             </LinearLayout>
@@ -52,7 +52,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="@color/mealzy_surface"
             app:cardCornerRadius="24dp"
             app:cardElevation="4dp">
 
@@ -66,7 +66,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ABOUT"
-                    android:textColor="#648F0B"
+                    android:textColor="@color/mealzy_green_bright"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -75,7 +75,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Mealzy helps you eat well and live well. Set your goal, get a personalized daily calorie target, plan your day, and log what you eat to stay on track."
-                    android:textColor="#333333"
+                    android:textColor="@color/mealzy_text"
                     android:textSize="14sp" />
 
                 <TextView
@@ -83,7 +83,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="22dp"
                     android:text="HOW CALORIES ARE CALCULATED"
-                    android:textColor="#648F0B"
+                    android:textColor="@color/mealzy_green_bright"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -92,7 +92,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="1. Basal metabolic rate (BMR) is estimated with the Mifflin-St Jeor equation, using your weight, height, age and gender."
-                    android:textColor="#333333"
+                    android:textColor="@color/mealzy_text"
                     android:textSize="14sp" />
 
                 <TextView
@@ -100,7 +100,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="2. Your maintenance calories are your BMR multiplied by an activity factor: Sedentary 1.2, Lightly Active 1.375, Moderately Active 1.55, Active 1.725, Very Active 1.9."
-                    android:textColor="#333333"
+                    android:textColor="@color/mealzy_text"
                     android:textSize="14sp" />
 
                 <TextView
@@ -108,7 +108,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="3. Your pace is applied on top of maintenance. About 1,100 kcal per day equals 1 kg per week, so losing weight subtracts calories and gaining weight adds them."
-                    android:textColor="#333333"
+                    android:textColor="@color/mealzy_text"
                     android:textSize="14sp" />
 
                 <TextView
@@ -116,7 +116,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="4. Mealzy recommends a weight-loss target of at least 1,200 kcal per day for women or 1,500 kcal per day for men. You can choose a pace that goes below this, but you will be asked to confirm. The National Nutrition Council (NNC) does not recommend fad diets for weight loss, as they may pose potential health risks, so please consult a doctor or registered nutritionist-dietitian first."
-                    android:textColor="#333333"
+                    android:textColor="@color/mealzy_text"
                     android:textSize="14sp" />
 
                 <TextView
@@ -124,7 +124,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:text="These numbers are estimates and not medical advice."
-                    android:textColor="#78836E"
+                    android:textColor="@color/mealzy_muted"
                     android:textSize="12sp" />
 
             </LinearLayout>
@@ -136,10 +136,10 @@
             android:layout_height="55dp"
             android:layout_marginTop="22dp"
             android:layout_marginBottom="15dp"
-            android:backgroundTint="#648F0B"
+            android:backgroundTint="@color/mealzy_action_bright"
             android:stateListAnimator="@null"
             android:text="BACK"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/white"
             android:textSize="15sp"
             android:textStyle="bold" />
 

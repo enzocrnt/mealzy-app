@@ -50,7 +50,7 @@
             android:ellipsize="end"
             android:maxLines="3"
             android:text="Detail"
-            android:textColor="@color/mealzy_mint"
+            android:textColor="@color/mealzy_on_inverse"
             android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

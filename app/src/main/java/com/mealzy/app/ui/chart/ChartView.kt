@@ -69,7 +69,7 @@ class ChartView @JvmOverloads constructor(
         isFakeBoldText = true
         textAlign = Paint.Align.CENTER
     }
-    private val bubble = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = color(R.color.mealzy_text) }
+    private val bubble = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = color(R.color.mealzy_inverse) }
     private val grid = Paint().apply {
         color = color(R.color.mealzy_stroke)
         strokeWidth = dp(1f)
@@ -87,7 +87,7 @@ class ChartView @JvmOverloads constructor(
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
-    private val surface = color(R.color.white)
+    private val surface = color(R.color.mealzy_surface)
 
     private val axisLine get() = axisText.fontSpacing
     private val bubbleHeight get() = bubbleText.fontSpacing + dp(8f)

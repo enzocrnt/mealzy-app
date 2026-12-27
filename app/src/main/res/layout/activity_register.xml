@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7F9F3"
+    android:background="@color/mealzy_bg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -18,7 +18,7 @@
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="#E3FFA0"
+            app:cardBackgroundColor="@color/mealzy_auth_card"
             app:cardCornerRadius="30dp"
             app:cardElevation="8dp">
 
@@ -42,7 +42,7 @@
                     android:text="Create Account"
                     android:textSize="25sp"
                     android:textStyle="bold"
-                    android:textColor="#26351F"
+                    android:textColor="@color/mealzy_text"
                     android:layout_marginTop="8dp"/>
 
                 <TextView
@@ -50,7 +50,7 @@
                     android:layout_height="wrap_content"
                     android:text="Join Mealzy and start your healthy journey"
                     android:textSize="12sp"
-                    android:textColor="#64734F"
+                    android:textColor="@color/mealzy_muted"
                     android:layout_marginTop="6dp"
                     android:layout_marginBottom="24dp"/>
 
@@ -64,8 +64,8 @@
                     android:drawablePadding="12dp"
                     android:hint="Full Name"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="textPersonName"
                     android:singleLine="true"/>
@@ -81,8 +81,8 @@
                     android:drawablePadding="12dp"
                     android:hint="Email Address"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="textEmailAddress"
                     android:singleLine="true"/>
@@ -98,8 +98,8 @@
                     android:drawablePadding="12dp"
                     android:hint="Username"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="text"
                     android:singleLine="true"/>
@@ -115,8 +115,8 @@
                     android:drawablePadding="12dp"
                     android:hint="Password"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="textPassword"
                     android:singleLine="true"/>
@@ -132,8 +132,8 @@
                     android:drawablePadding="12dp"
                     android:hint="Confirm Password"
                     android:textSize="14sp"
-                    android:textColor="#222222"
-                    android:textColorHint="#888888"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
                     android:padding="13dp"
                     android:inputType="textPassword"
                     android:singleLine="true"/>
@@ -149,9 +149,9 @@
                         android:id="@+id/cbTerms"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:buttonTint="#648F0B"
+                        android:buttonTint="@color/mealzy_green_bright"
                         android:text="I agree to the"
-                        android:textColor="#26351F"
+                        android:textColor="@color/mealzy_text"
                         android:textSize="13sp" />
 
                     <TextView
@@ -162,7 +162,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:text="@string/terms_link"
-                        android:textColor="#4F7942"
+                        android:textColor="@color/mealzy_green"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -190,8 +190,8 @@
                     android:text="CREATE ACCOUNT"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:backgroundTint="#648F0B"
+                    android:textColor="@color/white"
+                    android:backgroundTint="@color/mealzy_action_bright"
                     android:stateListAnimator="@null"/>
 
                 <TextView
@@ -202,7 +202,7 @@
                     android:text="Already have an account? Login"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textColor="#4F7942"
+                    android:textColor="@color/mealzy_green"
                     android:clickable="true"
                     android:focusable="true"/>
 

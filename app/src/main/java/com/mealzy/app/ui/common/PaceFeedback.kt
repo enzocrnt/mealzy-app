@@ -1,6 +1,5 @@
 package com.mealzy.app.ui.common
 
-import android.graphics.Color
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -56,7 +55,7 @@ private fun TextView.showFeedback(message: String, tone: Tone) {
         }
         Tone.WARNING -> {
             setBackgroundResource(R.drawable.bg_warning)
-            setTextColor(Color.parseColor("#7A5B00"))
+            setTextColor(ContextCompat.getColor(context, R.color.mealzy_warning_text))
         }
         Tone.ERROR -> {
             setBackgroundResource(R.drawable.bg_error)

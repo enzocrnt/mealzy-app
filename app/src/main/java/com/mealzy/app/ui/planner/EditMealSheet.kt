@@ -109,7 +109,7 @@ class EditMealSheet(
     private fun renderChips() = chips.forEach { (chipType, chip) ->
         val selected = chipType == type
         chip.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(context, if (selected) R.color.mealzy_green else R.color.mealzy_mint)
+            ContextCompat.getColor(context, if (selected) R.color.mealzy_action else R.color.mealzy_mint)
         )
         chip.setTextColor(
             ContextCompat.getColor(context, if (selected) R.color.white else R.color.mealzy_green)

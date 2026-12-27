@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:background="#E3FFA0">
+    android:background="@color/mealzy_auth_card">
 
     <ImageView
         android:layout_width="300dp"
@@ -21,6 +21,6 @@
         android:text="Plan Smart. Eat Better."
         android:textSize="24sp"
         android:textStyle="bold"
-        android:textColor="#000000"
+        android:textColor="@color/mealzy_text"
         android:layout_marginTop="16dp" />
 </LinearLayout>

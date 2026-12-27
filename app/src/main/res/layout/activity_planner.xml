@@ -175,7 +175,7 @@
                         android:stateListAnimator="@null"
                         android:text="+  Add custom meal"
                         android:textAllCaps="false"
-                        android:textColor="@color/mealzy_text"
+                        android:textColor="@color/mealzy_on_lime"
                         android:textSize="13sp"
                         android:textStyle="bold"
                         app:backgroundTint="@null" />

@@ -50,7 +50,7 @@ class InputDialog(
         input.setText(text)
         input.setSelection(text.length)
         btnConfirm.text = confirmText
-        if (danger) btnConfirm.backgroundTintList = tint(R.color.mealzy_danger)
+        if (danger) btnConfirm.backgroundTintList = tint(R.color.mealzy_danger_action)
         btnConfirm.setOnClickListener { onConfirm(input.text.toString()) }
         btnCancel.setOnClickListener { dismiss() }
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)

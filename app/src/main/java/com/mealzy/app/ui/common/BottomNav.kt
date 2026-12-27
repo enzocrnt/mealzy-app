@@ -72,7 +72,7 @@ object BottomNav {
                 icon.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 11f * density
-                    setColor(ContextCompat.getColor(activity, R.color.white))
+                    setColor(ContextCompat.getColor(activity, R.color.mealzy_surface))
                     setStroke((2 * density).toInt(), orange)
                 }
                 icon.imageTintList = ColorStateList.valueOf(orange)
@@ -88,7 +88,7 @@ object BottomNav {
         } else {
             val color = ContextCompat.getColor(
                 activity,
-                if (selected) R.color.mealzy_hero_start else R.color.mealzy_muted_light
+                if (selected) R.color.mealzy_nav_active else R.color.mealzy_muted_light
             )
             icon.imageTintList = ColorStateList.valueOf(color)
             icon.setBackgroundResource(if (selected) R.drawable.bg_nav_active else 0)

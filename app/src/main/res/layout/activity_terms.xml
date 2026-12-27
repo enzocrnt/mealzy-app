@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Terms of Service"
+            android:text="@string/terms_of_service"
             android:textColor="@color/mealzy_text"
             android:textSize="27sp"
             android:textStyle="bold" />
@@ -30,7 +30,7 @@
             android:layout_marginTop="6dp"
             android:layout_marginBottom="24dp"
             android:gravity="center"
-            android:text="Please read before using Mealzy"
+            android:text="@string/please_read_before_using_mealzy"
             android:textColor="@color/mealzy_muted"
             android:textSize="13sp" />
 
@@ -49,65 +49,65 @@
 
                 <TextView
                     style="@style/InfoHeading"
-                    android:text="1. ACCEPTANCE" />
+                    android:text="@string/terms_heading_1" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="By creating an account or using Mealzy, you agree to these terms. If you do not agree, please do not use the app." />
+                    android:text="@string/terms_body_1" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="2. YOUR ACCOUNT" />
+                    android:text="@string/terms_heading_2" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="You are responsible for keeping your login details secure and for the accuracy of the information you provide, such as your age, weight and height." />
+                    android:text="@string/terms_body_2" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="3. NOT MEDICAL ADVICE" />
+                    android:text="@string/terms_heading_3" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="Calorie targets and food values in Mealzy are estimates for general guidance only. They are not medical or dietary advice. Consult a qualified professional before making major changes to your diet or exercise." />
+                    android:text="@string/terms_body_3" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="4. NUTRITION GUIDANCE" />
+                    android:text="@string/terms_heading_4" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="Mealzy recommends a daily calorie target of at least 1,200 kcal for women and 1,500 kcal for men when losing weight. You may choose a pace that goes below this, but you do so at your own risk and will be asked to confirm. The National Nutrition Council (NNC) of the Philippines does not recommend fad diets for weight loss, as they may pose potential health risks. Please consult a doctor or a registered nutritionist-dietitian before following a very low-calorie plan." />
+                    android:text="@string/terms_body_4" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="5. YOUR DATA" />
+                    android:text="@string/terms_heading_5" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="Your profile and meal logs are stored securely with Firebase and are used only to provide the app's features. You can update your information or delete your account at any time from the Profile page. The Privacy Policy there explains what is stored." />
+                    android:text="@string/terms_body_5" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="6. ACCEPTABLE USE" />
+                    android:text="@string/terms_heading_6" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="Do not misuse the app, attempt to access other users' data, or interfere with its operation." />
+                    android:text="@string/terms_body_6" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="7. CHANGES" />
+                    android:text="@string/terms_heading_7" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="These terms may be updated as Mealzy changes. Continued use of the app means you accept the updated terms." />
+                    android:text="@string/terms_body_7" />
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -120,7 +120,7 @@
             android:layout_marginBottom="15dp"
             android:backgroundTint="@color/mealzy_action_bright"
             android:stateListAnimator="@null"
-            android:text="BACK"
+            android:text="@string/back"
             android:textColor="@color/white"
             android:textSize="15sp"
             android:textStyle="bold" />

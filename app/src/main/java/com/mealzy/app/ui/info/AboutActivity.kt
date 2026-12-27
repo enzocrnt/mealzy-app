@@ -17,7 +17,7 @@ class AboutActivity : AppCompatActivity() {
 
         padForSystemBars()
 
-        findViewById<TextView>(R.id.tvInfoVersion).text = "Version ${BuildConfig.VERSION_NAME}"
+        findViewById<TextView>(R.id.tvInfoVersion).text = getString(R.string.app_version, BuildConfig.VERSION_NAME)
 
         findViewById<Button>(R.id.btnInfoBack).setOnClickListener { finish() }
     }

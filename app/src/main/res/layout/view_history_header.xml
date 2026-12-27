@@ -23,7 +23,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Previous week"
+                android:contentDescription="@string/previous_week"
                 android:src="@drawable/ic_chevron_left" />
 
             <LinearLayout
@@ -36,7 +36,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Calories per day"
+                    android:text="@string/calories_per_day"
                     android:textColor="@color/mealzy_text"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -55,7 +55,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Next week"
+                android:contentDescription="@string/next_week"
                 android:src="@drawable/ic_chevron_right" />
         </LinearLayout>
 
@@ -99,7 +99,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Weight"
+                android:text="@string/weight"
                 android:textColor="@color/mealzy_text"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -131,7 +131,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Days"
+                android:text="@string/days"
                 android:textColor="@color/mealzy_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -140,7 +140,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                android:text="Tap a day to see its meals"
+                android:text="@string/tap_a_day_to_see"
                 android:textColor="@color/mealzy_muted"
                 android:textSize="13sp" />
 

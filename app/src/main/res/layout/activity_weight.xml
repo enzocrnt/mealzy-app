@@ -20,13 +20,13 @@
             android:layout_height="48dp"
             android:layout_marginStart="-12dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="@string/infos_back_cd"
             android:src="@drawable/ic_chevron_left" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Weight"
+            android:text="@string/weight"
             android:textColor="@color/mealzy_text"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -46,7 +46,7 @@
         android:layout_marginTop="12dp"
         android:backgroundTint="@color/mealzy_action"
         android:stateListAnimator="@null"
-        android:text="Log weight"
+        android:text="@string/log_weight"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="15sp"

@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:text="Privacy Policy"
+            android:text="@string/privacy_policy"
             android:textColor="@color/mealzy_text"
             android:textSize="27sp"
             android:textStyle="bold" />
@@ -30,7 +30,7 @@
             android:layout_marginTop="6dp"
             android:layout_marginBottom="24dp"
             android:gravity="center"
-            android:text="What Mealzy knows about you, and why"
+            android:text="@string/what_mealzy_knows_about_you"
             android:textColor="@color/mealzy_muted"
             android:textSize="13sp" />
 
@@ -49,65 +49,65 @@
 
                 <TextView
                     style="@style/InfoHeading"
-                    android:text="1. WHAT MEALZY STORES" />
+                    android:text="@string/privacy_heading_1" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="Your name, email, username, gender, age, height, weight, activity level, goal, weight log and the meals you add. Your password is handled by Firebase Authentication, and Mealzy never sees it after you sign in." />
+                    android:text="@string/privacy_body_1" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="2. WHY" />
+                    android:text="@string/privacy_heading_2" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="Only to run the app: to work out your calorie goal and to show your meals, totals and trends. There are no ads or analytics, and your data is not sold." />
+                    android:text="@string/privacy_body_2" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="3. WHERE IT IS KEPT" />
+                    android:text="@string/privacy_heading_3" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="In Google Firebase, which stores and protects it for Mealzy. Security rules let only your own account read or change your data. A copy stays on your phone so the app works offline." />
+                    android:text="@string/privacy_body_3" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="4. FOOD SEARCH" />
+                    android:text="@string/privacy_heading_4" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="When you search for a food online, the words you type go to USDA FoodData Central, a public food database run by the U.S. government. Like any website, it can see your internet (IP) address. Your name, email and profile are not sent." />
+                    android:text="@string/privacy_body_4" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="5. YOUR CHOICES" />
+                    android:text="@string/privacy_heading_5" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="You can change your details at any time under Edit Profile, and delete single meals and weights. Delete account on the Profile page permanently removes your account, profile, meals and weight log." />
+                    android:text="@string/privacy_body_5" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="6. HEALTH NOTE" />
+                    android:text="@string/privacy_heading_6" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="Age, height and weight are personal health information. Only enter what you are comfortable storing." />
+                    android:text="@string/privacy_body_6" />
 
                 <TextView
                     style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="7. CONTACT AND CHANGES" />
+                    android:text="@string/privacy_heading_7" />
 
                 <TextView
                     style="@style/InfoBody"
-                    android:text="Questions or requests? Open an issue on Mealzy\'s GitHub page, and leave personal details out of it. If this policy changes, the new version will appear here." />
+                    android:text="@string/privacy_body_7" />
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -120,7 +120,7 @@
             android:layout_marginBottom="15dp"
             android:backgroundTint="@color/mealzy_action_bright"
             android:stateListAnimator="@null"
-            android:text="BACK"
+            android:text="@string/back"
             android:textColor="@color/white"
             android:textSize="15sp"
             android:textStyle="bold" />

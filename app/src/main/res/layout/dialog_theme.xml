@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
         android:gravity="center"
-        android:text="Appearance"
+        android:text="@string/appearance"
         android:textColor="@color/mealzy_text"
         android:textSize="20sp"
         android:textStyle="bold" />

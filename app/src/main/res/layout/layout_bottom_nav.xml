@@ -34,7 +34,7 @@
                 android:id="@+id/ivNavMealPlan"
                 android:layout_width="40dp"
                 android:layout_height="32dp"
-                android:contentDescription="Home"
+                android:contentDescription="@string/home"
                 android:padding="4dp"
                 android:src="@drawable/ic_nav_home" />
 
@@ -43,7 +43,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Home"
+                android:text="@string/home"
                 android:textColor="@color/mealzy_muted_light"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -66,7 +66,7 @@
                 android:layout_height="32dp"
                 android:background="@drawable/bg_nav_plus"
                 android:backgroundTint="@color/mealzy_orange"
-                android:contentDescription="Plan meals"
+                android:contentDescription="@string/plan_meals"
                 android:padding="4dp"
                 android:src="@drawable/ic_nav_plus" />
 
@@ -75,7 +75,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Plan Meals"
+                android:text="@string/plan_meals_text"
                 android:textColor="@color/mealzy_orange"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -96,7 +96,7 @@
                 android:id="@+id/ivNavProfile"
                 android:layout_width="40dp"
                 android:layout_height="32dp"
-                android:contentDescription="Profile"
+                android:contentDescription="@string/profile"
                 android:padding="4dp"
                 android:src="@drawable/ic_nav_profile" />
 
@@ -105,7 +105,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Profile"
+                android:text="@string/profile"
                 android:textColor="@color/mealzy_muted_light"
                 android:textSize="12sp" />
         </LinearLayout>

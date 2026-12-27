@@ -12,13 +12,13 @@
         android:layout_width="300dp"
         android:layout_height="125dp"
         android:src="@drawable/mealzy_wordmark"
-        android:contentDescription="App Logo"
+        android:contentDescription="@string/app_logo"
         android:scaleType="fitCenter" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Plan Smart. Eat Better."
+        android:text="@string/plan_smart_eat_better"
         android:textSize="24sp"
         android:textStyle="bold"
         android:textColor="@color/mealzy_text"

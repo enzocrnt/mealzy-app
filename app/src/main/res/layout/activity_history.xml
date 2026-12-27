@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:gravity="center"
-        android:text="History"
+        android:text="@string/history"
         android:textColor="@color/mealzy_text"
         android:textSize="27sp"
         android:textStyle="bold" />
@@ -24,7 +24,7 @@
         android:layout_marginTop="6dp"
         android:layout_marginBottom="18dp"
         android:gravity="center"
-        android:text="Your calories and weight over time"
+        android:text="@string/your_calories_and_weight_over"
         android:textColor="@color/mealzy_muted"
         android:textSize="13sp" />
 
@@ -50,7 +50,7 @@
         android:layout_marginTop="14dp"
         android:backgroundTint="@color/mealzy_action"
         android:stateListAnimator="@null"
-        android:text="Back"
+        android:text="@string/infos_back_cd"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="15sp"

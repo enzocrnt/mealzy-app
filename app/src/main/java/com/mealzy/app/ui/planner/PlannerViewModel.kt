@@ -8,20 +8,20 @@ import com.mealzy.app.data.Meal
 import com.mealzy.app.data.MealRepository
 import com.mealzy.app.data.MealStatus
 import com.mealzy.app.data.MealTypes
-import com.mealzy.app.data.NotSignedInException
 import com.mealzy.app.data.OnlineFoodSource
 import com.mealzy.app.domain.MealLimits
 import com.mealzy.app.ui.common.attempt
+import com.mealzy.app.ui.common.orNullOnError
+import com.mealzy.app.ui.common.whileVisible
 import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -76,25 +76,20 @@ class PlannerViewModel(
     private val _events = Channel<PlannerEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    private val date = MutableStateFlow(_state.value.date)
-
     /** The planned and consumed meals of the chosen date. Null until loaded. */
-    val dayMeals: StateFlow<List<Meal>?> = date
+    val dayMeals: StateFlow<List<Meal>?> = _state
+        .map { it.date }
+        .distinctUntilChanged()
         .flatMapLatest { day ->
-            meals.observeDay(day)
-                .map<List<Meal>, List<Meal>?> { it }
-                .catch { if (it !is NotSignedInException) _events.send(PlannerEvent.LoadFailed(it)) }
+            meals.observeDay(day).orNullOnError { _events.send(PlannerEvent.LoadFailed(it)) }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, whileVisible, null)
 
     // ---------- Date and meal type ----------
 
-    fun selectDate(newDate: LocalDate) {
-        _state.update { it.copy(date = newDate, today = now()) }
-        date.value = newDate
-    }
+    fun selectDate(newDate: LocalDate) = _state.update { it.copy(date = newDate, today = now()) }
 
-    fun moveDays(days: Long) = selectDate(date.value.plusDays(days))
+    fun moveDays(days: Long) = selectDate(_state.value.date.plusDays(days))
 
     fun refreshToday() = _state.update { it.copy(today = now()) }
 

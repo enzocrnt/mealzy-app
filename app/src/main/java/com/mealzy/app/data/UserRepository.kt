@@ -28,6 +28,8 @@ data class UserProfile(
     val dailyCalorieGoal: Int? = null,
     val completed: Boolean = false
 ) {
+    val calorieGoal: Int get() = dailyCalorieGoal ?: DEFAULT_CALORIE_GOAL
+
     companion object {
         const val DEFAULT_CALORIE_GOAL = 2000
     }

@@ -27,3 +27,9 @@ data class Meal(
 ) {
     val isConsumed: Boolean get() = status == MealStatus.CONSUMED
 }
+
+/** What counts toward the daily goal: only consumed meals, never planned ones. */
+data class ConsumedTotal(val kcal: Int, val mealCount: Int)
+
+fun List<Meal>.consumedTotal(): ConsumedTotal =
+    filter { it.isConsumed }.let { eaten -> ConsumedTotal(eaten.sumOf { it.kcal }, eaten.size) }

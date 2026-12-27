@@ -6,6 +6,7 @@ import com.mealzy.app.data.Meal
 import com.mealzy.app.data.MealRepository
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.data.UserRepository
+import com.mealzy.app.data.consumedTotal
 import com.mealzy.app.ui.common.attempt
 import java.time.LocalDate
 import kotlinx.coroutines.Job
@@ -62,7 +63,7 @@ class HistoryViewModel(
                     val older = async { attempt { meals.hasMealsBefore(from) } }
                     val profile = async { users.profile() }
                     val totals = dayTotals(meals.mealsSince(from))
-                    val goal = profile.await().dailyCalorieGoal ?: UserProfile.DEFAULT_CALORIE_GOAL
+                    val goal = profile.await().calorieGoal
                     val hasOlder = older.await()
                     _state.update {
                         it.copy(
@@ -81,9 +82,10 @@ class HistoryViewModel(
         const val WINDOW_DAYS = 30L
 
         fun dayTotals(meals: List<Meal>): List<DayTotal> = meals
-            .filter { it.isConsumed }
             .groupBy { it.date }
-            .map { (date, list) -> DayTotal(date, list.sumOf { it.kcal }, list.size) }
+            .mapValues { (_, day) -> day.consumedTotal() }
+            .filterValues { it.mealCount > 0 }
+            .map { (date, total) -> DayTotal(date, total.kcal, total.mealCount) }
             .sortedByDescending { it.date } // yyyy-MM-dd sorts correctly as text
     }
 }

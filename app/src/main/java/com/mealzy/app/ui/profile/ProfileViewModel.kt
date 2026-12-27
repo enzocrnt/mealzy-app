@@ -3,19 +3,17 @@ package com.mealzy.app.ui.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mealzy.app.data.AuthRepository
-import com.mealzy.app.data.NotSignedInException
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.data.UserRepository
 import com.mealzy.app.data.WrongPasswordException
 import com.mealzy.app.ui.auth.PASSWORD_MIN_LENGTH
 import com.mealzy.app.ui.common.attempt
+import com.mealzy.app.ui.common.orNullOnError
+import com.mealzy.app.ui.common.whileVisible
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,9 +39,8 @@ class ProfileViewModel(
 
     /** Null until loaded. */
     val profile: StateFlow<UserProfile?> = users.observeProfile()
-        .map<UserProfile, UserProfile?> { it }
-        .catch { if (it !is NotSignedInException) _loadErrors.send(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .orNullOnError { _loadErrors.send(it) }
+        .stateIn(viewModelScope, whileVisible, null)
 
     private val _password = MutableStateFlow<PasswordState>(PasswordState.Idle)
     val password = _password.asStateFlow()

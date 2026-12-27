@@ -4,19 +4,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mealzy.app.data.Meal
 import com.mealzy.app.data.MealRepository
-import com.mealzy.app.data.NotSignedInException
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.data.UserRepository
+import com.mealzy.app.data.consumedTotal
 import com.mealzy.app.ui.common.attempt
+import com.mealzy.app.ui.common.orNullOnError
+import com.mealzy.app.ui.common.whileVisible
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -35,9 +35,9 @@ data class HomeUiState(
     val canConsume: Boolean get() = date == today
 
     data class Day(val firstName: String, val goal: Int, val meals: List<Meal>) {
-        // Only consumed meals count. Planned meals never do.
-        val consumedCount: Int = meals.count { it.isConsumed }
-        val consumedKcal: Int = meals.filter { it.isConsumed }.sumOf { it.kcal }
+        private val consumed = meals.consumedTotal()
+        val consumedCount: Int = consumed.mealCount
+        val consumedKcal: Int = consumed.kcal
         val remainingKcal: Int = goal - consumedKcal
         val percentOfGoal: Int = (consumedKcal * 100f / goal.coerceAtLeast(1)).roundToInt()
     }
@@ -73,21 +73,19 @@ class HomeViewModel(
         combine(date, today, profile, dayMeals) { date, today, profile, loaded ->
             val day = if (profile == null || loaded?.first != date) null else HomeUiState.Day(
                 firstName = profile.fullName.split(" ").first().ifEmpty { "User" },
-                goal = profile.dailyCalorieGoal ?: UserProfile.DEFAULT_CALORIE_GOAL,
+                goal = profile.calorieGoal,
                 meals = loaded.second
             )
             HomeUiState(date, today, day)
         }.stateIn(
             viewModelScope,
-            SharingStarted.WhileSubscribed(STOP_AFTER_MS),
+            whileVisible,
             HomeUiState(date.value, today.value)
         )
 
     /** Starts with null, and reports an error instead of failing. */
     private fun <T : Any> flowOfLoading(what: String, source: () -> Flow<T>): Flow<T?> =
-        source().map<T, T?> { it }
-            .onStart { emit(null) }
-            .catch { if (it !is NotSignedInException) _events.send(HomeEvent.LoadFailed(what, it)) }
+        source().orNullOnError { _events.send(HomeEvent.LoadFailed(what, it)) }.onStart { emit(null) }
 
     fun selectDate(newDate: LocalDate) {
         date.value = newDate
@@ -108,9 +106,5 @@ class HomeViewModel(
                 .onSuccess { _events.send(HomeEvent.Consumed(meal.name)) }
                 .onFailure { _events.send(HomeEvent.ConsumeFailed(it)) }
         }
-    }
-
-    private companion object {
-        const val STOP_AFTER_MS = 5_000L // keeps listening through a rotation
     }
 }

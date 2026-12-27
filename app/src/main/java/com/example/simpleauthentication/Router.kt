@@ -2,6 +2,7 @@ package com.example.simpleauthentication
 
 import android.app.Activity
 import android.content.Intent
+import androidx.appcompat.app.AlertDialog
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -29,9 +30,22 @@ object Router {
                     go(activity, InfosActivity::class.java)
                 }
             }
-            .addOnFailureListener {
+            .addOnFailureListener { showRetry(activity) }
+    }
+
+    /** Still signed in, the profile just can't be read (e.g. first launch without internet). */
+    private fun showRetry(activity: Activity) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        AlertDialog.Builder(activity)
+            .setTitle("Can't reach Mealzy")
+            .setMessage("Check your internet connection and try again.")
+            .setCancelable(false)
+            .setPositiveButton("Try again") { _, _ -> route(activity) }
+            .setNegativeButton("Log out") { _, _ ->
+                FirebaseAuth.getInstance().signOut()
                 go(activity, MainActivity::class.java)
             }
+            .show()
     }
 
     private fun go(activity: Activity, target: Class<out Activity>) {

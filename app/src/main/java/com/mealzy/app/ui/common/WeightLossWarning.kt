@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.mealzy.app.R
-import java.util.Locale
 
 /** Shared NNC wording and the "beyond safe weight loss" confirmation dialog. */
 object WeightLossWarning {
@@ -21,7 +20,7 @@ object WeightLossWarning {
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_weight_warning, null)
 
         view.findViewById<TextView>(R.id.tvWarnMessage).text =
-            context.getString(R.string.weight_warning_message, fmt(targetKcal), fmt(floorKcal))
+            context.getString(R.string.weight_warning_message, formatInt(targetKcal), formatInt(floorKcal))
         view.findViewById<TextView>(R.id.tvWarnNnc).text = NNC_NOTE
 
         val dialog = AlertDialog.Builder(context)
@@ -41,6 +40,4 @@ object WeightLossWarning {
 
         dialog.show()
     }
-
-    private fun fmt(n: Int): String = String.format(Locale.US, "%,d", n)
 }

@@ -30,5 +30,6 @@ rate-limited `DEMO_KEY`.
 ## Rules
 - Firestore write tasks never complete offline. Wait for writes with `WriteAwaiter`, never with a bare `await()`.
 - Weight-loss limits live in `GoalSafety` and must hold on every path that saves a goal.
+- Show feedback with `AppToast` and dialogs with `AppDialog`/`cardDialog`, never stock toasts or alert buttons. Icons are our own `ic_*` drawables.
 - `minSdk` is 26; keep `lintDebug` free of errors.
 - Conventional commits (`feat:`, `fix:`, `refactor:` ...), one change each, no AI co-author or attribution lines.

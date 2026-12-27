@@ -26,4 +26,7 @@
     <!--  Bottom navigation: orange "+" tile (normal and selected)  -->
     <color name="mealzy_orange">#F58A1F</color>
     <color name="mealzy_orange_dark">#C25E00</color>
+    <!--  One color per chart, so they are told apart on the History screen  -->
+    <color name="chart_calories">#648F0B</color>
+    <color name="chart_weight">#2F8F89</color>
 </resources>

@@ -2,6 +2,7 @@ package com.example.simpleauthentication
 
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.View
@@ -234,6 +235,8 @@ class InfosActivity : AppCompatActivity() {
 
     private fun styleWheel(np: NumberPicker, textSizeSp: Float) {
         np.wrapSelectorWheel = false
+        // These setters are public from Android 10; older versions keep the system look.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         np.textColor = ContextCompat.getColor(this, R.color.mealzy_text)
         np.textSize = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP, textSizeSp, resources.displayMetrics

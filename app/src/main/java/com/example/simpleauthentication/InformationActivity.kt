@@ -1,6 +1,5 @@
 package com.example.simpleauthentication
 
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
@@ -21,13 +20,7 @@ class InformationActivity : AppCompatActivity() {
             insets
         }
 
-        val versionName = try {
-            packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
-                .versionName
-        } catch (e: Exception) {
-            null
-        }
-        findViewById<TextView>(R.id.tvInfoVersion).text = "Version ${versionName ?: "1.0"}"
+        findViewById<TextView>(R.id.tvInfoVersion).text = "Version ${BuildConfig.VERSION_NAME}"
 
         findViewById<Button>(R.id.btnInfoBack).setOnClickListener { finish() }
     }

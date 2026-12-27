@@ -1,8 +1,10 @@
 package com.mealzy.app.data
 
+import com.mealzy.app.domain.Macros
 import com.mealzy.app.domain.Portion
 import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -32,6 +34,19 @@ class UsdaFoodParserTest {
         )
         assertEquals(130, parse(food("Rice", *energy)).single().kcal)
         assertEquals(99, parse(food("Rice", energy[0], energy[1])).single().kcal)
+    }
+
+    @Test
+    fun readsMacrosOnlyWhenAllThreeAreKnown() {
+        val kcal = nutrient("208", "KCAL", "130")
+        val protein = nutrient("203", "G", "2.69")
+        val fat = nutrient("204", "G", "0.28")
+        assertEquals(
+            Macros(2.69, 28.2, 0.28),
+            parse(food("Rice", kcal, protein, fat, nutrient("205", "G", "28.2"))).single().macros
+        )
+        assertEquals(0.0, parse(food("Egg", kcal, protein, fat, nutrient("205", "G", "-0.1"))).single().macros!!.carbs, 0.0)
+        assertNull(parse(food("Rice", kcal, protein, fat)).single().macros)
     }
 
     @Test

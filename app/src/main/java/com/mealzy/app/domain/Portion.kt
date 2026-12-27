@@ -19,6 +19,10 @@ data class Portion(val unit: Unit, val amount: Double, val count: Int = 1) {
         return (one * count).roundToInt()
     }
 
+    /** [base] is per 100 g or per serving. Null when the food has no data. */
+    fun macros(base: Macros?): Macros? =
+        base?.times((if (unit == Unit.GRAMS) amount / 100.0 else amount) * count)
+
     /** "Rice (150 g) × 2", "Adobo × 1.5" */
     fun label(food: String): String = when (unit) {
         Unit.GRAMS -> "$food (${formatNumber(amount)} g)" + if (count > 1) " × $count" else ""

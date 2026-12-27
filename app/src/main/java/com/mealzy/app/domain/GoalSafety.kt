@@ -18,6 +18,7 @@ object ProfileLimits {
 object MealLimits {
     const val NAME_LENGTH = 500
     const val KCAL_MAX = 1_000_000
+    const val MACRO_MAX = 100_000 // grams
 }
 
 /**

@@ -1,5 +1,6 @@
 package com.mealzy.app.data
 
+import com.mealzy.app.domain.Macros
 import com.mealzy.app.domain.Portion
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -66,6 +67,9 @@ object UsdaFoodParser {
 
     // Energy (kcal) nutrient numbers: 208 is standard; 957/958 are Atwater energy values.
     private val ENERGY_NUMBERS = listOf("208", "957", "958")
+    private const val PROTEIN_NUMBER = "203"
+    private const val FAT_NUMBER = "204"
+    private const val CARBS_NUMBER = "205"
 
     /** Foods in [body] that have calories. Throws [IOException] when it is not a USDA answer. */
     fun parse(body: String): List<FoodItem> {
@@ -78,27 +82,34 @@ object UsdaFoodParser {
         return (0 until foods.length()).mapNotNull { i ->
             val food = foods.optJSONObject(i) ?: return@mapNotNull null
             val description = food.optString("description").trim()
-            val kcal = energyKcal(food.optJSONArray("foodNutrients"))?.roundToInt() ?: 0
+            val nutrients = food.optJSONArray("foodNutrients") ?: return@mapNotNull null
+            val kcal = ENERGY_NUMBERS.firstNotNullOfOrNull { amount(nutrients, it, "KCAL") }
+                ?.roundToInt() ?: 0
             if (description.isEmpty() || kcal <= 0) null
-            else FoodItem(tidy(description), kcal, Portion.Unit.GRAMS)
+            else FoodItem(tidy(description), kcal, Portion.Unit.GRAMS, macros(nutrients))
         }
     }
 
-    private fun energyKcal(nutrients: JSONArray?): Double? {
-        if (nutrients == null) return null
-        for (number in ENERGY_NUMBERS) {
-            for (j in 0 until nutrients.length()) {
-                val n = nutrients.optJSONObject(j) ?: continue
-                if (n.optString("nutrientNumber") == number &&
-                    n.optString("unitName").equals("KCAL", ignoreCase = true)
-                ) {
-                    val value = n.optDouble("value", Double.NaN)
-                    if (!value.isNaN()) return value
-                }
-            }
-        }
-        return null
+    /** Null unless all three are known, so a missing value never looks like zero. */
+    private fun macros(nutrients: JSONArray): Macros? {
+        return Macros(
+            protein = amount(nutrients, PROTEIN_NUMBER, "G") ?: return null,
+            carbs = amount(nutrients, CARBS_NUMBER, "G") ?: return null,
+            fat = amount(nutrients, FAT_NUMBER, "G") ?: return null
+        )
     }
+
+    private fun amount(nutrients: JSONArray, number: String, unit: String): Double? =
+        (0 until nutrients.length()).firstNotNullOfOrNull { i ->
+            nutrients.optJSONObject(i)
+                ?.takeIf {
+                    it.optString("nutrientNumber") == number &&
+                        it.optString("unitName").equals(unit, ignoreCase = true)
+                }
+                ?.optDouble("value", Double.NaN)
+                ?.takeIf { !it.isNaN() }
+                ?.coerceAtLeast(0.0) // carbs are a calculated difference and can dip under zero
+        }
 
     /** Some USDA descriptions are ALL CAPS; make them readable. */
     private fun tidy(text: String): String {

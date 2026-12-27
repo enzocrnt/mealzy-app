@@ -1,12 +1,14 @@
 package com.mealzy.app.data
 
+import com.mealzy.app.domain.Macros
 import com.mealzy.app.domain.Portion
 
-/** [kcal] is per serving or per 100 g, depending on [unit]. */
+/** [kcal] and [macros] are per serving or per 100 g, depending on [unit]. */
 data class FoodItem(
     val name: String,
     val kcal: Int,
-    val unit: Portion.Unit = Portion.Unit.SERVINGS
+    val unit: Portion.Unit = Portion.Unit.SERVINGS,
+    val macros: Macros? = null
 )
 
 /** Common foods that work without internet. */

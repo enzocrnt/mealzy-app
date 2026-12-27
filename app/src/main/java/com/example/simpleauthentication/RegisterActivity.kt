@@ -44,9 +44,9 @@ class RegisterActivity : AppCompatActivity() {
 
         btnRegister.setOnClickListener {
 
-            val fullName = etFullName.text.toString().trim()
+            val fullName = etFullName.text.toString().trim().take(ProfileLimits.NAME_LENGTH)
             val email = etEmail.text.toString().trim()
-            val username = etUsername.text.toString().trim()
+            val username = etUsername.text.toString().trim().take(ProfileLimits.NAME_LENGTH)
             val password = etPassword.text.toString()
             val confirmPassword = etConfirmPassword.text.toString()
 

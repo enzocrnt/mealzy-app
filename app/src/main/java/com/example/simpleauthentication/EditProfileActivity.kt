@@ -259,7 +259,7 @@ class EditProfileActivity : AppCompatActivity() {
     // ---------- Save ----------
 
     private fun saveProfile() {
-        val name = etName.text.toString().trim()
+        val name = etName.text.toString().trim().take(ProfileLimits.NAME_LENGTH)
         val age = etAge.text.toString().trim().toIntOrNull()
         val weight = etWeight.text.toString().trim().toDoubleOrNull()
         val height = etHeight.text.toString().trim().toDoubleOrNull()

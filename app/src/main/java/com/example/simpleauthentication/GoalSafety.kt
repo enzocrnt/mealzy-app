@@ -8,6 +8,13 @@ object ProfileLimits {
     const val HEIGHT_MAX = 250
     const val WEIGHT_MIN = 30.0
     const val WEIGHT_MAX = 250.0
+    const val NAME_LENGTH = 200
+}
+
+/** Must stay within the limits in firebase/firestore.rules, or the server rejects the meal. */
+object MealLimits {
+    const val NAME_LENGTH = 500
+    const val KCAL_MAX = 1_000_000
 }
 
 /**

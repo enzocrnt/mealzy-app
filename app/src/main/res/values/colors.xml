@@ -45,4 +45,6 @@
     <color name="mealzy_warning">#FFF3CD</color>
     <color name="mealzy_warning_stroke">#F0D78C</color>
     <color name="mealzy_warning_text">#7A5B00</color>
+    <!--  App icon: the same in dark mode  -->
+    <color name="launcher_background">#F1F9EA</color>
 </resources>

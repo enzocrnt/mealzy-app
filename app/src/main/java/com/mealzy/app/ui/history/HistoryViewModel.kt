@@ -6,16 +6,24 @@ import com.mealzy.app.data.Meal
 import com.mealzy.app.data.MealRepository
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.data.UserRepository
+import com.mealzy.app.data.WeightEntry
+import com.mealzy.app.data.WeightRepository
 import com.mealzy.app.data.consumedTotal
 import com.mealzy.app.ui.common.attempt
+import com.mealzy.app.ui.common.orNullOnError
+import com.mealzy.app.ui.common.whileVisible
+import com.mealzy.app.ui.weight.WeightViewModel
+import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -26,28 +34,63 @@ data class DayTotal(
 )
 
 data class HistoryUiState(
+    val today: LocalDate,
+    /** The Monday of the week shown in the chart. */
+    val weekStart: LocalDate = today.with(DayOfWeek.MONDAY),
     /** Days with consumed meals, newest first. Null until loaded. */
     val days: List<DayTotal>? = null,
     val goal: Int = UserProfile.DEFAULT_CALORIE_GOAL,
     val windowDays: Long = HistoryViewModel.WINDOW_DAYS,
     val loading: Boolean = false,
     val hasOlder: Boolean = false
-)
+) {
+    /** Monday to Sunday. Null for a day without consumed meals. */
+    val week: List<Pair<LocalDate, DayTotal?>>
+        get() {
+            val byDate = days.orEmpty().associateBy { it.date }
+            return (0L..6L).map { weekStart.plusDays(it) }.map { it to byDate[it.toString()] }
+        }
+
+    val hasNextWeek: Boolean get() = weekStart.plusDays(7) <= today
+    val hasPreviousWeek: Boolean
+        get() = hasOlder || days.orEmpty().any { it.date < weekStart.toString() }
+}
+
+data class HistoryError(val what: String, val cause: Throwable)
 
 /** History is read in windows of days, so opening it never downloads every meal ever logged. */
 class HistoryViewModel(
     private val meals: MealRepository,
     private val users: UserRepository,
+    weights: WeightRepository,
     private val now: () -> LocalDate = LocalDate::now
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(HistoryUiState())
+    private val _state = MutableStateFlow(HistoryUiState(today = now()))
     val state = _state.asStateFlow()
 
-    private val _loadErrors = Channel<Throwable>(Channel.BUFFERED)
+    private val _loadErrors = Channel<HistoryError>(Channel.BUFFERED)
     val loadErrors = _loadErrors.receiveAsFlow()
 
+    /** Newest first. Null until loaded. */
+    val weights: StateFlow<List<WeightEntry>?> = weights.observeRecent(WeightViewModel.RECENT)
+        .orNullOnError { _loadErrors.send(HistoryError("Couldn't load your weight", it)) }
+        .stateIn(viewModelScope, whileVisible, null)
+
     private var job: Job? = null
+
+    fun showPreviousWeek() {
+        val state = _state.value
+        if (!state.hasPreviousWeek) return
+        val start = state.weekStart.minusDays(7)
+        _state.update { it.copy(weekStart = start) }
+        // Only part of that week may be loaded.
+        if (state.hasOlder && start < state.today.minusDays(state.windowDays - 1)) showOlder()
+    }
+
+    fun showNextWeek() = _state.update {
+        if (it.hasNextWeek) it.copy(weekStart = it.weekStart.plusDays(7)) else it
+    }
 
     fun showOlder() = load(_state.value.windowDays + WINDOW_DAYS)
 
@@ -55,9 +98,10 @@ class HistoryViewModel(
 
     private fun load(windowDays: Long) {
         job?.cancel() // a newer load replaces this one
-        _state.update { it.copy(windowDays = windowDays, loading = true) }
+        val today = now()
+        _state.update { it.copy(today = today, windowDays = windowDays, loading = true) }
         job = viewModelScope.launch {
-            val from = now().minusDays(windowDays - 1)
+            val from = today.minusDays(windowDays - 1)
             attempt {
                 coroutineScope {
                     val older = async { attempt { meals.hasMealsBefore(from) } }
@@ -73,7 +117,7 @@ class HistoryViewModel(
                         )
                     }
                 }
-            }.onFailure { _loadErrors.send(it) }
+            }.onFailure { _loadErrors.send(HistoryError("Couldn't load your history", it)) }
             _state.update { it.copy(loading = false) }
         }
     }

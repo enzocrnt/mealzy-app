@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.NumberPicker
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
 import com.mealzy.app.FakeContainer
 import com.mealzy.app.R
 import com.mealzy.app.TestApp
@@ -372,12 +373,22 @@ class ScreensTest {
     }
 
     @Test
-    fun historyListsDays() {
-        addMeals()
+    fun historyShowsChartsAndDays() {
+        val monday = today.with(java.time.DayOfWeek.MONDAY)
+        app.meals.all.value = listOf(1650, 2100, 1480, 1790, 1320, 1905).mapIndexed { i, kcal ->
+            meal("m$i", monday.minusDays(7L - i), kcal, consumed = true)
+        }
+        addWeights()
         val history = open<HistoryActivity>().get()
-        assertTrue(history.shows("1,650 / 1,800 kcal"))
-        assertTrue(history.shows("2,100 / 1,800 kcal"))
+        assertTrue(history.shows("Calories per day"))
+        assertTrue(history.shows("58.5 kg · Down 1.9 kg"))
+        history.click(R.id.btnPrevWeek)
+        assertTrue(history.shows("Average 1,708 kcal over 6 logged days"))
         history.savePicture("history")
+        history.findViewById<RecyclerView>(R.id.rvHistory).scrollBy(0, 5000)
+        settle()
+        assertTrue(history.shows("1,650 / 1,800 kcal"))
+        history.savePicture("history_days")
     }
 
     @Test

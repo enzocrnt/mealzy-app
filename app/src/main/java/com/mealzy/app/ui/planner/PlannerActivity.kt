@@ -288,12 +288,12 @@ class PlannerActivity : AppCompatActivity() {
     private fun onEvent(event: PlannerEvent) = when (event) {
         is PlannerEvent.Planned -> AppToast.success(this, "Planned ${event.name} for ${event.mealType}")
         PlannerEvent.Deleted -> AppToast.success(this, "Meal deleted")
-        PlannerEvent.Updated -> {
-            (sheet as? EditMealSheet)?.dismiss()
+        is PlannerEvent.Updated -> {
+            editSheetOf(event.mealId)?.dismiss()
             AppToast.success(this, "Meal updated")
         }
         is PlannerEvent.UpdateFailed -> {
-            (sheet as? EditMealSheet)?.onSaveFailed()
+            editSheetOf(event.mealId)?.onSaveFailed()
             AppToast.error(this, "Update failed: ${event.cause.message}")
         }
         is PlannerEvent.PlanFailed ->
@@ -311,6 +311,10 @@ class PlannerActivity : AppCompatActivity() {
         sheet = newSheet
         newSheet.show()
     }
+
+    /** The open edit sheet, if it is the one of this meal. */
+    private fun editSheetOf(mealId: String): EditMealSheet? =
+        (sheet as? EditMealSheet)?.takeIf { it.meal.id == mealId }
 
     private fun showQuantitySheet(food: FoodItem, unit: Portion.Unit) =
         open(QuantitySheet(this, food, unit, viewModel.state.value.mealType, viewModel::plan))

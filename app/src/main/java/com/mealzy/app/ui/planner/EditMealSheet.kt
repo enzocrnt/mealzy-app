@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
 /** Edits one meal's name, type and calories. Stays open until the change is saved. */
 class EditMealSheet(
     activity: Activity,
-    private val meal: Meal,
+    val meal: Meal,
     private val onSave: (name: String, kcal: Int, mealType: String) -> Unit,
     private val onDelete: () -> Unit
 ) : BottomSheetDialog(activity) {

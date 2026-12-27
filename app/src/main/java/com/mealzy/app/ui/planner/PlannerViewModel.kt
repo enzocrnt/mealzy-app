@@ -42,10 +42,10 @@ data class PlannerUiState(
 
 sealed interface PlannerEvent {
     data class Planned(val name: String, val mealType: String) : PlannerEvent
-    data object Updated : PlannerEvent
+    data class Updated(val mealId: String) : PlannerEvent
     data object Deleted : PlannerEvent
     data class PlanFailed(val cause: Throwable) : PlannerEvent
-    data class UpdateFailed(val cause: Throwable) : PlannerEvent
+    data class UpdateFailed(val mealId: String, val cause: Throwable) : PlannerEvent
     data class DeleteFailed(val cause: Throwable) : PlannerEvent
     data class LoadFailed(val cause: Throwable) : PlannerEvent
 }
@@ -166,7 +166,9 @@ class PlannerViewModel(
             val result = attempt {
                 meals.update(meal.id, name.trim().take(MealLimits.NAME_LENGTH), kcal, mealType)
             }
-            _events.send(result.fold({ PlannerEvent.Updated }, { PlannerEvent.UpdateFailed(it) }))
+            _events.send(
+                result.fold({ PlannerEvent.Updated(meal.id) }, { PlannerEvent.UpdateFailed(meal.id, it) })
+            )
         }
     }
 

@@ -28,6 +28,7 @@ import java.io.File
 import java.io.IOException
 import java.time.Duration
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -229,6 +230,33 @@ class ScreensTest {
         settle()
         assertTrue(ShadowDialog.getLatestDialog().isShowing)
         assertTrue(dialogView(R.id.btnEditSave).isEnabled)
+    }
+
+    @Test
+    fun savingOneMealLeavesAnotherMealsSheetOpen() {
+        addMeals()
+        val planner = open<PlannerActivity>().get()
+        val edits = planner.window.decorView.all().filter { it.id == R.id.btnPlanEdit }.toList()
+        val pending = CompletableDeferred<Unit>()
+        app.meals.beforeWrite = { pending.await() }
+        edits[0].performClick()
+        dialogView(R.id.btnEditSave).performClick()
+        ShadowDialog.getLatestDialog().dismiss()
+        edits[1].performClick()
+        pending.complete(Unit)
+        settle()
+        assertTrue(ShadowDialog.getLatestDialog().isShowing)
+    }
+
+    @Test
+    fun aFailedConsumeCanBeRetried() {
+        addMeals()
+        app.meals.writeError = IOException("denied")
+        val home = open<HomeActivity>().get()
+        fun consume() = home.window.decorView.all().first { it is Button && it.text == "Consume" }
+        consume().performClick()
+        settle()
+        assertTrue(consume().isEnabled)
     }
 
     @Test

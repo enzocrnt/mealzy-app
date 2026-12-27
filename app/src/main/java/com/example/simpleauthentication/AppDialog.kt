@@ -48,6 +48,30 @@ object AppDialog {
         )
     }
 
+    /** Blocks the screen until the user picks one of the two actions. */
+    fun retry(
+        context: Context,
+        title: String,
+        message: String,
+        cancelText: String,
+        onRetry: () -> Unit,
+        onCancel: () -> Unit
+    ) {
+        show(
+            context = context,
+            icon = "📡",
+            iconTintRes = R.color.mealzy_amber_tint,
+            title = title,
+            message = message,
+            confirmText = "Try again",
+            confirmColorRes = R.color.mealzy_green,
+            cancelText = cancelText,
+            onConfirm = onRetry,
+            onCancel = onCancel,
+            cancelable = false
+        )
+    }
+
     private fun show(
         context: Context,
         icon: String,
@@ -57,7 +81,9 @@ object AppDialog {
         confirmText: String,
         confirmColorRes: Int,
         cancelText: String?,
-        onConfirm: () -> Unit
+        onConfirm: () -> Unit,
+        onCancel: () -> Unit = {},
+        cancelable: Boolean = true
     ) {
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_app, null)
 
@@ -81,7 +107,11 @@ object AppDialog {
         // The layout draws its own rounded card, so the window itself must be transparent.
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
-        btnCancel.setOnClickListener { dialog.dismiss() }
+        dialog.setCancelable(cancelable)
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+            onCancel()
+        }
         btnConfirm.setOnClickListener {
             dialog.dismiss()
             onConfirm()

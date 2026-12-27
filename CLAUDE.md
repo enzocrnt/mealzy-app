@@ -11,6 +11,8 @@ Android calorie planner: Kotlin, XML layouts, Firebase Auth + Firestore, USDA Fo
 `local.properties` (never committed) may hold `USDA_API_KEY=...`; without it the app uses USDA's
 rate-limited `DEMO_KEY`.
 
+Releases: `docs/RELEASING.md`. The signing key exists only as secrets of the GitHub environment `release`.
+
 ## Structure
 - `data/`: repositories behind interfaces (`suspend`/`Flow`); `domain/`: pure calculations; `ui/<screen>/`: Activity + ViewModel.
 - `AppContainer` builds the shared objects; screens get them with `screenViewModel { }`.
@@ -34,5 +36,6 @@ rate-limited `DEMO_KEY`.
 - Weight-loss limits live in `GoalSafety` and must hold on every path that saves a goal.
 - Show feedback with `AppToast` and dialogs with `AppDialog`/`cardDialog`, never stock toasts or alert buttons. Icons are our own `ic_*` drawables.
 - No hex colors in layouts or code: use `@color/` names and give each a value in `values-night/colors.xml`. White text goes on `mealzy_action`, not `mealzy_green`, which turns light in dark mode. `ColorContrastTest` checks both modes.
+- Texts in layouts come from `strings.xml`. Icon buttons in rows need a spoken label that names the item, touch targets are at least 48dp, and text must fit at double font size.
 - `minSdk` is 26; keep `lintDebug` free of errors.
 - Conventional commits (`feat:`, `fix:`, `refactor:` ...), one change each, no AI co-author or attribution lines.

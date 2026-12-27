@@ -6,11 +6,13 @@ Pushing a version tag builds a signed APK and attaches it to a draft release.
 
 Every update must be signed with the same key. **If you lose it, people must uninstall Mealzy to get a new version.** Keep the file and its password somewhere safe, and never commit them.
 
-1. Create the key. It asks for a password:
+1. Create the key. It asks for a password, then for your name and place (Enter skips each one), and at the end you must type `yes`:
 
    ```bash
    keytool -genkeypair -v -keystore mealzy-release.jks -alias mealzy -keyalg RSA -keysize 4096 -validity 10000
    ```
+
+   If Windows doesn't know `keytool`, use the one in Android Studio's `jbr\bin` folder.
 
 2. Turn it into text for GitHub.
 
@@ -45,13 +47,15 @@ Every update must be signed with the same key. **If you lose it, people must uni
 
 ## Every release
 
-1. Raise `versionCode` by one and set `versionName` in `app/build.gradle.kts`.
+1. Raise `versionCode` by one and set `versionName` in `app/build.gradle.kts`. The tag must match it: `2.0.0` needs the tag `v2.0.0`.
 2. If `firebase/firestore.rules` changed, publish the rules in the Firebase console.
-3. Merge to `main`, then tag that commit:
+3. Merge to `main`, then tag that commit. Check with `git remote -v` that `origin` is `enzocrnt/mealzy-app`, not the team's repository:
 
    ```bash
+   git switch main
+   git pull
    git tag v2.0.0
    git push origin v2.0.0
    ```
 
-4. When the **Release** workflow is done, install its APK on a phone, check the draft notes and publish.
+4. When the **Release** workflow is done, install its APK on a phone, check the draft notes and publish. If you already published a release for that tag, the APK is added to it right away.

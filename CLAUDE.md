@@ -33,5 +33,6 @@ rate-limited `DEMO_KEY`.
 - Firestore write tasks never complete offline. Wait for writes with `WriteAwaiter`, never with a bare `await()`.
 - Weight-loss limits live in `GoalSafety` and must hold on every path that saves a goal.
 - Show feedback with `AppToast` and dialogs with `AppDialog`/`cardDialog`, never stock toasts or alert buttons. Icons are our own `ic_*` drawables.
+- No hex colors in layouts or code: use `@color/` names and give each a value in `values-night/colors.xml`. White text goes on `mealzy_action`, not `mealzy_green`, which turns light in dark mode. `ColorContrastTest` checks both modes.
 - `minSdk` is 26; keep `lintDebug` free of errors.
 - Conventional commits (`feat:`, `fix:`, `refactor:` ...), one change each, no AI co-author or attribution lines.

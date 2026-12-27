@@ -157,8 +157,10 @@ class HomeActivity : AppCompatActivity() {
 
     private fun onEvent(event: HomeEvent) = when (event) {
         is HomeEvent.Consumed -> AppToast.success(this, "Consumed ${event.name}")
-        is HomeEvent.ConsumeFailed ->
+        is HomeEvent.ConsumeFailed -> {
+            render(viewModel.state.value) // enables the button again
             AppToast.error(this, "Unable to update meal: ${event.cause.message}")
+        }
         is HomeEvent.LoadFailed ->
             AppToast.error(this, "Unable to load ${event.what}: ${event.cause.message}")
     }

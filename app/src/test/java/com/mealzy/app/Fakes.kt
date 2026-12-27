@@ -96,6 +96,7 @@ class FakeMeals : MealRepository {
     val all = MutableStateFlow<List<Meal>>(emptyList())
     var writeError: Exception? = null
     var readError: Exception? = null
+    var beforeWrite: suspend () -> Unit = {}
 
     override fun observeDay(date: LocalDate): Flow<List<Meal>> = all.map { list ->
         readError?.let { throw it }
@@ -118,10 +119,11 @@ class FakeMeals : MealRepository {
 
     override suspend fun delete(id: String) = write { list -> list.filterNot { it.id == id } }
 
-    private fun change(id: String, change: (Meal) -> Meal) =
+    private suspend fun change(id: String, change: (Meal) -> Meal) =
         write { list -> list.map { if (it.id == id) change(it) else it } }
 
-    private fun write(change: (List<Meal>) -> List<Meal>) {
+    private suspend fun write(change: (List<Meal>) -> List<Meal>) {
+        beforeWrite()
         writeError?.let { throw it }
         all.update(change)
     }

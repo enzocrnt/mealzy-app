@@ -36,7 +36,7 @@ import kotlin.math.abs
 
 class EditProfileActivity : AppCompatActivity() {
 
-    private val viewModel by screenViewModel { EditProfileViewModel(it.users) }
+    private val viewModel by screenViewModel { EditProfileViewModel(it.users, it.weights) }
 
     private val speedValues = CalorieCalculator.PACE_PRESETS // followed by "Custom pace"
     private val customIndex = speedValues.size

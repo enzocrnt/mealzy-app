@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.mealzy.app.data.NotSignedInException
 import com.mealzy.app.data.UserProfile
 import com.mealzy.app.data.UserRepository
+import com.mealzy.app.data.WeightEntry
+import com.mealzy.app.data.WeightRepository
 import com.mealzy.app.domain.BodyProfile
 import com.mealzy.app.domain.CalorieCalculator
 import com.mealzy.app.domain.GoalPlan
@@ -12,6 +14,7 @@ import com.mealzy.app.domain.GoalPlanner
 import com.mealzy.app.domain.GoalSafety
 import com.mealzy.app.domain.ProfileLimits
 import com.mealzy.app.ui.common.attempt
+import java.time.LocalDate
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,7 +68,11 @@ sealed interface EditProfileEvent {
     data class LoadFailed(val cause: Throwable) : EditProfileEvent
 }
 
-class EditProfileViewModel(private val users: UserRepository) : ViewModel() {
+class EditProfileViewModel(
+    private val users: UserRepository,
+    private val weights: WeightRepository,
+    private val now: () -> LocalDate = LocalDate::now
+) : ViewModel() {
 
     private val _state = MutableStateFlow(EditProfileUiState())
     val state = _state.asStateFlow()
@@ -106,7 +113,14 @@ class EditProfileViewModel(private val users: UserRepository) : ViewModel() {
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             attempt { users.savePlan(plan, name) }
-                .onSuccess { _events.send(EditProfileEvent.Saved(plan.targetKcal)) }
+                .onSuccess {
+                    val kg = plan.body.weightKg
+                    // Part of the weight log too, but the profile is saved even if that fails.
+                    if (kg != _state.value.profile?.weightKg) {
+                        attempt { weights.save(WeightEntry(now(), kg)) }
+                    }
+                    _events.send(EditProfileEvent.Saved(plan.targetKcal))
+                }
                 .onFailure {
                     _state.update { state -> state.copy(saving = false) }
                     _events.send(EditProfileEvent.SaveFailed(it))

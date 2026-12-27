@@ -48,7 +48,7 @@ class OnboardingActivity : AppCompatActivity() {
         const val WEIGHT_STEP = 0.5
     }
 
-    private val viewModel by screenViewModel { OnboardingViewModel(it.users) }
+    private val viewModel by screenViewModel { OnboardingViewModel(it.users, it.weights) }
 
     // Title, emoji icon, description
     private val activityOptions = ActivityLevel.entries.map { level ->

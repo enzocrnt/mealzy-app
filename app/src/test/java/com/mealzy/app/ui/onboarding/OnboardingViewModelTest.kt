@@ -1,6 +1,7 @@
 package com.mealzy.app.ui.onboarding
 
 import com.mealzy.app.FakeUsers
+import com.mealzy.app.FakeWeights
 import com.mealzy.app.MainDispatcherRule
 import com.mealzy.app.collected
 import java.io.IOException
@@ -17,7 +18,7 @@ class OnboardingViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 
     private val users = FakeUsers()
-    private val viewModel = OnboardingViewModel(users)
+    private val viewModel = OnboardingViewModel(users, FakeWeights())
     private val step get() = viewModel.state.value.step
 
     private fun answerUpToGoal() {

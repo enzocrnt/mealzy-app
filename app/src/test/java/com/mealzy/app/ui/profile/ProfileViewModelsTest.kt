@@ -2,10 +2,13 @@ package com.mealzy.app.ui.profile
 
 import com.mealzy.app.FakeAuth
 import com.mealzy.app.FakeUsers
+import com.mealzy.app.FakeWeights
 import com.mealzy.app.MainDispatcherRule
 import com.mealzy.app.collected
+import com.mealzy.app.data.WeightEntry
 import com.mealzy.app.domain.GoalSafety
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,6 +22,8 @@ class ProfileViewModelsTest {
 
     private val users = FakeUsers()
     private val auth = FakeAuth()
+    private val weights = FakeWeights()
+    private val today = LocalDate.of(2026, 3, 10)
 
     private val form = ProfileForm(
         name = " Ana ", gender = "Female", age = 24, heightCm = 162.0, weightKg = 58.5,
@@ -27,7 +32,7 @@ class ProfileViewModelsTest {
 
     @Test
     fun savesTheRecalculatedGoal() = runTest(main.dispatcher) {
-        val viewModel = EditProfileViewModel(users)
+        val viewModel = EditProfileViewModel(users, weights) { today }
         viewModel.save(form)
 
         val (plan, name) = users.savedPlans.single()
@@ -36,8 +41,16 @@ class ProfileViewModelsTest {
     }
 
     @Test
+    fun aChangedWeightIsAddedToTheLog() = runTest(main.dispatcher) {
+        EditProfileViewModel(users, weights) { today }.save(form)
+        assertTrue(weights.all.value.isEmpty())
+        EditProfileViewModel(users, weights) { today }.save(form.copy(weightKg = 57.0))
+        assertEquals(listOf(WeightEntry(today, 57.0)), weights.all.value)
+    }
+
+    @Test
     fun aLowTargetIsOnlySavedAfterConfirming() = runTest(main.dispatcher) {
-        val viewModel = EditProfileViewModel(users)
+        val viewModel = EditProfileViewModel(users, weights) { today }
         val events = collected(viewModel.events)
         viewModel.save(form.copy(pace = 1.0))
         assertTrue(users.savedPlans.isEmpty())
@@ -49,7 +62,7 @@ class ProfileViewModelsTest {
 
     @Test
     fun aBlockedGoalIsNeverSavedEvenWhenConfirmed() = runTest(main.dispatcher) {
-        val viewModel = EditProfileViewModel(users)
+        val viewModel = EditProfileViewModel(users, weights) { today }
         viewModel.save(form.copy(age = 17), confirmed = true)
 
         assertTrue(users.savedPlans.isEmpty())
@@ -60,7 +73,7 @@ class ProfileViewModelsTest {
 
     @Test
     fun explainsWhichFieldIsWrong() = runTest(main.dispatcher) {
-        val viewModel = EditProfileViewModel(users)
+        val viewModel = EditProfileViewModel(users, weights) { today }
         val events = collected(viewModel.events)
         viewModel.save(form.copy(name = " "))
         viewModel.save(form.copy(weightKg = null))
@@ -75,7 +88,7 @@ class ProfileViewModelsTest {
     @Test
     fun nothingCanBeSavedWhenTheProfileDidNotLoad() = runTest(main.dispatcher) {
         users.readError = IOException("offline")
-        val viewModel = EditProfileViewModel(users)
+        val viewModel = EditProfileViewModel(users, weights) { today }
         viewModel.save(form)
 
         assertFalse(viewModel.state.value.canSave)

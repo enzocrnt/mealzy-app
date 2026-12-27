@@ -3,11 +3,14 @@ package com.mealzy.app.ui.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mealzy.app.data.UserRepository
+import com.mealzy.app.data.WeightEntry
+import com.mealzy.app.data.WeightRepository
 import com.mealzy.app.domain.BodyProfile
 import com.mealzy.app.domain.CalorieCalculator
 import com.mealzy.app.domain.GoalPlan
 import com.mealzy.app.domain.GoalPlanner
 import com.mealzy.app.ui.common.attempt
+import java.time.LocalDate
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -60,7 +63,11 @@ sealed interface OnboardingEvent {
     data class SaveFailed(val cause: Throwable) : OnboardingEvent
 }
 
-class OnboardingViewModel(private val users: UserRepository) : ViewModel() {
+class OnboardingViewModel(
+    private val users: UserRepository,
+    private val weights: WeightRepository,
+    private val now: () -> LocalDate = LocalDate::now
+) : ViewModel() {
 
     private val _state = MutableStateFlow(OnboardingUiState())
     val state = _state.asStateFlow()
@@ -113,7 +120,11 @@ class OnboardingViewModel(private val users: UserRepository) : ViewModel() {
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             attempt { users.savePlan(plan) }
-                .onSuccess { _events.send(OnboardingEvent.Saved) }
+                .onSuccess {
+                    // The start of the weight log. Onboarding is finished even if this fails.
+                    attempt { weights.save(WeightEntry(now(), plan.body.weightKg)) }
+                    _events.send(OnboardingEvent.Saved)
+                }
                 .onFailure {
                     _state.update { state -> state.copy(saving = false) }
                     _events.send(OnboardingEvent.SaveFailed(it))

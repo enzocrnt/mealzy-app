@@ -19,7 +19,7 @@ fun ChartView.showWeek(state: HistoryUiState) = show(
             state.goal.toDouble(), "Current goal: ${formatInt(state.goal)} kcal"
         ),
         points = state.week.mapIndexed { i, (date, total) ->
-            val kcal = total?.let { "${formatInt(it.kcal)} kcal" } ?: "nothing logged"
+            val kcal = total?.let { "${formatInt(it.kcal)} kcal" } ?: if (state.weekLoaded) "nothing logged" else "not loaded"
             ChartData.Point(
                 position = (i + 0.5f) / state.week.size,
                 value = total?.kcal?.toDouble(),
@@ -36,6 +36,7 @@ fun weekLabel(state: HistoryUiState): String =
 
 /** The average of the days that have meals: a day without any was probably just not logged. */
 fun weekSummary(state: HistoryUiState): String {
+    if (!state.weekLoaded) return if (state.loading) "Loading this week…" else "Couldn't load this week"
     val logged = state.week.mapNotNull { it.second?.kcal }
     if (logged.isEmpty()) return "No meals logged this week"
     val average = formatInt(logged.average().roundToInt())

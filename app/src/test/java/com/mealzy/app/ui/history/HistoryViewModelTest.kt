@@ -99,6 +99,20 @@ class HistoryViewModelTest {
     }
 
     @Test
+    fun aWeekThatFailedToLoadIsNotShownAsEmptyAndLoadsLater() = runTest(main.dispatcher) {
+        meals.all.value = listOf(meal("old", today.minusDays(33), 400, consumed = true))
+        viewModel.refresh()
+        meals.readError = IOException("offline")
+        repeat(5) { viewModel.showPreviousWeek() }
+        assertEquals("Couldn't load this week", weekSummary(viewModel.state.value))
+        assertEquals(30L, viewModel.state.value.windowDays)
+
+        meals.readError = null
+        viewModel.refresh()
+        assertEquals("400 kcal on 1 logged day", weekSummary(viewModel.state.value))
+    }
+
+    @Test
     fun weightsThatCannotLoadLeaveTheMealsAlone() = runTest(main.dispatcher) {
         weights.readError = IOException("denied")
         val errors = collected(viewModel.loadErrors)

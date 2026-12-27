@@ -40,6 +40,7 @@ data class HistoryUiState(
     /** Days with consumed meals, newest first. Null until loaded. */
     val days: List<DayTotal>? = null,
     val goal: Int = UserProfile.DEFAULT_CALORIE_GOAL,
+    /** How many days back [days] reaches. */
     val windowDays: Long = HistoryViewModel.WINDOW_DAYS,
     val loading: Boolean = false,
     val hasOlder: Boolean = false
@@ -50,6 +51,10 @@ data class HistoryUiState(
             val byDate = days.orEmpty().associateBy { it.date }
             return (0L..6L).map { weekStart.plusDays(it) }.map { it to byDate[it.toString()] }
         }
+
+    /** False while the shown week still has to be loaded, and after that failed. */
+    val weekLoaded: Boolean
+        get() = days != null && (!hasOlder || weekStart >= today.minusDays(windowDays - 1))
 
     val hasNextWeek: Boolean get() = weekStart.plusDays(7) <= today
     val hasPreviousWeek: Boolean
@@ -84,8 +89,7 @@ class HistoryViewModel(
         if (!state.hasPreviousWeek) return
         val start = state.weekStart.minusDays(7)
         _state.update { it.copy(weekStart = start) }
-        // Only part of that week may be loaded.
-        if (state.hasOlder && start < state.today.minusDays(state.windowDays - 1)) showOlder()
+        if (!_state.value.weekLoaded) refresh()
     }
 
     fun showNextWeek() = _state.update {
@@ -94,12 +98,18 @@ class HistoryViewModel(
 
     fun showOlder() = load(_state.value.windowDays + WINDOW_DAYS)
 
-    fun refresh() = load(_state.value.windowDays)
+    /** Loads what is on screen again, and the shown week if it is older than that. */
+    fun refresh() {
+        val state = _state.value
+        var window = state.windowDays
+        while (state.hasOlder && state.weekStart < now().minusDays(window - 1)) window += WINDOW_DAYS
+        load(window)
+    }
 
     private fun load(windowDays: Long) {
         job?.cancel() // a newer load replaces this one
         val today = now()
-        _state.update { it.copy(today = today, windowDays = windowDays, loading = true) }
+        _state.update { it.copy(loading = true) }
         job = viewModelScope.launch {
             val from = today.minusDays(windowDays - 1)
             attempt {
@@ -111,6 +121,8 @@ class HistoryViewModel(
                     val hasOlder = older.await()
                     _state.update {
                         it.copy(
+                            today = today,
+                            windowDays = windowDays,
                             days = totals,
                             goal = goal,
                             hasOlder = hasOlder.getOrDefault(it.hasOlder)

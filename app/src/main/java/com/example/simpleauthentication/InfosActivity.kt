@@ -2,6 +2,7 @@ package com.example.simpleauthentication
 
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
@@ -41,12 +42,12 @@ class InfosActivity : AppCompatActivity() {
         const val GOAL_MAINTAIN = CalorieCalculator.GOAL_MAINTAIN
         const val GOAL_GAIN = CalorieCalculator.GOAL_GAIN
 
-        const val AGE_MIN = 10
-        const val AGE_MAX = 100
-        const val HEIGHT_MIN = 100
-        const val HEIGHT_MAX = 250
-        const val WEIGHT_MIN = 30.0
-        const val WEIGHT_MAX = 250.0
+        const val AGE_MIN = ProfileLimits.AGE_MIN
+        const val AGE_MAX = ProfileLimits.AGE_MAX
+        const val HEIGHT_MIN = ProfileLimits.HEIGHT_MIN
+        const val HEIGHT_MAX = ProfileLimits.HEIGHT_MAX
+        const val WEIGHT_MIN = ProfileLimits.WEIGHT_MIN
+        const val WEIGHT_MAX = ProfileLimits.WEIGHT_MAX
         const val WEIGHT_STEP = 0.5
     }
 
@@ -366,7 +367,12 @@ class InfosActivity : AppCompatActivity() {
         }
 
         val check = CalorieCalculator.checkPace(g, maintenance, type, pace)
+        val block = goalBlock()
         when {
+            block != null -> showPaceMessage(
+                getString(GoalSafety.messageRes(block), GoalSafety.messageArg(block)), Tone.ERROR
+            )
+
             !check.belowFloor ->
                 showPaceMessage("This gives you about ${formatInt(check.targetKcal)} kcal/day.", Tone.INFO)
 
@@ -402,6 +408,12 @@ class InfosActivity : AppCompatActivity() {
             }
         }
         tvPaceFeedback.visibility = View.VISIBLE
+    }
+
+    /** Why the chosen goal can't be used at all, or null when it can. */
+    private fun goalBlock(): GoalSafety.Block? {
+        val plan = buildPlan() ?: return null
+        return GoalSafety.check(plan.goalType, plan.age, plan.result.kcal)
     }
 
     /** The check for the chosen pace when it is a weight-loss target under the floor; otherwise null. */
@@ -501,6 +513,15 @@ class InfosActivity : AppCompatActivity() {
             step == STEP_GOAL && hasPace && paceIsCustom && customPaceValue() == null ->
                 "Enter a pace between ${formatNum(CalorieCalculator.PACE_MIN)} and " +
                         "${formatNum(CalorieCalculator.PACE_MAX)} kg/week"
+            step == STEP_GOAL && goalBlock() != null -> {
+                // The full reason is already on the page; make sure it can be seen.
+                tvPaceFeedback.post {
+                    tvPaceFeedback.requestRectangleOnScreen(
+                        Rect(0, 0, tvPaceFeedback.width, tvPaceFeedback.height)
+                    )
+                }
+                "This goal isn't available. See the note on this page."
+            }
             else -> return true
         }
         toast(message)

@@ -175,8 +175,10 @@ class EditProfileActivity : AppCompatActivity() {
         return if (position in speedValues.indices) speedValues[position] else customPaceValue()
     }
 
+    private fun currentAge(): Int? = etAge.text.toString().trim().toIntOrNull()
+
     private fun currentMaintenance(): Double? {
-        val age = etAge.text.toString().trim().toIntOrNull() ?: return null
+        val age = currentAge() ?: return null
         val weight = etWeight.text.toString().trim().toDoubleOrNull() ?: return null
         val height = etHeight.text.toString().trim().toDoubleOrNull() ?: return null
         if (age <= 0 || weight <= 0 || height <= 0) return null
@@ -210,7 +212,13 @@ class EditProfileActivity : AppCompatActivity() {
         val gender = spGender.selectedItem.toString()
         val check = CalorieCalculator.checkPace(gender, maintenance, goal, pace)
 
+        val block = currentAge()?.let { GoalSafety.check(goal.orEmpty(), it, check.targetKcal) }
+
         when {
+            block != null -> showPaceMessage(
+                getString(GoalSafety.messageRes(block), GoalSafety.messageArg(block)), Tone.ERROR
+            )
+
             !check.belowFloor ->
                 showPaceMessage("This gives you about ${formatInt(check.targetKcal)} kcal/day.", Tone.INFO)
 
@@ -264,12 +272,26 @@ class EditProfileActivity : AppCompatActivity() {
             AppToast.warning(this, "Please complete all fields")
             return
         }
-        if (age < 10 || age > 100) {
-            AppToast.warning(this, "Please enter an age between 10 and 100")
+        if (age !in ProfileLimits.AGE_MIN..ProfileLimits.AGE_MAX) {
+            AppToast.warning(
+                this, "Please enter an age between ${ProfileLimits.AGE_MIN} and ${ProfileLimits.AGE_MAX}"
+            )
             return
         }
-        if (weight <= 0 || height <= 0) {
-            AppToast.warning(this, "Please enter valid measurements")
+        if (weight !in ProfileLimits.WEIGHT_MIN..ProfileLimits.WEIGHT_MAX) {
+            AppToast.warning(
+                this,
+                "Please enter a weight between ${formatNumber(ProfileLimits.WEIGHT_MIN)} and " +
+                        "${formatNumber(ProfileLimits.WEIGHT_MAX)} kg"
+            )
+            return
+        }
+        if (height < ProfileLimits.HEIGHT_MIN || height > ProfileLimits.HEIGHT_MAX) {
+            AppToast.warning(
+                this,
+                "Please enter a height between ${ProfileLimits.HEIGHT_MIN} and " +
+                        "${ProfileLimits.HEIGHT_MAX} cm"
+            )
             return
         }
 
@@ -312,6 +334,14 @@ class EditProfileActivity : AppCompatActivity() {
             goalWeightKg = weight + direction,
             weeklySpeed = speed
         )
+
+        GoalSafety.check(goalType, age, result.kcal)?.let { block ->
+            AppDialog.notice(
+                this, "⚠️", "This goal isn't available",
+                getString(GoalSafety.messageRes(block), GoalSafety.messageArg(block))
+            )
+            return
+        }
 
         val updates = hashMapOf<String, Any>(
             "fullName" to name,

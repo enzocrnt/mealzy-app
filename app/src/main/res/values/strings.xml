@@ -71,4 +71,7 @@
 
     <string name="history_empty">No meals logged in the last %1$d days. Meals you mark as consumed will appear here.</string>
     <string name="history_older">Show older days</string>
+
+    <string name="goal_block_under_age">Weight-loss goals are only available from age %1$d. You can choose to maintain or gain weight, or talk to a doctor or registered nutritionist-dietitian.</string>
+    <string name="goal_block_too_low">This pace would put you under %1$d kcal a day, which isn\'t safe without medical supervision. Please choose a slower pace or another goal.</string>
 </resources>

@@ -48,122 +48,66 @@
                 android:padding="22dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="1. ACCEPTANCE"
-                    android:textColor="@color/mealzy_green_bright"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    style="@style/InfoHeading"
+                    android:text="1. ACCEPTANCE" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="By creating an account or using Mealzy, you agree to these terms. If you do not agree, please do not use the app."
-                    android:textColor="@color/mealzy_text"
-                    android:textSize="14sp" />
+                    style="@style/InfoBody"
+                    android:text="By creating an account or using Mealzy, you agree to these terms. If you do not agree, please do not use the app." />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="2. YOUR ACCOUNT"
-                    android:textColor="@color/mealzy_green_bright"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="2. YOUR ACCOUNT" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="You are responsible for keeping your login details secure and for the accuracy of the information you provide, such as your age, weight and height."
-                    android:textColor="@color/mealzy_text"
-                    android:textSize="14sp" />
+                    style="@style/InfoBody"
+                    android:text="You are responsible for keeping your login details secure and for the accuracy of the information you provide, such as your age, weight and height." />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="3. NOT MEDICAL ADVICE"
-                    android:textColor="@color/mealzy_green_bright"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="3. NOT MEDICAL ADVICE" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Calorie targets and food values in Mealzy are estimates for general guidance only. They are not medical or dietary advice. Consult a qualified professional before making major changes to your diet or exercise."
-                    android:textColor="@color/mealzy_text"
-                    android:textSize="14sp" />
+                    style="@style/InfoBody"
+                    android:text="Calorie targets and food values in Mealzy are estimates for general guidance only. They are not medical or dietary advice. Consult a qualified professional before making major changes to your diet or exercise." />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="4. NUTRITION GUIDANCE"
-                    android:textColor="@color/mealzy_green_bright"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="4. NUTRITION GUIDANCE" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Mealzy recommends a daily calorie target of at least 1,200 kcal for women and 1,500 kcal for men when losing weight. You may choose a pace that goes below this, but you do so at your own risk and will be asked to confirm. The National Nutrition Council (NNC) of the Philippines does not recommend fad diets for weight loss, as they may pose potential health risks. Please consult a doctor or a registered nutritionist-dietitian before following a very low-calorie plan."
-                    android:textColor="@color/mealzy_text"
-                    android:textSize="14sp" />
+                    style="@style/InfoBody"
+                    android:text="Mealzy recommends a daily calorie target of at least 1,200 kcal for women and 1,500 kcal for men when losing weight. You may choose a pace that goes below this, but you do so at your own risk and will be asked to confirm. The National Nutrition Council (NNC) of the Philippines does not recommend fad diets for weight loss, as they may pose potential health risks. Please consult a doctor or a registered nutritionist-dietitian before following a very low-calorie plan." />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="5. YOUR DATA"
-                    android:textColor="@color/mealzy_green_bright"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="5. YOUR DATA" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Your profile and meal logs are stored securely with Firebase and are used only to provide the app's features. You can update your information or delete your account at any time from the Profile page. The Privacy Policy there explains what is stored."
-                    android:textColor="@color/mealzy_text"
-                    android:textSize="14sp" />
+                    style="@style/InfoBody"
+                    android:text="Your profile and meal logs are stored securely with Firebase and are used only to provide the app's features. You can update your information or delete your account at any time from the Profile page. The Privacy Policy there explains what is stored." />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="6. ACCEPTABLE USE"
-                    android:textColor="@color/mealzy_green_bright"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="6. ACCEPTABLE USE" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Do not misuse the app, attempt to access other users' data, or interfere with its operation."
-                    android:textColor="@color/mealzy_text"
-                    android:textSize="14sp" />
+                    style="@style/InfoBody"
+                    android:text="Do not misuse the app, attempt to access other users' data, or interfere with its operation." />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    style="@style/InfoHeading"
                     android:layout_marginTop="20dp"
-                    android:text="7. CHANGES"
-                    android:textColor="@color/mealzy_green_bright"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="7. CHANGES" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="These terms may be updated as Mealzy changes. Continued use of the app means you accept the updated terms."
-                    android:textColor="@color/mealzy_text"
-                    android:textSize="14sp" />
+                    style="@style/InfoBody"
+                    android:text="These terms may be updated as Mealzy changes. Continued use of the app means you accept the updated terms." />
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>

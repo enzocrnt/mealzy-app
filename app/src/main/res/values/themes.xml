@@ -24,6 +24,23 @@
 
     <style name="Theme.Mealzy" parent="Base.Theme.Mealzy" />
 
+    <!-- Sections of the Terms and the Privacy Policy -->
+    <style name="InfoHeading">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/mealzy_green_bright</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="InfoBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">@color/mealzy_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
     <style name="QtyChip">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">36dp</item>

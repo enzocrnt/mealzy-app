@@ -1,8 +1,7 @@
 name: CI
 
-on:
-  push:
-  pull_request:
+# Pull requests come from branches of this repository, so building each push covers them.
+on: push
 
 permissions:
   contents: read

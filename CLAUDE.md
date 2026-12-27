@@ -11,6 +11,12 @@ Android calorie planner: Kotlin, XML layouts, Firebase Auth + Firestore, USDA Fo
 `local.properties` (never committed) may hold `USDA_API_KEY=...`; without it the app uses USDA's
 rate-limited `DEMO_KEY`.
 
+## Structure
+- `data/`: repositories behind interfaces (`suspend`/`Flow`); `domain/`: pure calculations; `ui/<screen>/`: Activity + ViewModel.
+- `AppContainer` builds the shared objects; screens get them with `screenViewModel { }`.
+- Activities only render a `StateFlow` state and show events. Turn typed goals into targets with `GoalPlanner` only.
+- Tests use the fakes in `app/src/test/.../Fakes.kt`. Screen tests run on Robolectric and save pictures to `app/build/screenshots`.
+
 ## Flow
 `SplashActivity` → `Router` → login (`LoginActivity`), onboarding (`OnboardingActivity`) or Home (`HomeActivity`).
 `PlannerActivity` plans meals; Home marks them consumed. Only consumed meals count toward the goal.
@@ -22,7 +28,7 @@ rate-limited `DEMO_KEY`.
 - When a stored field changes, update `firebase/firestore.rules` and its tests too.
 
 ## Rules
-- Firestore write tasks never complete offline. Report writes with `whenSaved`, not `addOnSuccessListener`.
+- Firestore write tasks never complete offline. Wait for writes with `WriteAwaiter`, never with a bare `await()`.
 - Weight-loss limits live in `GoalSafety` and must hold on every path that saves a goal.
 - `minSdk` is 26; keep `lintDebug` free of errors.
 - Conventional commits (`feat:`, `fix:`, `refactor:` ...), one change each, no AI co-author or attribution lines.

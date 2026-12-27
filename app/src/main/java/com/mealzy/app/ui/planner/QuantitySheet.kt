@@ -10,17 +10,19 @@ import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.mealzy.app.R
 import com.mealzy.app.data.FoodItem
+import com.mealzy.app.domain.Macros
 import com.mealzy.app.domain.Portion
 import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.domain.toDecimalOrNull
 import com.mealzy.app.ui.common.formatInt
+import com.mealzy.app.ui.common.formatMacros
 
 /** Asks how much of [food] is eaten, with live calories. */
 class QuantitySheet(
     activity: Activity,
     private val food: FoodItem,
     mealType: String,
-    private val onAdd: (name: String, kcal: Int) -> Unit
+    private val onAdd: (name: String, kcal: Int, macros: Macros?) -> Unit
 ) : BottomSheetDialog(activity) {
 
     private val view = layoutInflater.inflate(R.layout.sheet_quantity, null)
@@ -28,6 +30,7 @@ class QuantitySheet(
     private val tvCount = view.findViewById<TextView>(R.id.tvQtyCount)
     private val tvPreview = view.findViewById<TextView>(R.id.tvQtyPreview)
     private val tvBreakdown = view.findViewById<TextView>(R.id.tvQtyBreakdown)
+    private val tvMacros = view.findViewById<TextView>(R.id.tvQtyMacros)
     private val btnAdd = view.findViewById<Button>(R.id.btnQtyAdd)
 
     private val unit = food.unit
@@ -63,7 +66,7 @@ class QuantitySheet(
         etAmount.doAfterTextChanged { render() }
         btnAdd.setOnClickListener {
             val portion = portion() ?: return@setOnClickListener
-            onAdd(portion.label(food.name), portion.kcal(food.kcal))
+            onAdd(portion.label(food.name), portion.kcal(food.kcal), portion.macros(food.macros))
             dismiss()
         }
         render()
@@ -91,6 +94,8 @@ class QuantitySheet(
 
         tvPreview.text = "= ${formatInt(kcal)} kcal"
         btnAdd.isEnabled = kcal > 0
+        tvMacros.text = formatMacros(portion?.macros(food.macros))
+        tvMacros.isVisible = portion != null
         tvBreakdown.text = when {
             portion == null -> "Enter ${formatNumber(unit.min)} to ${formatNumber(unit.max)}" +
                 if (grams) " g" else " servings"

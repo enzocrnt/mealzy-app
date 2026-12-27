@@ -104,6 +104,119 @@
             android:textColorHint="@color/mealzy_muted_light"
             android:textSize="16sp" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Macros in grams (optional)"
+            android:textColor="@color/mealzy_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/etCustomProtein"
+                    android:text="Protein"
+                    android:textColor="@color/mealzy_muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/etCustomProtein"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_field"
+                    android:hint="—"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:singleLine="true"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/etCustomCarbs"
+                    android:text="Carbs"
+                    android:textColor="@color/mealzy_muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/etCustomCarbs"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_field"
+                    android:hint="—"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:singleLine="true"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@+id/etCustomFat"
+                    android:text="Fat"
+                    android:textColor="@color/mealzy_muted"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/etCustomFat"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_field"
+                    android:hint="—"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:singleLine="true"
+                    android:textColor="@color/mealzy_text"
+                    android:textColorHint="@color/mealzy_muted_light"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <Button
             android:id="@+id/btnCustomAdd"
             android:layout_width="match_parent"

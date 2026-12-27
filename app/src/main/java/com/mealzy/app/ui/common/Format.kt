@@ -1,8 +1,11 @@
 package com.mealzy.app.ui.common
 
+import com.mealzy.app.domain.Macros
+import com.mealzy.app.domain.formatNumber
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** 1500 -> "1,500" */
 fun formatInt(n: Int): String = String.format(Locale.US, "%,d", n)
@@ -31,3 +34,13 @@ fun formatWeekday(date: LocalDate): String = date.format(weekday)
 /** Reads a stored "yyyy-MM-dd" date. */
 fun parseDateOrNull(text: String?): LocalDate? =
     text?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+/** "Protein 12 g · Carbs 30 g · Fat 4.5 g" */
+fun formatMacros(macros: Macros?): String =
+    if (macros == null) "No protein, carbs or fat data"
+    else "Protein ${formatGrams(macros.protein)} · Carbs ${formatGrams(macros.carbs)} · " +
+        "Fat ${formatGrams(macros.fat)}"
+
+/** "4.5 g", or whole grams from 10 g up */
+fun formatGrams(grams: Double): String =
+    if (grams >= 10) "${formatInt(grams.roundToInt())} g" else "${formatNumber((grams * 10).roundToInt() / 10.0)} g"

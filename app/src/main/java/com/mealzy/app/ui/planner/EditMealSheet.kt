@@ -16,6 +16,7 @@ import com.mealzy.app.data.MealTypes
 import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.ui.common.FoodIcons
 import com.mealzy.app.ui.common.formatInt
+import com.mealzy.app.ui.common.formatMacros
 import com.mealzy.app.ui.common.formatWeekday
 import com.mealzy.app.ui.common.parseDateOrNull
 import kotlin.math.roundToInt
@@ -34,6 +35,7 @@ class EditMealSheet(
     private val tvCount = view.findViewById<TextView>(R.id.tvEditQtyCount)
     private val tvTotal = view.findViewById<TextView>(R.id.tvEditTotal)
     private val tvDelta = view.findViewById<TextView>(R.id.tvEditDelta)
+    private val tvMacros = view.findViewById<TextView>(R.id.tvEditMacros)
     private val btnSave = view.findViewById<Button>(R.id.btnEditSave)
     private val chips = mapOf<String, TextView>(
         MealTypes.BREAKFAST to view.findViewById(R.id.chipEditBreakfast),
@@ -117,6 +119,7 @@ class EditMealSheet(
         tvCount.text = "×${formatNumber(quantity)}"
         val kcal = etKcal.kcalOrNull()
         tvTotal.text = "= ${formatInt(kcal ?: 0)} kcal"
+        tvMacros.text = formatMacros(meal.macrosFor(kcal ?: meal.kcal))
         btnSave.isEnabled = kcal != null && etName.text.isNotBlank()
 
         val diff = (kcal ?: 0) - meal.kcal

@@ -1,6 +1,7 @@
 package com.mealzy.app.ui.common
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.res.ColorStateList
 import android.os.Handler
 import android.os.Looper
@@ -8,64 +9,95 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
+import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import com.mealzy.app.R
 import kotlin.math.roundToInt
 
-/** Mealzy-styled pop-up feedback (replaces the stock Android Toast). */
+/** Mealzy's own pop-up messages. Use these for all feedback, never android.widget.Toast. */
 object AppToast {
 
-    enum class Type(val symbol: String, val colorRes: Int) {
-        SUCCESS("✓", R.color.mealzy_green),
-        WARNING("!", R.color.mealzy_amber),
-        ERROR("✕", R.color.mealzy_danger)
+    enum class Type(@DrawableRes val icon: Int, val colorRes: Int, val tintRes: Int) {
+        PLANNED(R.drawable.ic_calendar, R.color.mealzy_green, R.color.mealzy_mint),
+        CONSUMED(R.drawable.ic_meal, R.color.mealzy_green, R.color.mealzy_lime),
+        UPDATED(R.drawable.ic_edit, R.color.mealzy_teal, R.color.mealzy_teal_tint),
+        DELETED(R.drawable.ic_trash, R.color.mealzy_danger, R.color.mealzy_coral_tint),
+        SUCCESS(R.drawable.ic_check, R.color.mealzy_green, R.color.mealzy_mint),
+        WARNING(R.drawable.ic_alert, R.color.mealzy_orange_dark, R.color.mealzy_amber_tint),
+        ERROR(R.drawable.ic_close, R.color.mealzy_danger, R.color.mealzy_coral_tint)
     }
 
-    private const val SHOW_MS = 2400L
+    private class Message(val type: Type, val title: String, val detail: String?)
+
+    private const val SHOW_MS = 2800L
 
     private val handler = Handler(Looper.getMainLooper())
     private var current: View? = null
     private var hideRunnable: Runnable? = null
-    private var pending: Pair<String, Type>? = null
+    private var pending: Message? = null
 
-    fun success(activity: Activity, message: String) = show(activity, message, Type.SUCCESS)
-    fun warning(activity: Activity, message: String) = show(activity, message, Type.WARNING)
-    fun error(activity: Activity, message: String) = show(activity, message, Type.ERROR)
+    fun success(activity: Activity, title: String, detail: String? = null) =
+        show(activity, Type.SUCCESS, title, detail)
+
+    fun warning(activity: Activity, title: String, detail: String? = null) =
+        show(activity, Type.WARNING, title, detail)
+
+    /** [over] is the open sheet or dialog that would otherwise cover the message. */
+    fun error(activity: Activity, title: String, detail: String? = null, over: Dialog? = null) =
+        show(activity, Type.ERROR, title, detail, over)
 
     /** For when the screen closes right after the action: the next screen shows it via [showPending]. */
-    fun postNext(message: String, type: Type = Type.SUCCESS) {
-        pending = message to type
+    fun postNext(title: String, detail: String? = null, type: Type = Type.SUCCESS) {
+        pending = Message(type, title, detail)
     }
 
     fun showPending(activity: Activity) {
-        val p = pending ?: return
+        val message = pending ?: return
         pending = null
-        show(activity, p.first, p.second)
+        show(activity, message.type, message.title, message.detail)
     }
 
-    fun show(activity: Activity, message: String, type: Type) {
+    fun show(
+        activity: Activity,
+        type: Type,
+        title: String,
+        detail: String? = null,
+        over: Dialog? = null
+    ) {
         if (activity.isFinishing || activity.isDestroyed) return
         removeNow()
 
-        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        val window = over?.takeIf { it.isShowing }?.window ?: activity.window
+        val root = window.findViewById<ViewGroup>(android.R.id.content)
         val view = LayoutInflater.from(activity).inflate(R.layout.view_toast, root, false)
         val density = activity.resources.displayMetrics.density
 
-        view.findViewById<TextView>(R.id.tvToastMessage).text = message
-        val icon = view.findViewById<TextView>(R.id.tvToastIcon)
-        icon.text = type.symbol
-        icon.backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(activity, type.colorRes))
+        view.findViewById<TextView>(R.id.tvToastTitle).text = title
+        view.findViewById<TextView>(R.id.tvToastDetail).apply {
+            text = detail
+            isVisible = !detail.isNullOrBlank()
+        }
+        fun tint(colorRes: Int) = ColorStateList.valueOf(ContextCompat.getColor(activity, colorRes))
+        view.findViewById<ImageView>(R.id.ivToastIcon).apply {
+            setImageResource(type.icon)
+            imageTintList = tint(type.colorRes)
+            backgroundTintList = tint(type.tintRes)
+        }
 
-        // Sit above the bottom navigation bar when the screen has one.
-        val hasNav = activity.findViewById<View>(R.id.btnMealPlan) != null
-        val bars = ViewCompat.getRootWindowInsets(root)
-            ?.getInsets(WindowInsetsCompat.Type.systemBars())
-        (view.layoutParams as FrameLayout.LayoutParams).bottomMargin =
-            (bars?.bottom ?: 0) + ((if (hasNav) 96 else 32) * density).roundToInt()
+        // Sit above the keyboard, or above the bottom navigation bar when the screen has one.
+        val insets = ViewCompat.getRootWindowInsets(root)
+        val bars = insets?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
+        val keyboard = insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+        val hasNav = root.findViewById<View>(R.id.btnMealPlan) != null
+        (view.layoutParams as FrameLayout.LayoutParams).bottomMargin = maxOf(
+            bars + ((if (hasNav) 92 else 24) * density).roundToInt(),
+            keyboard + (16 * density).roundToInt()
+        )
 
         view.setOnClickListener { removeNow() }
         root.addView(view)

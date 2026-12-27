@@ -7,16 +7,17 @@
     android:orientation="vertical"
     android:padding="24dp">
 
-    <TextView
-        android:id="@+id/tvDialogIcon"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
+    <ImageView
+        android:id="@+id/ivDialogIcon"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_circle"
         android:backgroundTint="@color/mealzy_mint"
-        android:gravity="center"
-        android:text="🍽️"
-        android:textSize="28sp" />
+        android:importantForAccessibility="no"
+        android:padding="16dp"
+        android:src="@drawable/ic_meal"
+        app:tint="@color/mealzy_green" />
 
     <TextView
         android:id="@+id/tvDialogTitle"

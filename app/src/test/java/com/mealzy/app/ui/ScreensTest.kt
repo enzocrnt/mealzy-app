@@ -1,6 +1,7 @@
 package com.mealzy.app.ui
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -10,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.NumberPicker
+import android.widget.Spinner
 import android.widget.TextView
 import com.mealzy.app.FakeContainer
 import com.mealzy.app.R
@@ -29,6 +31,7 @@ import java.io.IOException
 import java.time.Duration
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -40,6 +43,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowToast
 
 /** Opens the real screens on a simulated phone, with fake data, and uses them like a person would. */
 @RunWith(RobolectricTestRunner::class)
@@ -47,6 +51,9 @@ class ScreensTest {
 
     private val today = LocalDate.now()
     private val app: FakeContainer = (RuntimeEnvironment.getApplication() as TestApp).container
+
+    @After
+    fun onlyMealzysOwnMessagesAreUsed() = assertEquals(0, ShadowToast.shownToastCount())
 
     private inline fun <reified A : Activity> open(intent: Intent? = null): ActivityController<A> =
         Robolectric.buildActivity(A::class.java, intent).setup().also { settle() }
@@ -67,10 +74,17 @@ class ScreensTest {
 
     private fun dialogView(id: Int): View = ShadowDialog.getLatestDialog().findViewById(id)
 
-    private fun Activity.savePicture(name: String) {
+    /** Pictures the screen, with the open dialog on top when [dialog] is given. */
+    private fun Activity.savePicture(name: String, dialog: Dialog? = null) {
         val view = window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
+        val canvas = Canvas(bitmap)
+        view.draw(canvas)
+        dialog?.window?.decorView?.let {
+            canvas.drawColor(0x99000000.toInt())
+            canvas.translate((view.width - it.width) / 2f, (view.height - it.height) / 2f)
+            it.draw(canvas)
+        }
         val file = File("build/screenshots/$name.png").apply { parentFile!!.mkdirs() }
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -120,10 +134,14 @@ class ScreensTest {
         app.auth.signOut()
         val login = open<LoginActivity>().get()
         login.savePicture("login")
+        login.click(R.id.btnLogin)
+        assertTrue(login.shows("Please fill in all fields"))
+        login.savePicture("toast_warning")
         login.findViewById<EditText>(R.id.etEmail).setText("ana@example.com")
         login.findViewById<EditText>(R.id.etPassword).setText("secret1")
         login.click(R.id.btnLogin)
         assertEquals(HomeActivity::class.java.name, login.next())
+        assertTrue(open<HomeActivity>().get().shows("Welcome back!"))
     }
 
     @Test
@@ -136,7 +154,8 @@ class ScreensTest {
             R.id.etRegUsername to "ana", R.id.etRegPassword to "secret1", R.id.etConfirmPassword to "secret1"
         ).forEach { (id, text) -> register.findViewById<EditText>(id).setText(text) }
         register.click(R.id.btnRegister)
-        assertTrue(app.users.created.isEmpty()) // terms not accepted yet
+        assertTrue(app.users.created.isEmpty())
+        assertTrue(register.shows("Please accept the Terms of Service"))
 
         register.click(R.id.cbTerms)
         register.click(R.id.btnRegister)
@@ -182,6 +201,8 @@ class ScreensTest {
         home.window.decorView.all().first { it is Button && it.text == "Consume" }.performClick()
         settle()
         assertEquals("770", home.text(R.id.txtTotalCalories))
+        assertTrue(home.shows("Meal consumed"))
+        home.savePicture("toast_consumed")
         assertEquals("2 of 2 consumed", home.text(R.id.tvMealCount))
 
         home.click(R.id.btnPrevDay)
@@ -203,6 +224,8 @@ class ScreensTest {
         assertEquals("Dinner", added.mealType)
         assertTrue(added.name.endsWith("× 2"))
         assertTrue(planner.shows(added.name))
+        assertTrue(planner.shows("Added to Dinner"))
+        planner.savePicture("toast_planned")
 
         planner.window.decorView.all().first { it.id == R.id.btnPlanEdit }.performClick()
         settle()
@@ -211,12 +234,15 @@ class ScreensTest {
         settle()
         assertEquals(500, app.meals.all.value.first { it.id == "a" }.kcal)
         assertTrue(!ShadowDialog.getLatestDialog().isShowing)
+        planner.savePicture("toast_updated")
 
         planner.window.decorView.all().first { it.id == R.id.btnPlanDelete }.performClick()
         settle()
+        planner.savePicture("dialog_delete", ShadowDialog.getLatestDialog())
         dialogView(R.id.btnDialogConfirm).performClick()
         settle()
         assertTrue(app.meals.all.value.none { it.id == "a" })
+        planner.savePicture("toast_deleted")
     }
 
     @Test
@@ -230,6 +256,42 @@ class ScreensTest {
         settle()
         assertTrue(ShadowDialog.getLatestDialog().isShowing)
         assertTrue(dialogView(R.id.btnEditSave).isEnabled)
+        // On top of the sheet, not hidden behind it.
+        assertEquals("Couldn't save the change", (dialogView(R.id.tvToastTitle) as TextView).text)
+        planner.savePicture("toast_error", ShadowDialog.getLatestDialog())
+    }
+
+    @Test
+    fun aCustomMealNeedsANameAndCalories() {
+        val planner = open<PlannerActivity>().get()
+        planner.click(R.id.btnLunch)
+        planner.click(R.id.btnAddFood)
+        planner.savePicture("dialog_custom_meal", ShadowDialog.getLatestDialog())
+        dialogView(R.id.btnCustomAdd).performClick()
+        settle()
+        assertEquals("Enter a food name", (dialogView(R.id.tvCustomError) as TextView).text)
+        assertTrue(app.meals.all.value.isEmpty())
+
+        (dialogView(R.id.etCustomName) as EditText).setText("Sinigang")
+        dialogView(R.id.btnCustomAdd).performClick()
+        settle()
+        assertTrue(app.meals.all.value.isEmpty())
+        planner.savePicture("dialog_custom_meal_error", ShadowDialog.getLatestDialog())
+
+        (dialogView(R.id.etCustomKcal) as EditText).setText("320")
+        dialogView(R.id.btnCustomAdd).performClick()
+        settle()
+        val added = app.meals.all.value.single()
+        assertEquals(listOf("Sinigang", 320, "Lunch"), listOf(added.name, added.kcal, added.mealType))
+        assertTrue(!ShadowDialog.getLatestDialog().isShowing)
+    }
+
+    @Test
+    fun theCalendarUsesMealzyColors() {
+        val planner = open<PlannerActivity>().get()
+        planner.click(R.id.btnLogPickDate)
+        planner.savePicture("dialog_calendar", ShadowDialog.getLatestDialog())
+        assertTrue(ShadowDialog.getLatestDialog().isShowing)
     }
 
     @Test
@@ -274,6 +336,9 @@ class ScreensTest {
         assertEquals("Moderately Active · lose 0.25 kg/week", profile.text(R.id.tvProfilePlan))
         assertEquals("58.5", profile.text(R.id.tvStatWeight))
         profile.savePicture("profile")
+        profile.click(R.id.btnChangePassword)
+        profile.savePicture("dialog_password", ShadowDialog.getLatestDialog())
+        ShadowDialog.getLatestDialog().dismiss()
         profile.click(R.id.btnLogout)
         assertEquals(LoginActivity::class.java.name, profile.next())
     }
@@ -282,6 +347,8 @@ class ScreensTest {
     fun editProfileKeepsTypedTextThroughARotationAndSaves() {
         val controller = open<EditProfileActivity>()
         controller.get().savePicture("edit_profile")
+        val goal = controller.get().findViewById<Spinner>(R.id.spEditGoal)
+        assertEquals("Lose Weight", (goal.selectedView as TextView).text)
         assertEquals("58.5", controller.get().text(R.id.etEditWeight))
         controller.get().findViewById<EditText>(R.id.etEditWeight).setText("57")
         controller.recreate()

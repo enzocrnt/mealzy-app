@@ -60,7 +60,6 @@
     <string name="infos_sum_note">Your target is below the recommended minimum. Please consult a doctor or a registered nutritionist-dietitian.</string>
 
     <!-- Weight-loss warning dialog -->
-    <string name="weight_warning_icon">⚠️</string>
     <string name="weight_warning_title">Beyond safe weight loss</string>
     <string name="weight_warning_message">Your chosen pace sets a daily target of %1$s kcal, below the %2$s kcal minimum Mealzy recommends.</string>
     <string name="weight_warning_advice">We advise consulting a doctor or a registered nutritionist-dietitian before continuing.</string>

@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -12,6 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mealzy.app.R
 import com.mealzy.app.ui.Router
+import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
@@ -47,7 +47,7 @@ class HistoryActivity : AppCompatActivity() {
             btnOlder.isEnabled = !state.loading
         }
         collectWhileStarted(viewModel.loadErrors) { e ->
-            Toast.makeText(this, "Unable to load history: ${e.message}", Toast.LENGTH_LONG).show()
+            AppToast.error(this, "Couldn't load your history", e.message)
         }
     }
 

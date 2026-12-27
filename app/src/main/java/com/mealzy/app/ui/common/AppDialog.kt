@@ -7,7 +7,9 @@ import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
+import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -19,8 +21,9 @@ object AppDialog {
     fun confirmDelete(context: Context, title: String, message: String, onConfirm: () -> Unit) {
         show(
             context = context,
-            icon = "🗑️",
+            icon = R.drawable.ic_trash,
             iconTintRes = R.color.mealzy_coral_tint,
+            iconColorRes = R.color.mealzy_danger,
             title = title,
             message = message,
             confirmText = "Delete",
@@ -32,7 +35,7 @@ object AppDialog {
 
     fun notice(
         context: Context,
-        icon: String,
+        @DrawableRes icon: Int,
         title: String,
         message: String
     ) {
@@ -40,6 +43,7 @@ object AppDialog {
             context = context,
             icon = icon,
             iconTintRes = R.color.mealzy_amber_tint,
+            iconColorRes = R.color.mealzy_orange_dark,
             title = title,
             message = message,
             confirmText = "Got it",
@@ -60,8 +64,9 @@ object AppDialog {
     ) {
         show(
             context = context,
-            icon = "📡",
+            icon = R.drawable.ic_offline,
             iconTintRes = R.color.mealzy_amber_tint,
+            iconColorRes = R.color.mealzy_orange_dark,
             title = title,
             message = message,
             confirmText = "Try again",
@@ -75,8 +80,9 @@ object AppDialog {
 
     private fun show(
         context: Context,
-        icon: String,
+        @DrawableRes icon: Int,
         iconTintRes: Int,
+        iconColorRes: Int,
         title: String,
         message: String,
         confirmText: String,
@@ -88,18 +94,19 @@ object AppDialog {
     ) {
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_app, null)
 
-        val tvIcon = view.findViewById<TextView>(R.id.tvDialogIcon)
-        tvIcon.text = icon
-        tvIcon.backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(context, iconTintRes))
+        fun tint(colorRes: Int) = ColorStateList.valueOf(ContextCompat.getColor(context, colorRes))
+        view.findViewById<ImageView>(R.id.ivDialogIcon).apply {
+            setImageResource(icon)
+            imageTintList = tint(iconColorRes)
+            backgroundTintList = tint(iconTintRes)
+        }
 
         view.findViewById<TextView>(R.id.tvDialogTitle).text = title
         view.findViewById<TextView>(R.id.tvDialogMessage).text = message
 
         val btnConfirm = view.findViewById<Button>(R.id.btnDialogConfirm)
         btnConfirm.text = confirmText
-        btnConfirm.backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(context, confirmColorRes))
+        btnConfirm.backgroundTintList = tint(confirmColorRes)
 
         val btnCancel = view.findViewById<Button>(R.id.btnDialogCancel)
         if (cancelText == null) btnCancel.isVisible = false else btnCancel.text = cancelText

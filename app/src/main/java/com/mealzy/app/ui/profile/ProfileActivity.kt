@@ -52,7 +52,7 @@ class ProfileActivity : AppCompatActivity() {
 
         collectWhileStarted(viewModel.profile) { profile -> profile?.let(::render) }
         collectWhileStarted(viewModel.loadErrors) { e ->
-            AppToast.error(this, "Unable to load profile: ${e.message}")
+            AppToast.error(this, "Couldn't load your profile", e.message)
         }
     }
 

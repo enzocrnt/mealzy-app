@@ -97,6 +97,11 @@ class HomeActivity : AppCompatActivity() {
         viewModel.refreshToday()
     }
 
+    override fun onResume() {
+        super.onResume()
+        AppToast.showPending(this)
+    }
+
     private fun bindViews() {
         tvGreeting = findViewById(R.id.tvGreeting)
         tvDayLabel = findViewById(R.id.tvDayLabel)
@@ -156,13 +161,14 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun onEvent(event: HomeEvent) = when (event) {
-        is HomeEvent.Consumed -> AppToast.success(this, "Consumed ${event.name}")
+        is HomeEvent.Consumed -> 
+            AppToast.show(this, AppToast.Type.CONSUMED, "Meal consumed", event.name)
         is HomeEvent.ConsumeFailed -> {
             render(viewModel.state.value) // enables the button again
-            AppToast.error(this, "Unable to update meal: ${event.cause.message}")
+            AppToast.error(this, "Couldn't update the meal", event.cause.message)
         }
         is HomeEvent.LoadFailed ->
-            AppToast.error(this, "Unable to load ${event.what}: ${event.cause.message}")
+            AppToast.error(this, "Couldn't load ${event.what}", event.cause.message)
     }
 
     private fun showCannotConsume() {
@@ -173,6 +179,6 @@ class HomeActivity : AppCompatActivity() {
         } else {
             "This meal was planned for $date. Meals can only be marked as consumed on the day itself."
         }
-        AppDialog.notice(this, "🗓️", "Can't consume this meal", message)
+        AppDialog.notice(this, R.drawable.ic_calendar, "Can't consume this meal", message)
     }
 }

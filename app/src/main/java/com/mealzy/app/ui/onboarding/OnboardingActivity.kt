@@ -11,7 +11,6 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.NumberPicker
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -31,6 +30,7 @@ import com.mealzy.app.domain.ProfileLimits
 import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.common.WeightLossWarning
+import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.paceRangeMessage
@@ -133,6 +133,11 @@ class OnboardingActivity : AppCompatActivity() {
 
         collectWhileStarted(viewModel.state, ::render)
         collectWhileStarted(viewModel.events, ::onEvent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppToast.showPending(this)
     }
 
     private fun bindViews() {
@@ -320,14 +325,14 @@ class OnboardingActivity : AppCompatActivity() {
         when (event) {
             is OnboardingEvent.Invalid -> {
                 if (event.problem == StepProblem.GOAL_BLOCKED) revealPaceFeedback()
-                toast(messageFor(event.problem))
+                AppToast.warning(this, messageFor(event.problem))
             }
             is OnboardingEvent.ConfirmLowTarget ->
                 WeightLossWarning.show(this, event.plan.targetKcal, event.plan.floorKcal) {
                     viewModel.next(confirmed = true)
                 }
             is OnboardingEvent.SaveFailed ->
-                toast("Unable to save information: ${event.cause.message}")
+                AppToast.error(this, "Couldn't save your plan", event.cause.message)
             // The splash plays once more and then opens Home, because the profile is complete now.
             OnboardingEvent.Saved -> Router.goTo(this, SplashActivity::class.java)
         }
@@ -385,7 +390,4 @@ class OnboardingActivity : AppCompatActivity() {
         row.findViewById<View>(R.id.tvOptCheck).visibility =
             if (selected) View.VISIBLE else View.INVISIBLE
     }
-
-    private fun toast(message: String) =
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 }

@@ -170,7 +170,7 @@ class EditProfileActivity : AppCompatActivity() {
     private fun onEvent(event: EditProfileEvent) = when (event) {
         is EditProfileEvent.Invalid -> AppToast.warning(this, messageFor(event.problem))
         is EditProfileEvent.Blocked -> AppDialog.notice(
-            this, "⚠️", "This goal isn't available",
+            this, R.drawable.ic_alert, "This goal isn't available",
             getString(event.block.message, event.block.limit)
         )
         is EditProfileEvent.ConfirmLowTarget ->
@@ -178,13 +178,13 @@ class EditProfileActivity : AppCompatActivity() {
                 viewModel.save(event.form, confirmed = true)
             }
         is EditProfileEvent.Saved -> {
-            AppToast.postNext("Profile updated. New daily goal: ${formatInt(event.targetKcal)} kcal")
+            AppToast.postNext("Profile updated", "New daily goal: ${formatInt(event.targetKcal)} kcal")
             finish()
         }
         is EditProfileEvent.SaveFailed ->
-            AppToast.error(this, "Unable to save: ${event.cause.message}")
+            AppToast.error(this, "Couldn't save your profile", event.cause.message)
         is EditProfileEvent.LoadFailed ->
-            AppToast.error(this, "Unable to load profile: ${event.cause.message}")
+            AppToast.error(this, "Couldn't load your profile", event.cause.message)
     }
 
     private fun messageFor(problem: ProfileProblem): String = when (problem) {

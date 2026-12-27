@@ -1,23 +1,20 @@
 package com.mealzy.app.ui.planner
 
+import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -27,7 +24,6 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.mealzy.app.R
 import com.mealzy.app.data.FoodItem
 import com.mealzy.app.data.Meal
@@ -74,8 +70,8 @@ class PlannerActivity : AppCompatActivity() {
     private lateinit var etSearchFood: EditText
     private lateinit var rvSuggestions: RecyclerView
 
-    /** The open bottom sheet, if any. */
-    private var sheet: BottomSheetDialog? = null
+    /** The open sheet or dialog, if any. */
+    private var sheet: Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,7 +93,9 @@ class PlannerActivity : AppCompatActivity() {
             onEdit = ::showEditSheet,
             onDelete = ::confirmDelete
         )
-        findViewById<Button>(R.id.btnAddFood).setOnClickListener { showCustomFoodDialog() }
+        findViewById<Button>(R.id.btnAddFood).setOnClickListener {
+            open(customMealDialog(this, viewModel.state.value.mealType, viewModel::plan))
+        }
         BottomNav.setup(this, BottomNav.Tab.LOG_MEAL)
 
         // Only when arriving, not again after a rotation.
@@ -279,27 +277,29 @@ class PlannerActivity : AppCompatActivity() {
     }
 
     private fun onEvent(event: PlannerEvent) = when (event) {
-        is PlannerEvent.Planned -> AppToast.success(this, "Planned ${event.name} for ${event.mealType}")
-        PlannerEvent.Deleted -> AppToast.success(this, "Meal deleted")
+        is PlannerEvent.Planned -> AppToast.show(
+            this, AppToast.Type.PLANNED, "Added to ${event.mealType}", event.name
+        )
+        PlannerEvent.Deleted -> AppToast.show(this, AppToast.Type.DELETED, "Meal deleted")
         is PlannerEvent.Updated -> {
             editSheetOf(event.mealId)?.dismiss()
-            AppToast.success(this, "Meal updated")
+            AppToast.show(this, AppToast.Type.UPDATED, "Meal updated")
         }
         is PlannerEvent.UpdateFailed -> {
             editSheetOf(event.mealId)?.onSaveFailed()
-            AppToast.error(this, "Update failed: ${event.cause.message}")
+            AppToast.error(this, "Couldn't save the change", event.cause.message, over = sheet)
         }
         is PlannerEvent.PlanFailed ->
-            AppToast.error(this, "Unable to plan meal: ${event.cause.message}")
+            AppToast.error(this, "Couldn't add the meal", event.cause.message)
         is PlannerEvent.DeleteFailed ->
-            AppToast.error(this, "Delete failed: ${event.cause.message}")
+            AppToast.error(this, "Couldn't delete the meal", event.cause.message)
         is PlannerEvent.LoadFailed ->
-            AppToast.error(this, "Unable to load meals: ${event.cause.message}")
+            AppToast.error(this, "Couldn't load your meals", event.cause.message)
     }
 
     // ---------- Sheets and dialogs ----------
 
-    private fun open(newSheet: BottomSheetDialog) {
+    private fun open(newSheet: Dialog) {
         sheet?.dismiss()
         sheet = newSheet
         newSheet.show()
@@ -327,50 +327,5 @@ class PlannerActivity : AppCompatActivity() {
     private fun hideKeyboard() {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(etSearchFood.windowToken, 0)
-    }
-
-    private fun showCustomFoodDialog() {
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(50, 20, 50, 0)
-
-        val etName = EditText(this)
-        etName.hint = "Food name"
-        etName.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-        etName.setSingleLine()
-
-        val etKcal = EditText(this)
-        etKcal.hint = "Calories (kcal)"
-        etKcal.inputType = InputType.TYPE_CLASS_NUMBER
-        etKcal.setSingleLine()
-
-        layout.addView(etName)
-        layout.addView(etKcal)
-
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Add custom meal")
-            .setView(layout)
-            .setPositiveButton("Add", null) // overridden below so invalid input keeps it open
-            .setNegativeButton("Cancel", null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val name = etName.text.toString().trim()
-                val kcal = etKcal.kcalOrNull()
-
-                when {
-                    name.isEmpty() ->
-                        Toast.makeText(this, "Please enter a food name", Toast.LENGTH_SHORT).show()
-                    kcal == null ->
-                        Toast.makeText(this, kcalRangeMessage(), Toast.LENGTH_SHORT).show()
-                    else -> {
-                        viewModel.plan(name, kcal)
-                        dialog.dismiss()
-                    }
-                }
-            }
-        }
-        dialog.show()
     }
 }

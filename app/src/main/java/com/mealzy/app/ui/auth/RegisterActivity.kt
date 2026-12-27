@@ -7,11 +7,11 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.mealzy.app.R
 import com.mealzy.app.ui.Router
+import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
@@ -55,7 +55,8 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun onEvent(event: RegisterEvent) = when (event) {
-        is RegisterEvent.Invalid -> toast(
+        is RegisterEvent.Invalid -> AppToast.warning(
+            this,
             when (event.problem) {
                 RegisterProblem.MISSING_FIELDS -> "Please fill in all fields"
                 RegisterProblem.BAD_EMAIL -> "Please enter a valid email address"
@@ -65,13 +66,13 @@ class RegisterActivity : AppCompatActivity() {
                 RegisterProblem.TERMS -> "Please accept the Terms of Service"
             }
         )
-        is RegisterEvent.AccountFailed -> toast(event.cause.localizedMessage ?: "Registration failed")
-        is RegisterEvent.ProfileFailed -> toast("Error saving data: ${event.cause.message}")
+        is RegisterEvent.AccountFailed ->
+            AppToast.error(this, "Couldn't create your account", event.cause.localizedMessage)
+        is RegisterEvent.ProfileFailed ->
+            AppToast.error(this, "Couldn't save your details", event.cause.message)
         RegisterEvent.Registered -> {
-            toast("Account created! Let's set up your profile.")
+            AppToast.postNext("Account created!", "Let's set up your profile.")
             Router.goTo(this, OnboardingActivity::class.java)
         }
     }
-
-    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 }

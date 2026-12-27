@@ -45,7 +45,7 @@ class ChangePasswordDialog(
                 if (state is PasswordState.Problem) tvError.text = messageFor(state)
                 if (state == PasswordState.Changed) {
                     dialog.dismiss()
-                    AppToast.success(activity, "Password updated successfully")
+                    AppToast.success(activity, "Password updated")
                 }
             }
         }

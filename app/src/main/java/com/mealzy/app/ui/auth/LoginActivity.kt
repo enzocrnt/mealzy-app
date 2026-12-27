@@ -5,11 +5,11 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.mealzy.app.R
 import com.mealzy.app.ui.Router
+import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
@@ -38,14 +38,13 @@ class LoginActivity : AppCompatActivity() {
         collectWhileStarted(viewModel.busy) { btnLogin.isEnabled = !it }
         collectWhileStarted(viewModel.events) { event ->
             when (event) {
-                LoginEvent.MissingFields -> toast("Please fill in all fields")
-                LoginEvent.Success -> toast("Login successful!")
-                is LoginEvent.Failed -> toast(event.cause.localizedMessage ?: "Login failed")
+                LoginEvent.MissingFields -> AppToast.warning(this, "Please fill in all fields")
+                LoginEvent.Success -> AppToast.postNext("Welcome back!", "You're signed in.")
+                is LoginEvent.Failed ->
+                    AppToast.error(this, "Couldn't sign in", event.cause.localizedMessage)
             }
         }
         // Leaves this screen whenever someone is signed in, also after a rotation during login.
         collectWhileStarted(viewModel.signedIn) { if (it) Router.open(this) }
     }
-
-    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 }

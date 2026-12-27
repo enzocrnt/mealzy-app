@@ -16,6 +16,7 @@ import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.domain.toDecimalOrNull
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.formatMacros
+import com.mealzy.app.ui.common.openFully
 
 /** Asks how much of [food] is eaten, with live calories. */
 class QuantitySheet(

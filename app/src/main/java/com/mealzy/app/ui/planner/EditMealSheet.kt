@@ -18,6 +18,7 @@ import com.mealzy.app.ui.common.FoodIcons
 import com.mealzy.app.ui.common.formatInt
 import com.mealzy.app.ui.common.formatMacros
 import com.mealzy.app.ui.common.formatWeekday
+import com.mealzy.app.ui.common.openFully
 import com.mealzy.app.ui.common.parseDateOrNull
 import kotlin.math.roundToInt
 

@@ -74,4 +74,6 @@
 
     <string name="goal_block_under_age">Weight-loss goals are only available from age %1$d. You can choose to maintain or gain weight, or talk to a doctor or registered nutritionist-dietitian.</string>
     <string name="goal_block_too_low">This pace would put you under %1$d kcal a day, which isn\'t safe without medical supervision. Please choose a slower pace or another goal.</string>
+
+    <string name="meal_kcal_range">Enter calories from 1 to %1$s</string>
 </resources>

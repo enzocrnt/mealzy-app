@@ -580,6 +580,13 @@ class LogMealActivity : AppCompatActivity() {
         }
     }
 
+    /** The calories typed into [field], or null when they are outside the accepted range. */
+    private fun kcalFrom(field: EditText): Int? = field.text.toString().trim().toIntOrNull()
+        ?.takeIf { it in 1..MealLimits.KCAL_MAX }
+
+    private fun kcalRangeMessage(): String =
+        getString(R.string.meal_kcal_range, "%,d".format(Locale.US, MealLimits.KCAL_MAX))
+
     // ---------- Edit sheet (name, type, quantity, calories, delete) ----------
 
     private fun showEditSheet(meal: Meal) {
@@ -628,8 +635,7 @@ class LogMealActivity : AppCompatActivity() {
         etName.setText(meal.name)
         etKcal.setText(meal.kcal.toString())
 
-        fun parseKcal(): Int? = etKcal.text.toString().trim().toIntOrNull()
-            ?.takeIf { it in 1..MealLimits.KCAL_MAX }
+        fun parseKcal(): Int? = kcalFrom(etKcal)
 
         fun renderChips() {
             chips.forEach { (t, chip) ->
@@ -648,7 +654,7 @@ class LogMealActivity : AppCompatActivity() {
             val kcal = parseKcal()
             if (kcal == null) {
                 tvTotal.text = "= 0 kcal"
-                tvDelta.text = "Enter calories from 1 to 1,000,000"
+                tvDelta.text = kcalRangeMessage()
                 btnSave.isEnabled = false
                 return
             }
@@ -794,13 +800,13 @@ class LogMealActivity : AppCompatActivity() {
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val name = etName.text.toString().trim()
-                val kcal = etKcal.text.toString().trim().toIntOrNull()
+                val kcal = kcalFrom(etKcal)
 
                 when {
                     name.isEmpty() ->
                         Toast.makeText(this, "Please enter a food name", Toast.LENGTH_SHORT).show()
-                    kcal == null || kcal !in 1..MealLimits.KCAL_MAX ->
-                        Toast.makeText(this, "Enter calories from 1 to 1,000,000", Toast.LENGTH_SHORT).show()
+                    kcal == null ->
+                        Toast.makeText(this, kcalRangeMessage(), Toast.LENGTH_SHORT).show()
                     else -> {
                         planMeal(name, kcal)
                         dialog.dismiss()

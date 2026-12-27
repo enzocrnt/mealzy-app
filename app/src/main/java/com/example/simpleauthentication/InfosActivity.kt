@@ -42,12 +42,6 @@ class InfosActivity : AppCompatActivity() {
         const val GOAL_MAINTAIN = CalorieCalculator.GOAL_MAINTAIN
         const val GOAL_GAIN = CalorieCalculator.GOAL_GAIN
 
-        const val AGE_MIN = ProfileLimits.AGE_MIN
-        const val AGE_MAX = ProfileLimits.AGE_MAX
-        const val HEIGHT_MIN = ProfileLimits.HEIGHT_MIN
-        const val HEIGHT_MAX = ProfileLimits.HEIGHT_MAX
-        const val WEIGHT_MIN = ProfileLimits.WEIGHT_MIN
-        const val WEIGHT_MAX = ProfileLimits.WEIGHT_MAX
         const val WEIGHT_STEP = 0.5
     }
 
@@ -76,8 +70,8 @@ class InfosActivity : AppCompatActivity() {
     private val paceValues = listOf(0.25, 0.5, 0.75, 1.0)
 
     private val weightLabels: Array<String> = Array(
-        ((WEIGHT_MAX - WEIGHT_MIN) / WEIGHT_STEP).roundToInt() + 1
-    ) { i -> String.format(Locale.US, "%.1f", WEIGHT_MIN + i * WEIGHT_STEP) }
+        ((ProfileLimits.WEIGHT_MAX - ProfileLimits.WEIGHT_MIN) / WEIGHT_STEP).roundToInt() + 1
+    ) { i -> String.format(Locale.US, "%.1f", ProfileLimits.WEIGHT_MIN + i * WEIGHT_STEP) }
 
     // Answers that need a tap (the pickers are read directly when needed)
     private var gender: String? = null
@@ -218,20 +212,20 @@ class InfosActivity : AppCompatActivity() {
 
     private fun setupPickers() {
         styleWheel(npAge, 32f)
-        npAge.minValue = AGE_MIN
-        npAge.maxValue = AGE_MAX
+        npAge.minValue = ProfileLimits.AGE_MIN
+        npAge.maxValue = ProfileLimits.AGE_MAX
         npAge.value = 20
 
         styleWheel(npHeight, 22f)
-        npHeight.minValue = HEIGHT_MIN
-        npHeight.maxValue = HEIGHT_MAX
+        npHeight.minValue = ProfileLimits.HEIGHT_MIN
+        npHeight.maxValue = ProfileLimits.HEIGHT_MAX
         npHeight.value = 170
 
         styleWheel(npWeight, 22f)
         npWeight.minValue = 0
         npWeight.maxValue = weightLabels.size - 1
         npWeight.displayedValues = weightLabels
-        npWeight.value = ((65.0 - WEIGHT_MIN) / WEIGHT_STEP).roundToInt()
+        npWeight.value = ((65.0 - ProfileLimits.WEIGHT_MIN) / WEIGHT_STEP).roundToInt()
     }
 
     private fun styleWheel(np: NumberPicker, textSizeSp: Float) {
@@ -246,7 +240,7 @@ class InfosActivity : AppCompatActivity() {
         np.selectionDividerHeight = 0
     }
 
-    private fun currentWeight(): Double = WEIGHT_MIN + npWeight.value * WEIGHT_STEP
+    private fun currentWeight(): Double = ProfileLimits.WEIGHT_MIN + npWeight.value * WEIGHT_STEP
 
     // ---------- Page 4: activity level ----------
 
@@ -370,7 +364,7 @@ class InfosActivity : AppCompatActivity() {
         val block = goalBlock()
         when {
             block != null -> showPaceMessage(
-                getString(GoalSafety.messageRes(block), GoalSafety.messageArg(block)), Tone.ERROR
+                getString(block.message, block.limit), Tone.ERROR
             )
 
             !check.belowFloor ->

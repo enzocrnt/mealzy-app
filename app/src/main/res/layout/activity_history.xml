@@ -34,7 +34,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="30dp"
         android:gravity="center"
-        android:text="@string/history_empty"
         android:textColor="#78836E"
         android:textSize="14sp"
         android:visibility="gone" />

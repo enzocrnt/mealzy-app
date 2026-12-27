@@ -212,11 +212,11 @@ class EditProfileActivity : AppCompatActivity() {
         val gender = spGender.selectedItem.toString()
         val check = CalorieCalculator.checkPace(gender, maintenance, goal, pace)
 
-        val block = currentAge()?.let { GoalSafety.check(goal.orEmpty(), it, check.targetKcal) }
+        val block = currentAge()?.let { GoalSafety.check(goal, it, check.targetKcal) }
 
         when {
             block != null -> showPaceMessage(
-                getString(GoalSafety.messageRes(block), GoalSafety.messageArg(block)), Tone.ERROR
+                getString(block.message, block.limit), Tone.ERROR
             )
 
             !check.belowFloor ->
@@ -260,7 +260,7 @@ class EditProfileActivity : AppCompatActivity() {
 
     private fun saveProfile() {
         val name = etName.text.toString().trim().take(ProfileLimits.NAME_LENGTH)
-        val age = etAge.text.toString().trim().toIntOrNull()
+        val age = currentAge()
         val weight = etWeight.text.toString().trim().toDoubleOrNull()
         val height = etHeight.text.toString().trim().toDoubleOrNull()
 
@@ -338,7 +338,7 @@ class EditProfileActivity : AppCompatActivity() {
         GoalSafety.check(goalType, age, result.kcal)?.let { block ->
             AppDialog.notice(
                 this, "⚠️", "This goal isn't available",
-                getString(GoalSafety.messageRes(block), GoalSafety.messageArg(block))
+                getString(block.message, block.limit)
             )
             return
         }

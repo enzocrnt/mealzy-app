@@ -244,9 +244,8 @@ class MealPlanActivity : AppCompatActivity() {
 
     private fun consume(meal: Meal) {
         MealRepository.consumeMeal(meal.id) { result ->
-            result.onSuccess { changed ->
-                if (changed) AppToast.success(this, "Consumed ${meal.name}")
-                else AppToast.warning(this, "Already consumed")
+            result.onSuccess {
+                AppToast.success(this, "Consumed ${meal.name}")
                 refresh()
             }.onFailure { e ->
                 AppToast.error(this, "Unable to update meal: ${e.message}")

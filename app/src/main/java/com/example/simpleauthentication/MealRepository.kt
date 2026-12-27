@@ -1,5 +1,9 @@
 package com.example.simpleauthentication
 
+import android.os.Handler
+import android.os.Looper
+import com.google.android.gms.tasks.Task
+import com.google.firebase.FirebaseApp
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
@@ -61,8 +65,7 @@ object MealRepository {
         )
 
         doc.set(data)
-            .addOnSuccessListener { onDone(Result.success(doc.id)) }
-            .addOnFailureListener { onDone(Result.failure(it)) }
+            .whenSaved(doc.id, onDone)
     }
 
     /**
@@ -90,8 +93,7 @@ object MealRepository {
 
         mealsCollection(uid).document(id)
             .update(updates)
-            .addOnSuccessListener { onDone(Result.success(Unit)) }
-            .addOnFailureListener { onDone(Result.failure(it)) }
+            .whenSaved(Unit, onDone)
     }
 
     fun deleteMeal(id: String, onDone: (Result<Unit>) -> Unit) {
@@ -103,35 +105,23 @@ object MealRepository {
 
         mealsCollection(uid).document(id)
             .delete()
-            .addOnSuccessListener { onDone(Result.success(Unit)) }
-            .addOnFailureListener { onDone(Result.failure(it)) }
+            .whenSaved(Unit, onDone)
     }
 
     /**
-     * Flips a PLANNED meal to CONSUMED inside a transaction, so tapping twice
-     * can never count it twice. Result is true if it changed, false if it was already consumed.
+     * Marks a meal as consumed. Setting the same status twice changes nothing, so a double tap
+     * can never count a meal twice, and a plain write (unlike a transaction) also works offline.
      */
-    fun consumeMeal(id: String, onDone: (Result<Boolean>) -> Unit) {
+    fun consumeMeal(id: String, onDone: (Result<Unit>) -> Unit) {
         val uid = currentUid()
         if (uid == null) {
             onDone(Result.failure(IllegalStateException("Not logged in")))
             return
         }
 
-        val ref = mealsCollection(uid).document(id)
-
-        db().runTransaction { transaction ->
-            val snap = transaction.get(ref)
-            val status = snap.getString("status") ?: MealStatus.CONSUMED
-            if (status == MealStatus.PLANNED) {
-                transaction.update(ref, "status", MealStatus.CONSUMED)
-                true
-            } else {
-                false
-            }
-        }
-            .addOnSuccessListener { changed -> onDone(Result.success(changed)) }
-            .addOnFailureListener { onDone(Result.failure(it)) }
+        mealsCollection(uid).document(id)
+            .update("status", MealStatus.CONSUMED)
+            .whenSaved(Unit, onDone)
     }
 
     /** Meals for [date] ("yyyy-MM-dd"), oldest first. Errors are passed to [onError]. */
@@ -181,4 +171,31 @@ object MealRepository {
             }
             .addOnFailureListener { onError(it) }
     }
+}
+
+private const val SERVER_WAIT_MS = 4_000L
+
+/**
+ * Reports a Firestore write exactly once.
+ *
+ * Firestore stores a write on the device straight away but only completes its [Task] when the
+ * server confirms it, which never happens while offline. So the write counts as saved once it is
+ * queued: immediately when offline, or after [SERVER_WAIT_MS] on a connection that is not answering.
+ * Firestore syncs it later. A rejection that arrives in time is still reported as a failure.
+ */
+fun <T> Task<Void>.whenSaved(value: T, onDone: (Result<T>) -> Unit) {
+    val handler = Handler(Looper.getMainLooper())
+    var reported = false
+    fun report(result: Result<T>) {
+        if (reported) return
+        reported = true
+        handler.removeCallbacksAndMessages(null)
+        onDone(result)
+    }
+
+    addOnSuccessListener { report(Result.success(value)) }
+    addOnFailureListener { report(Result.failure(it)) }
+
+    val online = NetworkUtils.isOnline(FirebaseApp.getInstance().applicationContext)
+    handler.postDelayed({ report(Result.success(value)) }, if (online) SERVER_WAIT_MS else 0L)
 }

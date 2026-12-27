@@ -562,22 +562,20 @@ class InfosActivity : AppCompatActivity() {
             .collection("users")
             .document(user.uid)
             .set(userData, SetOptions.merge())
-            .addOnSuccessListener {
+            .whenSaved(Unit) { result ->
+                result.onFailure { error ->
+                    btnNext.isEnabled = true
+                    tvGoBack.isEnabled = true
+                    toast("Unable to save information: ${error.message}")
+                    return@whenSaved
+                }
+
                 // Splash plays first; it then routes to the home page because
                 // profileCompleted is now true.
                 val intent = Intent(this, SplashActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
                 finish()
-            }
-            .addOnFailureListener { error ->
-                btnNext.isEnabled = true
-                tvGoBack.isEnabled = true
-                Toast.makeText(
-                    this,
-                    "Unable to save information: ${error.message}",
-                    Toast.LENGTH_LONG
-                ).show()
             }
     }
 

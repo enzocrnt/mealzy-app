@@ -194,7 +194,7 @@ class EditProfileActivity : AppCompatActivity() {
         etCustomPace.visibility =
             if (spSpeed.selectedItemPosition == customIndex) View.VISIBLE else View.GONE
         tvPaceInfo.visibility = View.GONE
-        if (!hasPace || goal == null) return
+        if (!hasPace) return
 
         val pace = selectedPace()
         if (pace == null) {
@@ -343,13 +343,14 @@ class EditProfileActivity : AppCompatActivity() {
             .collection("users")
             .document(uid)
             .set(updates, SetOptions.merge())
-            .addOnSuccessListener {
-                AppToast.postNext("Profile updated. New daily goal: ${formatInt(kcal)} kcal")
-                finish()
-            }
-            .addOnFailureListener { e ->
-                btnSave.isEnabled = true
-                AppToast.error(this, "Unable to save: ${e.message}")
+            .whenSaved(Unit) { result ->
+                result.onSuccess {
+                    AppToast.postNext("Profile updated. New daily goal: ${formatInt(kcal)} kcal")
+                    finish()
+                }.onFailure { e ->
+                    btnSave.isEnabled = true
+                    AppToast.error(this, "Unable to save: ${e.message}")
+                }
             }
     }
 }

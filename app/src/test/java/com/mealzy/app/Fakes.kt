@@ -121,8 +121,10 @@ class FakeUsers : UserRepository {
     }
 
     var dataDeleted = false
+    var beforeDelete: suspend () -> Unit = {}
 
     override suspend fun deleteAllData() {
+        beforeDelete()
         writeError?.let { throw it }
         dataDeleted = true
     }
@@ -181,6 +183,11 @@ class FakeWeights : WeightRepository {
     override fun observeRecent(limit: Long): Flow<List<WeightEntry>> = all.map { list ->
         readError?.let { throw it }
         list.sortedByDescending { it.date }.take(limit.toInt())
+    }
+
+    override suspend fun latest(): WeightEntry? {
+        readError?.let { throw it }
+        return all.value.maxByOrNull { it.date }
     }
 
     override suspend fun save(entry: WeightEntry) {

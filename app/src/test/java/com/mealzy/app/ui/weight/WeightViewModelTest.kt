@@ -73,17 +73,25 @@ class WeightViewModelTest {
     @Test
     fun anOlderEntryDoesNotBecomeTheCurrentWeight() = runTest(main.dispatcher) {
         weights.all.value = listOf(WeightEntry(today, 58.5))
-        collected(viewModel.entries)
         viewModel.save(today.minusDays(7), 70.0)
         assertEquals(58.5, users.profile.value.weightKg)
         assertEquals(2, weights.all.value.size)
     }
 
     @Test
+    fun aFirstEntryForAPastDayKeepsTheWeightOfAnOlderAccount() = runTest(main.dispatcher) {
+        val events = collected(viewModel.events)
+        viewModel.save(today.minusDays(30), 70.0)
+        assertEquals(58.5, users.profile.value.weightKg)
+        assertEquals(WeightEntry(today, 58.5), weights.latest())
+        assertEquals(2, weights.all.value.size)
+        assertEquals(1, events.size) // saved, without a new goal
+    }
+
+    @Test
     fun deletingTheNewestEntryGoesBackToTheOneBefore() = runTest(main.dispatcher) {
         weights.all.value = listOf(WeightEntry(today, 85.0), WeightEntry(today.minusDays(7), 59.0))
         users.profile.value = users.profile.value.copy(weightKg = 85.0)
-        collected(viewModel.entries)
         viewModel.delete(WeightEntry(today, 85.0))
         assertEquals(59.0, users.profile.value.weightKg)
         assertEquals(1, weights.all.value.size)

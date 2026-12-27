@@ -2,6 +2,7 @@ package com.mealzy.app.data
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.snapshots
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
 
 data class WeightEntry(val date: LocalDate, val kg: Double)
 
@@ -18,6 +20,9 @@ interface WeightRepository {
 
     /** The latest [limit] entries, newest first. Emits again whenever they change. */
     fun observeRecent(limit: Long): Flow<List<WeightEntry>>
+
+    /** The newest entry, from the server when it can be reached. Null when the log is empty. */
+    suspend fun latest(): WeightEntry?
 
     /** Replaces the entry of the same day, if there is one. */
     suspend fun save(entry: WeightEntry)
@@ -37,14 +42,18 @@ class FirestoreWeightRepository(
     override fun observeRecent(limit: Long): Flow<List<WeightEntry>> = flow {
         emitAll(
             weights().orderBy("date", Query.Direction.DESCENDING).limit(limit).snapshots()
-                .map { snapshot ->
-                    snapshot.documents.mapNotNull { doc ->
-                        val date = runCatching { LocalDate.parse(doc.id) }.getOrNull()
-                        val kg = (doc.get("kg") as? Number)?.toDouble()
-                        if (date == null || kg == null) null else WeightEntry(date, kg)
-                    }
-                }
+                .map { snapshot -> snapshot.documents.mapNotNull { it.toEntry() } }
         )
+    }
+
+    override suspend fun latest(): WeightEntry? =
+        weights().orderBy("date", Query.Direction.DESCENDING).limit(1).get().await()
+            .documents.firstOrNull()?.toEntry()
+
+    private fun DocumentSnapshot.toEntry(): WeightEntry? {
+        val date = runCatching { LocalDate.parse(id) }.getOrNull()
+        val kg = (get("kg") as? Number)?.toDouble()
+        return if (date == null || kg == null) null else WeightEntry(date, kg)
     }
 
     override suspend fun save(entry: WeightEntry) {

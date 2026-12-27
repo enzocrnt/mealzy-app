@@ -52,29 +52,41 @@ class WeightViewModel(
     fun save(date: LocalDate, kg: Double) {
         if (date > now() || kg !in ProfileLimits.WEIGHT_MIN..ProfileLimits.WEIGHT_MAX) return
         val entry = WeightEntry(date, kg)
-        val others = entries.value.orEmpty().filter { it.date != date }
         viewModelScope.launch {
-            attempt { weights.save(entry) }
+            attempt {
+                if (date < now()) keepCurrentWeight()
+                weights.save(entry)
+            }
                 .onSuccess {
                     _events.send(WeightEvent.Saved(entry))
                     // An entry for an earlier day fills in the log but isn't the current weight.
-                    if (others.none { it.date > date }) useAsCurrent(kg)
+                    if (date == now() || newest()?.date == date) useAsCurrent(kg)
                 }
                 .onFailure { _events.send(WeightEvent.Failed("Couldn't save your weight", it)) }
         }
     }
 
     fun delete(entry: WeightEntry) {
-        val before = entries.value.orEmpty()
-        val left = before.filter { it.date != entry.date }
         viewModelScope.launch {
             attempt { weights.delete(entry.date) }
                 .onSuccess {
                     _events.send(WeightEvent.Deleted)
-                    if (before.firstOrNull()?.date == entry.date) left.firstOrNull()?.let { useAsCurrent(it.kg) }
+                    newest()?.takeIf { it.date < entry.date }?.let { useAsCurrent(it.kg) }
                 }
                 .onFailure { _events.send(WeightEvent.Failed("Couldn't delete this entry", it)) }
         }
+    }
+
+    /** Asked from the log itself: the list on screen may not have loaded yet. */
+    private suspend fun newest(): WeightEntry? = attempt { weights.latest() }.getOrNull()
+
+    /**
+     * Accounts from before the weight log have a weight in the profile but no entries. It goes in as
+     * today's entry first, or the first entry for a past day would become the current weight.
+     */
+    private suspend fun keepCurrentWeight() {
+        if (weights.latest() != null) return
+        users.profile().weightKg?.let { weights.save(WeightEntry(now(), it)) }
     }
 
     /** Saves [kg] in the profile and offers a new calorie goal when it makes a difference. */

@@ -68,6 +68,8 @@
 
     <string name="terms_link"><u>Terms of Service</u></string>
 
+    <string name="privacy_link"><u>How Mealzy handles your data</u></string>
+
     <string name="history_empty">No meals logged in the last %1$d days. Meals you mark as consumed will appear here.</string>
     <string name="history_older">Show older days</string>
 

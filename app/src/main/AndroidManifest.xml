@@ -68,6 +68,9 @@
             android:name=".ui.info.TermsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.info.PrivacyActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

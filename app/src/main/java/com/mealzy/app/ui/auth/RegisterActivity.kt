@@ -15,6 +15,7 @@ import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.padForSystemBars
 import com.mealzy.app.ui.common.screenViewModel
+import com.mealzy.app.ui.info.PrivacyActivity
 import com.mealzy.app.ui.info.TermsActivity
 import com.mealzy.app.ui.onboarding.OnboardingActivity
 
@@ -47,6 +48,9 @@ class RegisterActivity : AppCompatActivity() {
         }
         findViewById<TextView>(R.id.tvTermsLink).setOnClickListener {
             startActivity(Intent(this, TermsActivity::class.java))
+        }
+        findViewById<TextView>(R.id.tvPrivacyLink).setOnClickListener {
+            startActivity(Intent(this, PrivacyActivity::class.java))
         }
         findViewById<TextView>(R.id.tvLogin).setOnClickListener { finish() }
 

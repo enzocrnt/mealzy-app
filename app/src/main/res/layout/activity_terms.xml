@@ -127,7 +127,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Your profile and meal logs are stored securely with Firebase and are used only to provide the app's features. You can update your information at any time from the Profile page."
+                    android:text="Your profile and meal logs are stored securely with Firebase and are used only to provide the app's features. You can update your information or delete your account at any time from the Profile page. The Privacy Policy there explains what is stored."
                     android:textColor="#333333"
                     android:textSize="14sp" />
 

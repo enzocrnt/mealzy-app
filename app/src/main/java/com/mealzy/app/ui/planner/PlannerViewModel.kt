@@ -1,0 +1,184 @@
+package com.mealzy.app.ui.planner
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.mealzy.app.data.FoodItem
+import com.mealzy.app.data.LocalFoods
+import com.mealzy.app.data.Meal
+import com.mealzy.app.data.MealRepository
+import com.mealzy.app.data.MealStatus
+import com.mealzy.app.data.MealTypes
+import com.mealzy.app.data.NotSignedInException
+import com.mealzy.app.data.OnlineFoodSource
+import com.mealzy.app.domain.MealLimits
+import com.mealzy.app.ui.common.attempt
+import java.time.LocalDate
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class PlannerUiState(
+    val date: LocalDate,
+    val today: LocalDate,
+    val mealType: String,
+    val query: String = "",
+    /** Local foods matching [query], shown a page at a time. */
+    val foods: List<FoodItem> = emptyList(),
+    val hasMoreFoods: Boolean = false,
+    val suggestions: List<Suggestion> = emptyList()
+)
+
+sealed interface PlannerEvent {
+    data class Planned(val name: String, val mealType: String) : PlannerEvent
+    data object Updated : PlannerEvent
+    data object Deleted : PlannerEvent
+    data class PlanFailed(val cause: Throwable) : PlannerEvent
+    data class UpdateFailed(val cause: Throwable) : PlannerEvent
+    data class DeleteFailed(val cause: Throwable) : PlannerEvent
+    data class LoadFailed(val cause: Throwable) : PlannerEvent
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PlannerViewModel(
+    private val meals: MealRepository,
+    private val onlineFoods: OnlineFoodSource,
+    private val isOnline: () -> Boolean,
+    initialDate: LocalDate? = null,
+    initialType: String? = null,
+    private val now: () -> LocalDate = LocalDate::now
+) : ViewModel() {
+
+    private var foodLimit = FOOD_PAGE
+    private var suggestJob: Job? = null
+    private var saving = false // blocks a second save while one is still in flight
+
+    private val _state = MutableStateFlow(
+        PlannerUiState(
+            date = initialDate ?: now(),
+            today = now(),
+            mealType = initialType?.takeIf { it in MealTypes.ALL } ?: MealTypes.BREAKFAST
+        ).withFoods("")
+    )
+    val state = _state.asStateFlow()
+
+    private val _events = Channel<PlannerEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
+
+    private val date = MutableStateFlow(_state.value.date)
+
+    /** The planned and consumed meals of the chosen date. Null until loaded. */
+    val dayMeals: StateFlow<List<Meal>?> = date
+        .flatMapLatest { day ->
+            meals.observeDay(day)
+                .map<List<Meal>, List<Meal>?> { it }
+                .catch { if (it !is NotSignedInException) _events.send(PlannerEvent.LoadFailed(it)) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    // ---------- Date and meal type ----------
+
+    fun selectDate(newDate: LocalDate) {
+        _state.update { it.copy(date = newDate, today = now()) }
+        date.value = newDate
+    }
+
+    fun moveDays(days: Long) = selectDate(date.value.plusDays(days))
+
+    fun refreshToday() = _state.update { it.copy(today = now()) }
+
+    fun selectType(type: String) = _state.update { it.copy(mealType = type) }
+
+    // ---------- Food search ----------
+
+    /** Local foods right away; USDA foods after a short pause in typing. */
+    fun search(text: String) {
+        val query = text.trim()
+        if (query == _state.value.query) return
+        suggestJob?.cancel()
+        foodLimit = FOOD_PAGE
+
+        val local = if (query.length < 2) emptyList()
+        else LocalFoods.search(query).take(4).map { Suggestion(it, online = false) }
+        _state.update { it.withFoods(query).copy(suggestions = local) }
+
+        // Online suggestions are optional: skipped without a message when offline or on an error.
+        if (query.length < 3 || !isOnline()) return
+        suggestJob = viewModelScope.launch {
+            delay(TYPING_PAUSE_MS)
+            attempt { onlineFoods.search(query, limit = 6) }.onSuccess { found ->
+                _state.update { state ->
+                    state.copy(suggestions = local + found.take(5).map { Suggestion(it, online = true) })
+                }
+            }
+        }
+    }
+
+    fun hideSuggestions() {
+        suggestJob?.cancel()
+        _state.update { it.copy(suggestions = emptyList()) }
+    }
+
+    fun showMoreFoods() {
+        foodLimit += FOOD_PAGE
+        _state.update { it.withFoods(it.query) }
+    }
+
+    private fun PlannerUiState.withFoods(query: String): PlannerUiState {
+        val found = LocalFoods.search(query)
+        return copy(query = query, foods = found.take(foodLimit), hasMoreFoods = found.size > foodLimit)
+    }
+
+    // ---------- Changing meals ----------
+
+    fun plan(name: String, kcal: Int) {
+        if (saving) return
+        saving = true
+        val meal = Meal(
+            date = _state.value.date.toString(),
+            mealType = _state.value.mealType,
+            name = name.take(MealLimits.NAME_LENGTH),
+            kcal = kcal,
+            status = MealStatus.PLANNED
+        )
+        viewModelScope.launch {
+            val result = attempt { meals.add(meal) }
+            saving = false
+            _events.send(
+                result.fold({ PlannerEvent.Planned(name, meal.mealType) }, { PlannerEvent.PlanFailed(it) })
+            )
+        }
+    }
+
+    fun update(meal: Meal, name: String, kcal: Int, mealType: String) {
+        viewModelScope.launch {
+            val result = attempt {
+                meals.update(meal.id, name.trim().take(MealLimits.NAME_LENGTH), kcal, mealType)
+            }
+            _events.send(result.fold({ PlannerEvent.Updated }, { PlannerEvent.UpdateFailed(it) }))
+        }
+    }
+
+    fun delete(meal: Meal) {
+        viewModelScope.launch {
+            val result = attempt { meals.delete(meal.id) }
+            _events.send(result.fold({ PlannerEvent.Deleted }, { PlannerEvent.DeleteFailed(it) }))
+        }
+    }
+
+    private companion object {
+        const val FOOD_PAGE = 6
+        const val TYPING_PAUSE_MS = 400L
+    }
+}

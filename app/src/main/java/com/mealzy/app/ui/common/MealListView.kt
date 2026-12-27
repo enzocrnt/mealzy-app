@@ -11,7 +11,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.mealzy.app.R
 import com.mealzy.app.data.Meal
-import com.mealzy.app.data.MealStatus
+import com.mealzy.app.data.MealTypes
 
 /**
  * Draws meals grouped by Breakfast / Lunch / Dinner / Snacks into [container].
@@ -31,9 +31,8 @@ class MealListView(
     private val onItemClick: ((Meal) -> Unit)? = null
 ) {
 
-    private val types = listOf("Breakfast", "Lunch", "Dinner", "Snacks")
     private val icons = mapOf(
-        "Breakfast" to "🍳", "Lunch" to "🥗", "Dinner" to "🍲", "Snacks" to "🍎"
+        MealTypes.BREAKFAST to "🍳", MealTypes.LUNCH to "🥗", MealTypes.DINNER to "🍲", MealTypes.SNACKS to "🍎"
     )
 
     var highlightId: String? = null
@@ -48,7 +47,7 @@ class MealListView(
         rowsById.clear()
         val inflater = LayoutInflater.from(container.context)
 
-        for (type in types) {
+        for (type in MealTypes.ALL) {
             val group = meals.filter { it.mealType == type }
             if (group.isEmpty()) continue
 
@@ -77,8 +76,8 @@ class MealListView(
         name.text = meal.name
 
         val consumedTag =
-            if (manage && meal.status == MealStatus.CONSUMED) " · Consumed ✓" else ""
-        kcal.text = "${"%,d".format(meal.kcal)} kcal$consumedTag"
+            if (manage && meal.isConsumed) " · Consumed ✓" else ""
+        kcal.text = "${formatInt(meal.kcal)} kcal$consumedTag"
 
         if (meal.id == highlightId) {
             row.setBackgroundResource(R.drawable.bg_option_selected)
@@ -103,7 +102,7 @@ class MealListView(
             delete.visibility = View.GONE
             consume.visibility = View.VISIBLE
 
-            if (meal.status == MealStatus.CONSUMED) {
+            if (meal.isConsumed) {
                 consume.text = "Consumed ✓"
                 consume.isEnabled = false
             } else {

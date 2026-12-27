@@ -2,7 +2,8 @@ package com.mealzy.app.data
 
 data class FoodItem(val name: String, val kcal: Int)
 
-object FoodRepository {
+/** Common foods that work without internet. */
+object LocalFoods {
 
     // Approximate kcal per the serving shown in the name.
     private val foods = listOf(

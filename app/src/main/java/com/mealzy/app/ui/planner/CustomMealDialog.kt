@@ -13,6 +13,7 @@ import com.mealzy.app.domain.Macros
 import com.mealzy.app.domain.MealLimits
 import com.mealzy.app.domain.toDecimalOrNull
 import com.mealzy.app.ui.common.cardDialog
+import com.mealzy.app.ui.common.formatInt
 
 /** Asks for a food that isn't in the lists. Stays open until the input is usable. */
 fun customMealDialog(
@@ -41,6 +42,8 @@ fun customMealDialog(
         val problem = when {
             name.isEmpty() -> "Enter a food name"
             kcal == null -> context.kcalRangeMessage()
+            !noMacros && macroFields.all { it.text.isNotBlank() } && grams.size < 3 ->
+                "Enter macros from 0 to ${formatInt(MealLimits.MACRO_MAX)} g"
             !noMacros && grams.size < 3 -> "Fill in protein, carbs and fat, or leave all three empty"
             else -> null
         }

@@ -49,6 +49,7 @@ object Router {
     }
 
     private fun go(activity: Activity, target: Class<out Activity>) {
+        if (activity.isFinishing || activity.isDestroyed) return // the user already left
         val intent = Intent(activity, target)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         activity.startActivity(intent)

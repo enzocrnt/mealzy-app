@@ -14,18 +14,28 @@ import com.mealzy.app.data.UsdaFoodSource
 import com.mealzy.app.data.UserRepository
 import com.mealzy.app.data.WriteAwaiter
 
-/** Creates the app's shared objects once. Screens get them through their view models. */
-class AppContainer(context: Context) {
+/** The objects all screens share. Tests swap in fakes. */
+interface AppContainer {
+    val auth: AuthRepository
+    val users: UserRepository
+    val meals: MealRepository
+    val onlineFoods: OnlineFoodSource
+    val isOnline: () -> Boolean
+}
+
+class FirebaseAppContainer(context: Context) : AppContainer {
 
     private val appContext = context.applicationContext
-    val isOnline: () -> Boolean = { NetworkUtils.isOnline(appContext) }
+    override val isOnline: () -> Boolean = { NetworkUtils.isOnline(appContext) }
 
     private val firebaseAuth by lazy { FirebaseAuth.getInstance() }
     private val firestore by lazy { FirebaseFirestore.getInstance() }
     private val writes = WriteAwaiter(isOnline)
 
-    val auth: AuthRepository by lazy { FirebaseAuthRepository(firebaseAuth) }
-    val users: UserRepository by lazy { FirestoreUserRepository(firebaseAuth, firestore, writes) }
-    val meals: MealRepository by lazy { FirestoreMealRepository(firebaseAuth, firestore, writes) }
-    val onlineFoods: OnlineFoodSource by lazy { UsdaFoodSource(BuildConfig.USDA_API_KEY) }
+    override val auth: AuthRepository by lazy { FirebaseAuthRepository(firebaseAuth) }
+    override val users: UserRepository by lazy { FirestoreUserRepository(firebaseAuth, firestore, writes) }
+    override val meals: MealRepository by lazy { FirestoreMealRepository(firebaseAuth, firestore, writes) }
+    override val onlineFoods: OnlineFoodSource by lazy { UsdaFoodSource(BuildConfig.USDA_API_KEY) }
 }
+
+val Context.container: AppContainer get() = (applicationContext as MealzyApp).container

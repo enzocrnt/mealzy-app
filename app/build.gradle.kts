@@ -35,6 +35,9 @@ android {
         )
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
     buildFeatures {
         buildConfig = true
     }
@@ -66,6 +69,7 @@ dependencies {
     testImplementation(libs.json) // the Android stubs of org.json throw in unit tests
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
 }
 
 // FirestoreRulesLimitsTest reads the rules, so changing them must rerun the unit tests.

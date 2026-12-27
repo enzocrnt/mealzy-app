@@ -1,0 +1,148 @@
+package com.mealzy.app
+
+import com.google.firebase.Timestamp
+import com.mealzy.app.data.AuthRepository
+import com.mealzy.app.data.FoodItem
+import com.mealzy.app.data.Meal
+import com.mealzy.app.data.MealRepository
+import com.mealzy.app.data.MealStatus
+import com.mealzy.app.data.MealTypes
+import com.mealzy.app.data.OnlineFoodSource
+import com.mealzy.app.data.UserProfile
+import com.mealzy.app.data.UserRepository
+import com.mealzy.app.domain.GoalPlan
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+
+/** In-memory app: everything a screen needs, without Firebase or internet. */
+class FakeContainer : AppContainer {
+    override val auth = FakeAuth()
+    override val users = FakeUsers()
+    override val meals = FakeMeals()
+    override val onlineFoods = FakeOnlineFoods()
+    var online = true
+    override val isOnline = { online }
+}
+
+class TestApp : MealzyApp() {
+    override val container = FakeContainer()
+}
+
+class FakeAuth : AuthRepository {
+    override val signedIn = MutableStateFlow(true)
+    override val isSignedIn get() = signedIn.value
+    override var email: String? = "ana@example.com"
+    var password = "secret1"
+    var error: Exception? = null
+    var registrationUndone = false
+
+    override suspend fun signIn(email: String, password: String) {
+        error?.let { throw it }
+        signedIn.value = true
+    }
+
+    override suspend fun register(email: String, password: String) = signIn(email, password)
+
+    override suspend fun undoRegistration() {
+        registrationUndone = true
+        signedIn.value = false
+    }
+
+    override suspend fun changePassword(current: String, new: String) {
+        error?.let { throw it }
+        if (current != password) throw com.mealzy.app.data.WrongPasswordException(Exception())
+        password = new
+    }
+
+    override fun signOut() {
+        signedIn.value = false
+    }
+}
+
+class FakeUsers : UserRepository {
+    val profile = MutableStateFlow(
+        UserProfile(
+            fullName = "Ana Reyes", email = "ana@example.com", gender = "Female", age = 24,
+            heightCm = 162.0, weightKg = 58.5, activityLevel = "Moderately Active",
+            goalType = "Lose Weight", weeklySpeed = 0.25, dailyCalorieGoal = 1800, completed = true
+        )
+    )
+    var readError: Exception? = null
+    var writeError: Exception? = null
+    val savedPlans = mutableListOf<Pair<GoalPlan, String?>>()
+    val created = mutableListOf<String>()
+
+    override suspend fun profile(): UserProfile = observeProfile().first()
+
+    override fun observeProfile(): Flow<UserProfile> =
+        profile.map { value -> readError?.let { throw it } ?: value }
+
+    override suspend fun create(fullName: String, email: String, username: String) {
+        writeError?.let { throw it }
+        created += fullName
+    }
+
+    override suspend fun savePlan(plan: GoalPlan, fullName: String?) {
+        writeError?.let { throw it }
+        savedPlans += plan to fullName
+    }
+}
+
+class FakeMeals : MealRepository {
+    val all = MutableStateFlow<List<Meal>>(emptyList())
+    var writeError: Exception? = null
+    var readError: Exception? = null
+
+    override fun observeDay(date: LocalDate): Flow<List<Meal>> = all.map { list ->
+        readError?.let { throw it }
+        list.filter { it.date == date.toString() }
+    }
+
+    override suspend fun mealsSince(from: LocalDate): List<Meal> {
+        readError?.let { throw it }
+        return all.value.filter { it.date >= from.toString() }
+    }
+
+    override suspend fun hasMealsBefore(date: LocalDate) = all.value.any { it.date < date.toString() }
+
+    override suspend fun add(meal: Meal) = write { it + meal.copy(id = "new${it.size}") }
+
+    override suspend fun update(id: String, name: String, kcal: Int, mealType: String) =
+        change(id) { it.copy(name = name, kcal = kcal, mealType = mealType) }
+
+    override suspend fun markConsumed(id: String) = change(id) { it.copy(status = MealStatus.CONSUMED) }
+
+    override suspend fun delete(id: String) = write { list -> list.filterNot { it.id == id } }
+
+    private fun change(id: String, change: (Meal) -> Meal) =
+        write { list -> list.map { if (it.id == id) change(it) else it } }
+
+    private fun write(change: (List<Meal>) -> List<Meal>) {
+        writeError?.let { throw it }
+        all.update(change)
+    }
+}
+
+class FakeOnlineFoods : OnlineFoodSource {
+    var results = emptyList<FoodItem>()
+    var error: Exception? = null
+    val queries = mutableListOf<String>()
+
+    override suspend fun search(query: String, limit: Int): List<FoodItem> {
+        queries += query
+        error?.let { throw it }
+        return results
+    }
+}
+
+fun meal(
+    id: String, date: LocalDate, kcal: Int, name: String = "Adobo",
+    type: String = MealTypes.LUNCH, consumed: Boolean = false
+) = Meal(
+    id, date.toString(), type, name, kcal, Timestamp(0, 0),
+    if (consumed) MealStatus.CONSUMED else MealStatus.PLANNED
+)

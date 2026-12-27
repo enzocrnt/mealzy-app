@@ -3,9 +3,9 @@ package com.mealzy.app
 import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 
-class MealzyApp : Application() {
+open class MealzyApp : Application() {
 
-    val container by lazy { AppContainer(this) }
+    open val container: AppContainer by lazy { FirebaseAppContainer(this) }
 
     override fun onCreate() {
         super.onCreate()

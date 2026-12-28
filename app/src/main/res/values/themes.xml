@@ -24,6 +24,18 @@
 
     <style name="Theme.Mealzy" parent="Base.Theme.Mealzy" />
 
+    <!-- Home, Plan Meals and Profile cross-fade: tabs have no "forward" or "back" -->
+    <style name="Theme.Mealzy.Tab">
+        <item name="android:windowAnimationStyle">@style/TabAnimation</item>
+    </style>
+
+    <style name="TabAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/tab_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/tab_stay</item>
+        <item name="android:activityCloseEnterAnimation">@anim/tab_stay</item>
+        <item name="android:activityCloseExitAnimation">@anim/tab_out</item>
+    </style>
+
     <!-- Sections of the Terms and the Privacy Policy -->
     <style name="InfoHeading">
         <item name="android:accessibilityHeading" tools:targetApi="p">true</item>

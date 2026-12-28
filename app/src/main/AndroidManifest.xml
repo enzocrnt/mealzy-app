@@ -40,10 +40,12 @@
         <activity
             android:name=".ui.profile.ProfileActivity"
             android:exported="false"
+            android:theme="@style/Theme.Mealzy.Tab"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.planner.PlannerActivity"
             android:exported="false"
+            android:theme="@style/Theme.Mealzy.Tab"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.profile.EditProfileActivity"
@@ -52,6 +54,7 @@
         <activity
             android:name=".ui.home.HomeActivity"
             android:exported="false"
+            android:theme="@style/Theme.Mealzy.Tab"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.history.HistoryActivity"

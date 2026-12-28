@@ -1,15 +1,23 @@
 package com.mealzy.app.ui.common
 
 import android.app.Activity
+import android.app.Activity.OVERRIDE_TRANSITION_CLOSE
+import android.app.Activity.OVERRIDE_TRANSITION_OPEN
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.activity.ComponentActivity
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.children
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import com.mealzy.app.R
 import com.mealzy.app.ui.home.HomeActivity
 import com.mealzy.app.ui.planner.PlannerActivity
@@ -19,6 +27,9 @@ object BottomNav {
 
     enum class Tab { MEAL_PLAN, LOG_MEAL, PROFILE }
 
+    /** A tab was tapped, and its page isn't on screen yet. */
+    private var switching = false
+
     /**
      * Wires the included layout_bottom_nav: styles the selected tab and handles taps.
      * Home / Profile: dark green icon + bold label + mint highlight when selected, gray otherwise.
@@ -26,7 +37,8 @@ object BottomNav {
      * orange highlight and the tile inverts (white tile, orange outline, orange "+").
      * The label stays orange, bold when selected.
      */
-    fun setup(activity: Activity, current: Tab) {
+    fun setup(activity: ComponentActivity, current: Tab) {
+        fadeBetweenTabs(activity)
         bind(activity, current, Tab.MEAL_PLAN,
             R.id.btnMealPlan, R.id.ivNavMealPlan, R.id.tvNavMealPlan,
             HomeActivity::class.java)
@@ -38,6 +50,24 @@ object BottomNav {
         bind(activity, current, Tab.PROFILE,
             R.id.btnProfile, R.id.ivNavProfile, R.id.tvNavProfile,
             ProfileActivity::class.java)
+    }
+
+    private fun fadeBetweenTabs(activity: ComponentActivity) {
+        // Theme.Mealzy.Tab does the same on older versions.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            activity.overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, R.anim.tab_in, R.anim.tab_stay)
+            activity.overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, R.anim.tab_stay, R.anim.tab_out)
+        }
+        // The page grows into place. The bar at the bottom stays still.
+        activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) {
+                if (!switching) return
+                switching = false
+                activity.findViewById<ViewGroup>(R.id.main).children
+                    .filter { it.findViewById<View>(R.id.btnMealPlan) == null }
+                    .forEach { Motion.growIn(it, from = 0.97f) }
+            }
+        })
     }
 
     private fun bind(
@@ -104,6 +134,7 @@ object BottomNav {
             // above it; SINGLE_TOP reuses it instead of creating a copy.
             val intent = Intent(activity, target)
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            switching = true
             activity.startActivity(intent)
         }
     }

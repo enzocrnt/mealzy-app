@@ -75,6 +75,26 @@ class PlannerViewModelTest {
     }
 
     @Test
+    fun saysNoMatchesOnlyAfterTheOnlineSearchFoundNothing() = runTest(main.dispatcher) {
+        viewModel.search("zzzz")
+        assertFalse(viewModel.state.value.noMatches) // still searching
+        advanceTimeBy(401)
+        assertFalse(viewModel.state.value.noMatches) // found online
+        viewModel.hideSuggestions() // after choosing one
+        assertFalse(viewModel.state.value.noMatches)
+
+        usda.results = emptyList()
+        viewModel.search("zzzzz")
+        advanceTimeBy(401)
+        assertTrue(viewModel.state.value.noMatches)
+        viewModel.search("rice")
+        assertFalse(viewModel.state.value.noMatches)
+        online = false
+        viewModel.search("zzzz")
+        assertTrue(viewModel.state.value.noMatches)
+    }
+
+    @Test
     fun hiddenSuggestionsStayHidden() = runTest(main.dispatcher) {
         viewModel.search("rice")
         viewModel.hideSuggestions()

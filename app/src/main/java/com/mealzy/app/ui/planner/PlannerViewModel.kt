@@ -38,7 +38,9 @@ data class PlannerUiState(
     /** Local foods matching [query], shown a page at a time. */
     val foods: List<FoodItem> = emptyList(),
     val hasMoreFoods: Boolean = false,
-    val suggestions: List<Suggestion> = emptyList()
+    val suggestions: List<Suggestion> = emptyList(),
+    /** The search for [query] is over and found nothing, here or online. */
+    val noMatches: Boolean = false
 )
 
 data class DayMeals(val date: LocalDate, val meals: List<Meal>)
@@ -109,16 +111,21 @@ class PlannerViewModel(
 
         val local = if (query.length < 2) emptyList()
         else LocalFoods.search(query).take(4).map { Suggestion(it, online = false) }
-        _state.update { it.withFoods(query).copy(suggestions = local) }
-
         // Online suggestions are optional: skipped without a message when offline or on an error.
-        if (query.length < 3 || !isOnline()) return
+        val searchOnline = query.length >= 3 && isOnline()
+        _state.update {
+            val next = it.withFoods(query).copy(suggestions = local)
+            next.copy(noMatches = query.length >= 2 && next.foods.isEmpty() && !searchOnline)
+        }
+        if (!searchOnline) return
         suggestJob = viewModelScope.launch {
             delay(TYPING_PAUSE_MS)
-            attempt { onlineFoods.search(query, limit = 6) }.onSuccess { found ->
-                _state.update { state ->
-                    state.copy(suggestions = local + found.take(5).map { Suggestion(it, online = true) })
-                }
+            val found = attempt { onlineFoods.search(query, limit = 6) }.getOrDefault(emptyList())
+            _state.update { state ->
+                state.copy(
+                    suggestions = local + found.take(5).map { Suggestion(it, online = true) },
+                    noMatches = state.foods.isEmpty() && found.isEmpty()
+                )
             }
         }
     }

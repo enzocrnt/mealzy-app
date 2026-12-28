@@ -264,18 +264,17 @@ class PlannerActivity : AppCompatActivity() {
 
     private fun renderSearchStatus(state: PlannerUiState) {
         val found = state.suggestions.size
-        val nothing = state.query.length >= 2 && found == 0 && state.foods.isEmpty()
         val status = when {
             found > 0 -> resources.getQuantityString(R.plurals.foods_found, found, found)
-            nothing -> getString(R.string.no_foods_found)
+            state.noMatches -> getString(R.string.no_foods_found)
             else -> ""
         }
         findViewById<TextView>(R.id.tvSearchStatus).apply {
             isVisible = status.isNotEmpty()
             if (text.toString() != status) text = status // set only on a change: it is read aloud
-            minHeight = if (nothing) dp(48) else 0
+            minHeight = if (state.noMatches) dp(48) else 0
             setOnClickListener { showCustomMeal(state.query) }
-            isClickable = nothing
+            isClickable = state.noMatches
         }
     }
 

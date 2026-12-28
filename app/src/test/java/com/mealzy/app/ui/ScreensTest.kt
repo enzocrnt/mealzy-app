@@ -600,19 +600,25 @@ class ScreensTest {
     @Test
     fun theThemeCanBeChanged() {
         val profile = open<ProfileActivity>().get()
-        assertEquals("Same as phone", profile.text(R.id.tvThemeValue))
+        assertEquals("Light", profile.text(R.id.tvThemeValue))
         profile.click(R.id.btnTheme)
         profile.savePicture("dialog_theme", ShadowDialog.getLatestDialog())
-        ShadowDialog.getLatestDialog().findViewById<ViewGroup>(R.id.llThemeOptions).getChildAt(2).performClick()
+        ShadowDialog.getLatestDialog().findViewById<ViewGroup>(R.id.llThemeOptions).getChildAt(1).performClick()
         settle()
         assertEquals(ThemeMode.DARK, ThemeMode.saved(profile))
         assertEquals(AppCompatDelegate.MODE_NIGHT_YES, AppCompatDelegate.getDefaultNightMode())
-        ThemeMode.SYSTEM.apply()
+        ThemeMode.LIGHT.apply()
+    }
+
+    @Test
+    fun theAppStartsLightOnADarkPhone() {
+        RuntimeEnvironment.setQualifiers("+night")
+        assertEquals(0xFFF7F9F3.toInt(), open<HomeActivity>().get().getColor(R.color.mealzy_bg))
     }
 
     @Test
     fun screensHaveADarkVersion() {
-        RuntimeEnvironment.setQualifiers("+night")
+        ThemeMode.DARK.apply()
         addMeals()
         addWeights()
         val home = open<HomeActivity>().get()
@@ -621,6 +627,7 @@ class ScreensTest {
         open<PlannerActivity>().get().savePicture("dark_planner")
         open<HistoryActivity>().get().savePicture("dark_history")
         open<ProfileActivity>().get().savePicture("dark_profile")
+        ThemeMode.LIGHT.apply()
     }
 
     @Test

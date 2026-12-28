@@ -146,6 +146,7 @@
 
                         <com.google.android.material.progressindicator.CircularProgressIndicator
                             android:id="@+id/progressCalories"
+                            android:saveEnabled="false"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:max="2000"

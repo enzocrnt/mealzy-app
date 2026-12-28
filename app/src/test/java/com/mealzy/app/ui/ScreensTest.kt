@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.NumberPicker
+import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
@@ -279,6 +280,16 @@ class ScreensTest {
         settle()
         assertEquals("0", home.text(R.id.txtTotalCalories))
         assertEquals(1f, home.findViewById<View>(R.id.llPlan).alpha)
+    }
+
+    @Test
+    fun theRingIsRightAfterRotatingWhileItFills() {
+        addMeals()
+        val controller = open<HomeActivity>()
+        controller.get().findViewById<ProgressBar>(R.id.progressCalories).progress = 100 // still filling
+        controller.recreate()
+        settle()
+        assertEquals(350, controller.get().findViewById<ProgressBar>(R.id.progressCalories).progress)
     }
 
     @Test

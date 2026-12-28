@@ -34,6 +34,7 @@ import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.BottomNav
 import com.mealzy.app.ui.common.DayPicker
 import com.mealzy.app.ui.common.MealListView
+import com.mealzy.app.ui.common.Motion
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.dayTitle
 import com.mealzy.app.ui.common.formatFullDate
@@ -63,6 +64,7 @@ class PlannerActivity : AppCompatActivity() {
     /** Set when arriving from Home: that meal's card is scrolled into view and outlined once. */
     private var highlightMealId: String? = null
 
+    private var shownType: String? = null
     private lateinit var typeTiles: Map<String, TypeTile>
     private lateinit var foodAdapter: FoodAdapter
     private lateinit var suggestionAdapter: SuggestionAdapter
@@ -104,7 +106,7 @@ class PlannerActivity : AppCompatActivity() {
         }
 
         collectWhileStarted(viewModel.state, ::render)
-        collectWhileStarted(viewModel.dayMeals) { meals -> meals?.let(::renderMeals) }
+        collectWhileStarted(viewModel.dayMeals) { it?.let(::renderMeals) }
         collectWhileStarted(viewModel.events, ::onEvent)
     }
 
@@ -214,11 +216,13 @@ class PlannerActivity : AppCompatActivity() {
 
     /**
      * Selected type gets a ring in its accent colour drawn INSIDE the circle (as a foreground),
-     * so nothing grows past the view bounds and the border can't be clipped. No scaling.
+     * so nothing grows past the view bounds and the border can't be clipped.
      */
     private fun highlightCategory(selectedType: String) {
         typeTiles.forEach { (type, tile) ->
             val selected = type == selectedType
+            val justChosen = selected && shownType != null && shownType != type
+            if (justChosen) Motion.growIn(tile.circle, from = 0.85f)
             val accent = ContextCompat.getColor(this, tile.accentRes)
 
             (tile.label.parent as View).isSelected = selected // screen readers say it
@@ -238,6 +242,7 @@ class PlannerActivity : AppCompatActivity() {
             )
             tile.label.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
+        shownType = selectedType
     }
 
     // ---------- Rendering ----------
@@ -245,6 +250,7 @@ class PlannerActivity : AppCompatActivity() {
     private fun render(state: PlannerUiState) {
         findViewById<TextView>(R.id.tvLogDayLabel).text = dayTitle(state.date, state.today)
         findViewById<TextView>(R.id.tvLogDate).text = formatFullDate(state.date)
+        Motion.slideToDay(findViewById(R.id.llLogDay), state.date)
         findViewById<TextView>(R.id.tvRecentTitle).text = "Meals for ${formatMonthDay(state.date)}"
         highlightCategory(state.mealType)
 
@@ -273,10 +279,10 @@ class PlannerActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderMeals(meals: List<Meal>) {
+    private fun renderMeals(day: DayMeals) {
         mealList.highlightId = highlightMealId
-        mealList.submit(meals)
-        findViewById<View>(R.id.tvRecentEmpty).isVisible = meals.isEmpty()
+        mealList.submit(day.date, day.meals)
+        findViewById<View>(R.id.tvRecentEmpty).isVisible = day.meals.isEmpty()
         scrollToHighlighted()
     }
 

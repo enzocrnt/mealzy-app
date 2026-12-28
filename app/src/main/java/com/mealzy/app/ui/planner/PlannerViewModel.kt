@@ -41,6 +41,8 @@ data class PlannerUiState(
     val suggestions: List<Suggestion> = emptyList()
 )
 
+data class DayMeals(val date: LocalDate, val meals: List<Meal>)
+
 sealed interface PlannerEvent {
     data class Planned(val name: String, val mealType: String) : PlannerEvent
     data class Updated(val mealId: String) : PlannerEvent
@@ -77,12 +79,12 @@ class PlannerViewModel(
     private val _events = Channel<PlannerEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    /** The planned and consumed meals of the chosen date. Null until loaded. */
-    val dayMeals: StateFlow<List<Meal>?> = _state
+    /** The chosen date with its planned and consumed meals. Null until loaded. */
+    val dayMeals: StateFlow<DayMeals?> = _state
         .map { it.date }
         .distinctUntilChanged()
         .flatMapLatest { day ->
-            meals.observeDay(day).orNullOnError { _events.send(PlannerEvent.LoadFailed(it)) }
+            meals.observeDay(day).map { DayMeals(day, it) }.orNullOnError { _events.send(PlannerEvent.LoadFailed(it)) }
         }
         .stateIn(viewModelScope, whileVisible, null)
 

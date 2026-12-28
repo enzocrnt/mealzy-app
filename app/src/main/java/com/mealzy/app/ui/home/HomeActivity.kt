@@ -18,6 +18,7 @@ import com.mealzy.app.ui.common.AppToast
 import com.mealzy.app.ui.common.BottomNav
 import com.mealzy.app.ui.common.DayPicker
 import com.mealzy.app.ui.common.MealListView
+import com.mealzy.app.ui.common.Motion
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.dayTitle
 import com.mealzy.app.ui.common.formatFullDate
@@ -59,6 +60,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var tvMealCount: TextView
     private lateinit var llPlanEmpty: View
     private lateinit var progressCalories: ProgressBar
+    private var animate = true
     private lateinit var mealList: MealListView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,6 +69,7 @@ class HomeActivity : AppCompatActivity() {
         setContentView(R.layout.activity_home)
         padForSystemBars()
         bindViews()
+        animate = savedInstanceState == null // not again after a rotation
 
         findViewById<TextView>(R.id.tvQuote).text =
             quotes[LocalDate.now().dayOfYear % quotes.size]
@@ -137,21 +140,23 @@ class HomeActivity : AppCompatActivity() {
     private fun render(state: HomeUiState) {
         tvDayLabel.text = dayTitle(state.date, state.today)
         txtCurrentDate.text = formatFullDate(state.date)
+        Motion.slideToDay(findViewById(R.id.llDay), state.date)
 
         val day = state.day ?: return // keeps the last day on screen while the next one loads
         val remaining = day.remainingKcal
 
         tvGreeting.text = "Hi, ${day.firstName} 👋"
-        mealList.submit(day.meals, state.canConsume)
+        mealList.submit(state.date, day.meals, state.canConsume)
         llPlanEmpty.isVisible = day.meals.isEmpty()
 
         txtCalorieGoal.text = "${formatInt(day.goal)} kcal"
-        txtTotalCalories.text = formatInt(day.consumedKcal)
-        txtRemainingCalories.text = formatInt(abs(remaining))
+        Motion.countTo(txtTotalCalories, day.consumedKcal, animate = animate)
+        Motion.countTo(txtRemainingCalories, abs(remaining), start = day.goal, animate = animate)
         tvRemainingLabel.text = if (remaining >= 0) "kcal left" else "kcal over"
 
         progressCalories.max = day.goal.coerceAtLeast(1)
-        progressCalories.progress = minOf(day.consumedKcal, day.goal).coerceAtLeast(0)
+        Motion.fillTo(progressCalories, minOf(day.consumedKcal, day.goal).coerceAtLeast(0), animate)
+        animate = true
 
         tvStatus.text = when {
             day.consumedCount == 0 -> "Nothing eaten yet"

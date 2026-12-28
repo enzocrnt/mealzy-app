@@ -31,6 +31,7 @@ import com.mealzy.app.domain.ProfileLimits
 import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.ui.Router
 import com.mealzy.app.ui.common.AppToast
+import com.mealzy.app.ui.common.Motion
 import com.mealzy.app.ui.common.WeightLossWarning
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.formatInt
@@ -305,6 +306,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun showStep(step: Step) {
+        val before = shownStep
         shownStep = step
         val number = step.ordinal + 1
         val spoken = getString(R.string.step_of, number, Step.entries.size)
@@ -316,8 +318,7 @@ class OnboardingActivity : AppCompatActivity() {
         pages.forEachIndexed { i, page ->
             page.isVisible = i == step.ordinal
         }
-        pages[step.ordinal].alpha = 0f
-        pages[step.ordinal].animate().alpha(1f).setDuration(200).start()
+        if (before != null) Motion.slideIn(pages[step.ordinal], step.compareTo(before).coerceIn(-1, 1))
 
         pbProgress.setProgressCompat(number, true)
         tvStep.text = "$number / ${Step.entries.size}"

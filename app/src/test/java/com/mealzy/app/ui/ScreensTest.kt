@@ -239,6 +239,49 @@ class ScreensTest {
     }
 
     @Test
+    fun aMealKeepsItsCardWhileTheListChanges() {
+        addMeals()
+        val planner = open<PlannerActivity>().get()
+        fun card(name: String) = planner.window.decorView.all()
+            .first { it is TextView && it.id == R.id.tvPlanName && it.text.toString() == name }
+        val lunch = card("Chicken adobo with rice")
+
+        app.meals.all.value = app.meals.all.value.filter { it.id != "a" } + meal("e", today, 90, "Banana", "Snacks")
+        settle()
+        assertTrue(lunch === card("Chicken adobo with rice"))
+        assertTrue(!planner.shows("Tapsilog"))
+        val list = planner.findViewById<ViewGroup>(R.id.llPlanned)
+        assertEquals(4, list.childCount) // two headers and two cards
+        assertTrue(list.all().all { it.alpha == 1f })
+    }
+
+    @Test
+    fun animationsEndOnTheRightValues() {
+        addMeals()
+        val home = open<HomeActivity>().get()
+        home.window.decorView.all().first { it.id == R.id.btnPlanConsume && it.isEnabled }.performClick()
+        settle(150)
+        home.savePicture("motion_consume")
+        settle()
+        assertEquals("770", home.text(R.id.txtTotalCalories))
+        assertEquals("1,030", home.text(R.id.txtRemainingCalories))
+
+        home.findViewById<View>(R.id.btnPrevDay).performClick()
+        settle(80)
+        home.savePicture("motion_day")
+        settle()
+        assertEquals("Yesterday", home.text(R.id.tvDayLabel))
+        assertEquals("1,650", home.text(R.id.txtTotalCalories))
+        assertEquals(0f, home.findViewById<View>(R.id.llDay).translationX)
+
+        // Going through days quickly must not leave anything half visible.
+        repeat(3) { home.findViewById<View>(R.id.btnNextDay).performClick(); settle(40) }
+        settle()
+        assertEquals("0", home.text(R.id.txtTotalCalories))
+        assertEquals(1f, home.findViewById<View>(R.id.llPlan).alpha)
+    }
+
+    @Test
     fun largeTextStillFits() {
         RuntimeEnvironment.setFontScale(2f)
         addMeals()

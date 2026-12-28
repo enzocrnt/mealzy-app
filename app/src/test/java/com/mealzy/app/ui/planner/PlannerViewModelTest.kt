@@ -35,7 +35,7 @@ class PlannerViewModelTest {
         viewModel.moveDays(1)
         viewModel.plan("Sinigang", 320)
 
-        val saved = shown.last()!!.single()
+        val saved = shown.last()!!.meals.single()
         assertEquals("2026-03-11", saved.date)
         assertEquals("Dinner", saved.mealType)
         assertFalse(saved.isConsumed)

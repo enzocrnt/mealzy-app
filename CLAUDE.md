@@ -37,5 +37,6 @@ Releases: `docs/RELEASING.md`. The signing key exists only as secrets of the Git
 - Show feedback with `AppToast` and dialogs with `AppDialog`/`cardDialog`, never stock toasts or alert buttons. Icons are our own `ic_*` drawables.
 - No hex colors in layouts or code: use `@color/` names and give each a value in `values-night/colors.xml`. White text goes on `mealzy_action`, not `mealzy_green`, which turns light in dark mode. `ColorContrastTest` checks both modes.
 - Texts in layouts come from `strings.xml`. Icon buttons in rows need a spoken label that names the item, touch targets are at least 48dp, and text must fit at double font size.
+- Animations go through `Motion` (or `@animator/press` for buttons): short, only when something changed, never again after a rotation.
 - `minSdk` is 26; keep `lintDebug` free of errors.
 - Conventional commits (`feat:`, `fix:`, `refactor:` ...), one change each, no AI co-author or attribution lines.

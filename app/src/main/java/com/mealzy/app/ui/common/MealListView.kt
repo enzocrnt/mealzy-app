@@ -4,16 +4,19 @@ import android.graphics.drawable.Drawable
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.mealzy.app.R
 import com.mealzy.app.data.Meal
 import com.mealzy.app.data.MealTypes
+import java.time.LocalDate
 
 /**
  * Draws meals grouped by Breakfast / Lunch / Dinner / Snacks into [container].
@@ -38,40 +41,69 @@ class MealListView(
     )
 
     var highlightId: String? = null
+    private val headers = HashMap<String, TextView>()
     private val rowsById = HashMap<String, View>()
+    private var shown: List<Meal>? = null
+    private var shownDay: LocalDate? = null
 
     /** The card currently drawn for [id], or null if that meal is not in the list. */
     fun viewFor(id: String): View? = rowsById[id]
 
-    /** consumeEnabled = false greys out Consume (e.g. future dates). */
-    fun submit(meals: List<Meal>, consumeEnabled: Boolean = true) {
-        val focus = focusedButton()
-        container.removeAllViews()
-        rowsById.clear()
-        val inflater = LayoutInflater.from(container.context)
+    /**
+     * Shows the meals of [day]. Each meal keeps its card while it is in the list, so cards can glide
+     * to their new places. consumeEnabled = false greys out Consume (e.g. future dates).
+     */
+    fun submit(day: LocalDate, meals: List<Meal>, consumeEnabled: Boolean = true) {
+        val before = shownDay
+        when {
+            before == null -> Unit // the page itself is still appearing
+            before != day -> Motion.slideIn(container, day.compareTo(before).coerceIn(-1, 1))
+            shown != meals -> Motion.animateChanges(container.parent as ViewGroup)
+        }
+        shown = meals
+        shownDay = day
 
+        val views = ArrayList<View>()
         for (type in MealTypes.ALL) {
             val group = meals.filter { it.mealType == type }
             if (group.isEmpty()) continue
-
-            val header = inflater.inflate(R.layout.item_plan_header, container, false) as TextView
-            header.text = "${icons[type].orEmpty()} $type"
-            header.contentDescription = type
-            container.addView(header)
-
+            views += headers.getOrPut(type) { newHeader(type) }
             for (meal in group) {
-                val row = inflater.inflate(R.layout.item_plan_meal, container, false)
+                val row = rowsById.getOrPut(meal.id) { inflate(R.layout.item_plan_meal) }
                 bindItem(row, meal, consumeEnabled)
-                container.addView(row)
-                rowsById[meal.id] = row
+                views += row
             }
+        }
+        arrange(views)
+    }
+
+    private fun inflate(layout: Int): View =
+        LayoutInflater.from(container.context).inflate(layout, container, false)
+
+    private fun newHeader(type: String) = (inflate(R.layout.item_plan_header) as TextView).apply {
+        text = "${icons[type].orEmpty()} $type"
+        contentDescription = type
+    }
+
+    /** Makes the container hold exactly [views], touching only what changed. */
+    private fun arrange(views: List<View>) {
+        val focus = focusedButton()
+        val keep = views.toSet()
+        // Forgotten, not reused: a removed card may still be fading out.
+        headers.values.retainAll(keep)
+        rowsById.values.retainAll(keep)
+        container.children.filter { it !in keep }.toList().forEach(container::removeView)
+        views.forEachIndexed { i, view ->
+            if (container.getChildAt(i) === view) return@forEachIndexed
+            container.removeView(view)
+            container.addView(view, i)
         }
         focus?.let(::restoreFocus)
     }
 
     private class Focus(val mealId: String, val viewId: Int, val spoken: Boolean)
 
-    /** Where a screen reader or keyboard is in this list, so that redrawing doesn't lose the place. */
+    /** Where a screen reader or keyboard is in this list, so that a change doesn't lose the place. */
     private fun focusedButton(): Focus? {
         for ((id, row) in rowsById) {
             val views = listOf(row) + BUTTONS.map { row.findViewById<View>(it) }
@@ -86,6 +118,7 @@ class MealListView(
         val row = rowsById[focus.mealId]
         val view = row?.findViewById<View>(focus.viewId) ?: row ?: container.getChildAt(0) ?: return
         view.post {
+            if (view.isFocused || view.isAccessibilityFocused) return@post // the card stayed
             if (focus.spoken) {
                 view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
             } else {
@@ -115,9 +148,9 @@ class MealListView(
         consume.contentDescription =
             res.getString(if (meal.isConsumed) R.string.consumed_named else R.string.consume_named, meal.name)
 
-        if (meal.id == highlightId) {
-            row.setBackgroundResource(R.drawable.bg_option_selected)
-        }
+        row.setBackgroundResource(
+            if (meal.id == highlightId) R.drawable.bg_option_selected else R.drawable.bg_card
+        )
 
         val clickHandler = onItemClick
         if (clickHandler != null) {
@@ -141,6 +174,7 @@ class MealListView(
             if (meal.isConsumed) {
                 consume.text = "Consumed ✓"
                 consume.isEnabled = false
+                consume.alpha = 1f
             } else {
                 consume.text = "Consume"
                 // Stays tappable on other days so it can explain why it can't be used.

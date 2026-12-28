@@ -115,7 +115,7 @@
                     android:textStyle="bold"
                     android:textColor="@color/white"
                     android:backgroundTint="@color/mealzy_action_bright"
-                    android:stateListAnimator="@null"/>
+                    android:stateListAnimator="@animator/press"/>
 
                 <TextView
                     android:id="@+id/tvRegister"

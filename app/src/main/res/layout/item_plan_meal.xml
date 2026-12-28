@@ -59,7 +59,7 @@
         android:minWidth="0dp"
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
-        android:stateListAnimator="@null"
+        android:stateListAnimator="@animator/press"
         android:text="@string/consume"
         android:textAllCaps="false"
         android:textColor="@color/white"

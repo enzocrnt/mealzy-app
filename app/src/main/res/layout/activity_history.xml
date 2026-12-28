@@ -50,7 +50,7 @@
         android:layout_height="55dp"
         android:layout_marginTop="14dp"
         android:backgroundTint="@color/mealzy_action"
-        android:stateListAnimator="@null"
+        android:stateListAnimator="@animator/press"
         android:text="@string/infos_back_cd"
         android:textAllCaps="false"
         android:textColor="@color/white"

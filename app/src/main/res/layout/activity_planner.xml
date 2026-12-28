@@ -87,37 +87,45 @@
                             android:paddingBottom="6dp">
 
                             <LinearLayout
+                                android:id="@+id/llLogDay"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
+                                android:gravity="center"
+                                android:orientation="vertical">
 
-                                <TextView
-                                    android:id="@+id/tvLogDayLabel"
+                                <LinearLayout
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    tools:text="Today"
-                                    android:textColor="@color/mealzy_green"
-                                    android:textSize="20sp"
-                                    android:textStyle="bold" />
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
 
-                                <ImageView
-                                    android:layout_width="26dp"
-                                    android:layout_height="26dp"
-                                    android:layout_marginStart="8dp"
-                                    android:importantForAccessibility="no"
-                                    android:scaleType="fitCenter"
-                                    android:src="@drawable/mealzy_logo" />
+                                    <TextView
+                                        android:id="@+id/tvLogDayLabel"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        tools:text="Today"
+                                        android:textColor="@color/mealzy_green"
+                                        android:textSize="20sp"
+                                        android:textStyle="bold" />
+
+                                    <ImageView
+                                        android:layout_width="26dp"
+                                        android:layout_height="26dp"
+                                        android:layout_marginStart="8dp"
+                                        android:importantForAccessibility="no"
+                                        android:scaleType="fitCenter"
+                                        android:src="@drawable/mealzy_logo" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tvLogDate"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    tools:text="December 12, 2026"
+                                    android:textColor="@color/mealzy_muted"
+                                    android:textSize="12sp" />
                             </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/tvLogDate"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="1dp"
-                                tools:text="December 12, 2026"
-                                android:textColor="@color/mealzy_muted"
-                                android:textSize="12sp" />
                         </LinearLayout>
 
                         <ImageButton
@@ -387,7 +395,7 @@
                         android:minHeight="48dp"
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
-                        android:stateListAnimator="@null"
+                        android:stateListAnimator="@animator/press"
                         android:text="@string/add_custom"
                         android:textAllCaps="false"
                         android:textColor="@color/mealzy_nav_active"
@@ -437,7 +445,7 @@
                     android:background="@drawable/bg_btn_gradient"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:stateListAnimator="@null"
+                    android:stateListAnimator="@animator/press"
                     android:text="@string/load_more"
                     android:textAllCaps="false"
                     android:textColor="@color/white"

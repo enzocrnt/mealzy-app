@@ -1,6 +1,5 @@
 package com.mealzy.app.ui.chart
 
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -12,12 +11,12 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.withSave
 import com.mealzy.app.R
 import com.mealzy.app.domain.formatNumber
+import com.mealzy.app.ui.common.Motion
 import com.mealzy.app.ui.common.formatInt
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -51,6 +50,7 @@ class ChartView @JvmOverloads constructor(
 
     private var data: ChartData? = null
     private var ticks = listOf(0.0, 1.0)
+    private var tickLabels = ticks.map(::tickLabel)
     private var selected = -1
 
     private val plot = RectF()
@@ -102,13 +102,9 @@ class ChartView @JvmOverloads constructor(
     /** Set to false to draw the next data at once, e.g. after a rotation. */
     var animateNext = true
     private var grown = 1f // from 0 (only the axes) to 1
-    private val growth = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = GROW_MS
-        interpolator = DecelerateInterpolator()
-        addUpdateListener {
-            grown = it.animatedValue as Float
-            invalidate()
-        }
+    private val growth = Motion.growth {
+        grown = it
+        invalidate()
     }
 
     override fun onDetachedFromWindow() {
@@ -125,6 +121,7 @@ class ChartView @JvmOverloads constructor(
         val all = values + listOfNotNull(newData.reference?.value)
         val low = if (newData.style == ChartData.Style.BARS) 0.0 else all.minOrNull() ?: 0.0
         ticks = chartTicks(low, all.maxOrNull() ?: 1.0)
+        tickLabels = ticks.map(::tickLabel)
         // The newest value is the one people look for first.
         selected = newData.points.indexOfLast { it.value != null }
         contentDescription = listOfNotNull(newData.reference?.label)
@@ -145,7 +142,7 @@ class ChartView @JvmOverloads constructor(
     }
 
     private fun placePlot(data: ChartData) {
-        val gutter = ticks.maxOf { axisText.measureText(tickLabel(it)) } + dp(8f)
+        val gutter = tickLabels.maxOf(axisText::measureText) + dp(8f)
         val legend = if (data.reference == null) 0f else axisLine + dp(6f)
         plot.set(
             paddingLeft + gutter,
@@ -168,10 +165,10 @@ class ChartView @JvmOverloads constructor(
 
     private fun drawGrid(canvas: Canvas, data: ChartData) {
         axisText.textAlign = Paint.Align.RIGHT
-        for (tick in ticks) {
+        ticks.forEachIndexed { i, tick ->
             val y = y(tick)
             canvas.drawLine(plot.left, y, plot.right, y, grid)
-            canvas.drawText(tickLabel(tick), plot.left - dp(8f), y + axisText.textSize * 0.35f, axisText)
+            canvas.drawText(tickLabels[i], plot.left - dp(8f), y + axisText.textSize * 0.35f, axisText)
         }
         for (point in data.points) {
             val label = point.axisLabel ?: continue
@@ -284,6 +281,5 @@ class ChartView @JvmOverloads constructor(
 
     private companion object {
         const val MAX_DOTS = 14
-        const val GROW_MS = 450L
     }
 }

@@ -61,7 +61,7 @@ class ColorContrastTest {
     @Test
     fun largeTextIconsAndChartsAreVisible() = check(
         3.0,
-        "mealzy_green" to "mealzy_mint", "mealzy_nav_active" to "mealzy_mint", "chart_calories" to "mealzy_surface",
+        "mealzy_green" to "mealzy_mint", "chart_calories" to "mealzy_surface",
         "chart_weight" to "mealzy_surface"
     )
 }

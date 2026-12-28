@@ -12,6 +12,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import com.mealzy.app.R
 import java.time.LocalDate
+import kotlin.math.sign
 
 /**
  * The app's animations. They are short, never delay a tap, and only run when something changed.
@@ -21,6 +22,7 @@ object Motion {
 
     private const val QUICK_MS = 220L
     private const val COUNT_MS = 600L
+    private const val GROW_MS = 450L
     private const val SLIDE_DP = 32
 
     /** Counts from the number on screen, or from [start] when there is none yet, to [value]. */
@@ -30,8 +32,17 @@ object Motion {
         }
 
     /** Fills or empties a progress ring in step with [countTo]. */
-    fun fillTo(ring: ProgressBar, value: Int, animate: Boolean = true) =
+    fun fillTo(ring: ProgressBar, value: Int, animate: Boolean = true) {
+        ring.isSaveEnabled = false // or a rotation would restore a half-filled ring
         run(ring, value, ring.progress, animate) { ring.progress = it }
+    }
+
+    /** Calls [onFrame] with a value going from 0 to 1 each time it is started. */
+    fun growth(onFrame: (Float) -> Unit): ValueAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = GROW_MS
+        interpolator = DecelerateInterpolator()
+        addUpdateListener { onFrame(it.animatedValue as Float) }
+    }
 
     private fun run(view: View, value: Int, from: Int, animate: Boolean, show: (Int) -> Unit) {
         val shown = view.getTag(R.id.motion_value) as? Int
@@ -51,20 +62,22 @@ object Motion {
         animator.start()
     }
 
-    /** Slides [view] in from the side the person is moving toward: [direction] 1 is forward, -1 is back. */
+    /** Slides [view] in from the side the person is moving toward: forward if [direction] is above 0. */
     fun slideIn(view: View, direction: Int) {
         view.animate().cancel()
         view.alpha = 0f
-        view.translationX = SLIDE_DP * view.resources.displayMetrics.density * direction
+        view.translationX = SLIDE_DP * view.resources.displayMetrics.density * direction.sign
         view.animate().alpha(1f).translationX(0f)
             .setDuration(QUICK_MS).setInterpolator(DecelerateInterpolator()).start()
     }
 
-    /** Slides [view] when it changes to another [date]. Not the first time. */
-    fun slideToDay(view: View, date: LocalDate) {
+    /** Slides [view] when it changes to another [date], but not the first time. Returns whether the date is new. */
+    fun slideToDay(view: View, date: LocalDate): Boolean {
         val shown = view.getTag(R.id.motion_value) as? LocalDate
+        if (shown == date) return false
         view.setTag(R.id.motion_value, date)
-        if (shown != null && shown != date) slideIn(view, date.compareTo(shown).coerceIn(-1, 1))
+        if (shown != null) slideIn(view, date.compareTo(shown))
+        return true
     }
 
     /** Grows [view] into its normal size. It never gets bigger than that, so nothing is cut off. */

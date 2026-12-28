@@ -44,7 +44,6 @@ class MealListView(
     private val headers = HashMap<String, TextView>()
     private val rowsById = HashMap<String, View>()
     private var shown: List<Meal>? = null
-    private var shownDay: LocalDate? = null
 
     /** The card currently drawn for [id], or null if that meal is not in the list. */
     fun viewFor(id: String): View? = rowsById[id]
@@ -54,14 +53,9 @@ class MealListView(
      * to their new places. consumeEnabled = false greys out Consume (e.g. future dates).
      */
     fun submit(day: LocalDate, meals: List<Meal>, consumeEnabled: Boolean = true) {
-        val before = shownDay
-        when {
-            before == null -> Unit // the page itself is still appearing
-            before != day -> Motion.slideIn(container, day.compareTo(before).coerceIn(-1, 1))
-            shown != meals -> Motion.animateChanges(container.parent as ViewGroup)
-        }
+        val newDay = Motion.slideToDay(container, day)
+        if (!newDay && shown != meals) Motion.animateChanges(container.parent as ViewGroup)
         shown = meals
-        shownDay = day
 
         val views = ArrayList<View>()
         for (type in MealTypes.ALL) {

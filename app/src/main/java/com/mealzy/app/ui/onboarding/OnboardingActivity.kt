@@ -318,7 +318,7 @@ class OnboardingActivity : AppCompatActivity() {
         pages.forEachIndexed { i, page ->
             page.isVisible = i == step.ordinal
         }
-        if (before != null) Motion.slideIn(pages[step.ordinal], step.compareTo(before).coerceIn(-1, 1))
+        if (before != null) Motion.slideIn(pages[step.ordinal], step.compareTo(before))
 
         pbProgress.setProgressCompat(number, true)
         tvStep.text = "$number / ${Step.entries.size}"

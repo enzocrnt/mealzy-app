@@ -213,6 +213,7 @@ class ScreensTest {
         assertTrue(planner.findViewById<View>(R.id.btnDinner).isSelected)
         assertTrue(!planner.findViewById<View>(R.id.btnBreakfast).isSelected)
         assertTrue(planner.findViewById<View>(R.id.btnLogMeal).isSelected)
+        assertTrue(planner.shows("Plan Meals"))
     }
 
     @Test
@@ -290,6 +291,15 @@ class ScreensTest {
         controller.recreate()
         settle()
         assertEquals(350, controller.get().findViewById<ProgressBar>(R.id.progressCalories).progress)
+    }
+
+    @Test
+    fun countingUpDoesNotLayOutTheScreenAgain() {
+        addMeals()
+        val home = open<HomeActivity>().get()
+        val total = home.findViewById<TextView>(R.id.txtTotalCalories)
+        total.text = "360"
+        assertTrue(!total.isLayoutRequested)
     }
 
     @Test

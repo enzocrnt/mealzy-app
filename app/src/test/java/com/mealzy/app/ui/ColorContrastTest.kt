@@ -45,7 +45,7 @@ class ColorContrastTest {
         "mealzy_text" to "mealzy_bg", "mealzy_text" to "mealzy_surface", "mealzy_text" to "mealzy_mint_soft",
         "mealzy_text" to "mealzy_auth_card", "mealzy_text" to "mealzy_auth_field",
         "mealzy_muted" to "mealzy_bg", "mealzy_muted" to "mealzy_surface", "mealzy_muted" to "mealzy_auth_card",
-        "mealzy_green" to "mealzy_bg", "mealzy_green" to "mealzy_surface",
+        "mealzy_nav_active" to "mealzy_mint", "mealzy_green" to "mealzy_bg", "mealzy_green" to "mealzy_surface",
         "mealzy_danger" to "mealzy_surface", "mealzy_danger" to "mealzy_coral_tint",
         "mealzy_warning_text" to "mealzy_warning",
         "white" to "mealzy_action", "white" to "mealzy_danger_action", "white" to "mealzy_inverse",
@@ -55,7 +55,7 @@ class ColorContrastTest {
         "mealzy_muted_light" to "mealzy_bg", "mealzy_muted_light" to "mealzy_auth_field",
         "mealzy_green_bright" to "mealzy_bg", "mealzy_green_bright" to "mealzy_mint_soft",
         "mealzy_orange_dark" to "mealzy_surface", "mealzy_orange_dark" to "mealzy_amber_tint",
-        "mealzy_on_inverse" to "mealzy_inverse", "mealzy_on_lime" to "mealzy_lime"
+        "mealzy_on_inverse" to "mealzy_inverse"
     )
 
     @Test

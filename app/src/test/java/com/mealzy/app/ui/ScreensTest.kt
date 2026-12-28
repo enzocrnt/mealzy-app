@@ -233,6 +233,9 @@ class ScreensTest {
         search.setText("zzzz")
         settle(2000)
         assertTrue(planner.shows("No matches"))
+
+        planner.click(R.id.tvSearchStatus) // a shortcut to a custom meal with that name
+        assertEquals("zzzz", (dialogView(R.id.etCustomName) as EditText).text.toString())
     }
 
     @Test

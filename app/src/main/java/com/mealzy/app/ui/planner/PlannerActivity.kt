@@ -37,6 +37,7 @@ import com.mealzy.app.ui.common.MealListView
 import com.mealzy.app.ui.common.collectWhileStarted
 import com.mealzy.app.ui.common.dayTitle
 import com.mealzy.app.ui.common.formatFullDate
+import com.mealzy.app.ui.common.formatMonthDay
 import com.mealzy.app.ui.common.parseDateOrNull
 import com.mealzy.app.ui.common.screenViewModel
 import kotlin.math.roundToInt
@@ -93,9 +94,7 @@ class PlannerActivity : AppCompatActivity() {
             onEdit = ::showEditSheet,
             onDelete = ::confirmDelete
         )
-        findViewById<Button>(R.id.btnAddFood).setOnClickListener {
-            open(customMealDialog(this, viewModel.state.value.mealType, viewModel::plan))
-        }
+        findViewById<Button>(R.id.btnAddFood).setOnClickListener { showCustomMeal() }
         BottomNav.setup(this, BottomNav.Tab.LOG_MEAL)
 
         // Only when arriving, not again after a rotation.
@@ -244,10 +243,9 @@ class PlannerActivity : AppCompatActivity() {
     // ---------- Rendering ----------
 
     private fun render(state: PlannerUiState) {
-        val fullDate = formatFullDate(state.date)
         findViewById<TextView>(R.id.tvLogDayLabel).text = dayTitle(state.date, state.today)
-        findViewById<TextView>(R.id.tvLogDate).text = fullDate
-        findViewById<TextView>(R.id.tvRecentTitle).text = "Meals for $fullDate"
+        findViewById<TextView>(R.id.tvLogDate).text = formatFullDate(state.date)
+        findViewById<TextView>(R.id.tvRecentTitle).text = "Meals for ${formatMonthDay(state.date)}"
         highlightCategory(state.mealType)
 
         foodAdapter.submit(state.foods)
@@ -269,6 +267,9 @@ class PlannerActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvSearchStatus).apply {
             isVisible = status.isNotEmpty()
             if (text.toString() != status) text = status // set only on a change: it is read aloud
+            minHeight = if (nothing) dp(48) else 0
+            setOnClickListener { showCustomMeal(state.query) }
+            isClickable = nothing
         }
     }
 
@@ -324,6 +325,9 @@ class PlannerActivity : AppCompatActivity() {
     /** The open edit sheet, if it is the one of this meal. */
     private fun editSheetOf(mealId: String): EditMealSheet? =
         (sheet as? EditMealSheet)?.takeIf { it.meal.id == mealId }
+
+    private fun showCustomMeal(name: String = "") =
+        open(customMealDialog(this, viewModel.state.value.mealType, name, viewModel::plan))
 
     private fun showQuantitySheet(food: FoodItem) =
         open(QuantitySheet(this, food, viewModel.state.value.mealType, viewModel::plan))

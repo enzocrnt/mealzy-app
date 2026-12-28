@@ -143,7 +143,7 @@
     <string name="plan_your_meals">Plan your meals</string>
     <string name="search">Search</string>
     <string name="search_any_food">Search any food…</string>
-    <string name="add_custom_meal">"+  Add custom meal"</string>
+    <string name="add_custom">+ Custom</string>
     <string name="meal_types">Meal Types</string>
     <string name="emoji_breakfast" translatable="false">🍳</string>
     <string name="breakfast">Breakfast</string>
@@ -310,5 +310,5 @@
         <item quantity="one">%d match</item>
         <item quantity="other">%d matches</item>
     </plurals>
-    <string name="no_foods_found">No matches. Try another word or add a custom meal.</string>
+    <string name="no_foods_found">No matches. Tap here to add it as a custom meal.</string>
 </resources>

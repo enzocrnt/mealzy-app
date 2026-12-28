@@ -44,6 +44,10 @@ class HistoryActivity : AppCompatActivity() {
         val rv = findViewById<RecyclerView>(R.id.rvHistory)
         rv.layoutManager = LinearLayoutManager(this)
         header = layoutInflater.inflate(R.layout.view_history_header, rv, false)
+        if (savedInstanceState != null) { // don't grow again after a rotation
+            header.findViewById<ChartView>(R.id.chartCalories).animateNext = false
+            header.findViewById<ChartView>(R.id.chartWeightTrend).animateNext = false
+        }
         rv.adapter = ConcatAdapter(HeaderAdapter(header), adapter)
 
         val btnPrevious = header.findViewById<View>(R.id.btnPrevWeek)

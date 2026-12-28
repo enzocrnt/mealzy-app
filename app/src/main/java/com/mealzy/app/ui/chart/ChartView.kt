@@ -1,5 +1,6 @@
 package com.mealzy.app.ui.chart
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -11,8 +12,10 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.withSave
 import com.mealzy.app.R
 import com.mealzy.app.domain.formatNumber
 import com.mealzy.app.ui.common.formatInt
@@ -96,8 +99,27 @@ class ChartView @JvmOverloads constructor(
     private val axisLine get() = axisText.fontSpacing
     private val bubbleHeight get() = bubbleText.fontSpacing + dp(8f)
 
+    /** Set to false to draw the next data at once, e.g. after a rotation. */
+    var animateNext = true
+    private var grown = 1f // from 0 (only the axes) to 1
+    private val growth = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = GROW_MS
+        interpolator = DecelerateInterpolator()
+        addUpdateListener {
+            grown = it.animatedValue as Float
+            invalidate()
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        growth.end()
+        super.onDetachedFromWindow()
+    }
+
     fun show(newData: ChartData) {
         if (newData == data) return
+        if (animateNext) growth.start()
+        animateNext = true
         data = newData
         val values = newData.points.mapNotNull { it.value }
         val all = values + listOfNotNull(newData.reference?.value)
@@ -117,9 +139,9 @@ class ChartView @JvmOverloads constructor(
         placePlot(data)
         drawGrid(canvas, data)
         fill.color = color(data.color)
-        if (data.style == ChartData.Style.BARS) drawBars(canvas, data) else drawLine(canvas, data)
+        if (data.style == ChartData.Style.BARS) drawBars(canvas, data) else drawGrowingLine(canvas, data)
         drawReference(canvas, data)
-        drawSelection(canvas, data)
+        if (grown == 1f) drawSelection(canvas, data)
     }
 
     private fun placePlot(data: ChartData) {
@@ -166,7 +188,7 @@ class ChartView @JvmOverloads constructor(
         val radius = dp(4f)
         for (point in data.points) {
             val value = point.value ?: continue
-            val top = y(value)
+            val top = plot.bottom - (plot.bottom - y(value)) * grown
             shape.set(x(point) - half, top, x(point) + half, plot.bottom)
             val r = minOf(radius, shape.height())
             path.rewind()
@@ -174,6 +196,12 @@ class ChartView @JvmOverloads constructor(
             path.addRoundRect(shape, floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f), Path.Direction.CW)
             canvas.drawPath(path, fill)
         }
+    }
+
+    /** The line appears from left to right. */
+    private fun drawGrowingLine(canvas: Canvas, data: ChartData) = canvas.withSave {
+        if (grown < 1f) clipRect(0f, 0f, plot.left + plot.width() * grown, height.toFloat())
+        drawLine(this, data)
     }
 
     private fun drawLine(canvas: Canvas, data: ChartData) {
@@ -256,5 +284,6 @@ class ChartView @JvmOverloads constructor(
 
     private companion object {
         const val MAX_DOTS = 14
+        const val GROW_MS = 450L
     }
 }

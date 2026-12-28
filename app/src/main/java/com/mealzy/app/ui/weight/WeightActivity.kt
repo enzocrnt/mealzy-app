@@ -45,6 +45,9 @@ class WeightActivity : AppCompatActivity() {
         val list = findViewById<RecyclerView>(R.id.rvWeights)
         list.layoutManager = LinearLayoutManager(this)
         header = layoutInflater.inflate(R.layout.view_weight_header, list, false)
+        if (savedInstanceState != null) { // don't grow again after a rotation
+            header.findViewById<ChartView>(R.id.chartWeight).animateNext = false
+        }
         list.adapter = ConcatAdapter(HeaderAdapter(header), adapter)
 
         dayPicker = DayPicker(this, { sheet?.setDate(it) }, allowFuture = false)

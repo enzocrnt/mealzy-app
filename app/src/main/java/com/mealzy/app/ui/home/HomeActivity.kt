@@ -19,7 +19,7 @@ import com.mealzy.app.ui.common.BottomNav
 import com.mealzy.app.ui.common.DayPicker
 import com.mealzy.app.ui.common.MealListView
 import com.mealzy.app.ui.common.collectWhileStarted
-import com.mealzy.app.ui.common.dayLabel
+import com.mealzy.app.ui.common.dayTitle
 import com.mealzy.app.ui.common.formatFullDate
 import com.mealzy.app.ui.common.formatGrams
 import com.mealzy.app.ui.common.formatInt
@@ -135,7 +135,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun render(state: HomeUiState) {
-        tvDayLabel.text = dayLabel(state.date, state.today)
+        tvDayLabel.text = dayTitle(state.date, state.today)
         txtCurrentDate.text = formatFullDate(state.date)
 
         val day = state.day ?: return // keeps the last day on screen while the next one loads

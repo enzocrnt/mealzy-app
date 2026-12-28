@@ -35,7 +35,7 @@ import com.mealzy.app.ui.common.BottomNav
 import com.mealzy.app.ui.common.DayPicker
 import com.mealzy.app.ui.common.MealListView
 import com.mealzy.app.ui.common.collectWhileStarted
-import com.mealzy.app.ui.common.dayLabel
+import com.mealzy.app.ui.common.dayTitle
 import com.mealzy.app.ui.common.formatFullDate
 import com.mealzy.app.ui.common.parseDateOrNull
 import com.mealzy.app.ui.common.screenViewModel
@@ -245,7 +245,7 @@ class PlannerActivity : AppCompatActivity() {
 
     private fun render(state: PlannerUiState) {
         val fullDate = formatFullDate(state.date)
-        findViewById<TextView>(R.id.tvLogDayLabel).text = dayLabel(state.date, state.today)
+        findViewById<TextView>(R.id.tvLogDayLabel).text = dayTitle(state.date, state.today)
         findViewById<TextView>(R.id.tvLogDate).text = fullDate
         findViewById<TextView>(R.id.tvRecentTitle).text = "Meals for $fullDate"
         highlightCategory(state.mealType)

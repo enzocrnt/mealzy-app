@@ -34,7 +34,7 @@
                     android:layout_height="90dp"
                     android:src="@drawable/mealzy_logo_wordmark_horizontal"
                     android:scaleType="fitCenter"
-                    android:contentDescription="@string/mealzy_salad_logo"/>
+                    android:contentDescription="@string/mealzy_logo"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -204,8 +204,7 @@
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="@color/white"
-                    android:backgroundTint="@color/mealzy_action_bright"
-                    android:stateListAnimator="@animator/press"/>
+                    android:backgroundTint="@color/mealzy_action_bright"/>
 
                 <TextView
                     android:id="@+id/tvLogin"

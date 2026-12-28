@@ -12,7 +12,7 @@
         android:layout_width="300dp"
         android:layout_height="125dp"
         android:src="@drawable/mealzy_wordmark"
-        android:contentDescription="@string/app_logo"
+        android:contentDescription="@string/mealzy_logo"
         android:scaleType="fitCenter" />
 
     <TextView

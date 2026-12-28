@@ -20,9 +20,14 @@
         <item name="colorSurfaceContainerHighest">@color/mealzy_mint_soft</item>
         <item name="colorOutline">@color/mealzy_muted_light</item>
         <item name="colorOutlineVariant">@color/mealzy_stroke</item>
+        <item name="materialButtonStyle">@style/Widget.Mealzy.Button</item>
     </style>
 
     <style name="Theme.Mealzy" parent="Base.Theme.Mealzy" />
+
+    <style name="Widget.Mealzy.Button" parent="Widget.Material3.Button">
+        <item name="android:stateListAnimator">@animator/press</item>
+    </style>
 
     <!-- Home, Plan Meals and Profile cross-fade: tabs have no "forward" or "back" -->
     <style name="Theme.Mealzy.Tab">

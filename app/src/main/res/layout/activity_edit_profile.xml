@@ -302,7 +302,6 @@
                     android:layout_height="55dp"
                     android:layout_marginTop="28dp"
                     android:backgroundTint="@color/mealzy_action_bright"
-                    android:stateListAnimator="@animator/press"
                     android:text="@string/save_changes"
                     android:textColor="@color/white"
                     android:textSize="15sp"

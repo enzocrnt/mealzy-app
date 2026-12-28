@@ -42,6 +42,6 @@
                     android:textSize="13sp"
                     android:textStyle="bold" />
         </LinearLayout>
-        <Button android:id="@+id/btnQtyAdd" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="16dp" android:backgroundTint="@color/mealzy_action" android:stateListAnimator="@animator/press" android:text="@string/add_to_plan" android:textColor="@color/white" android:textSize="15sp" android:textStyle="bold" app:cornerRadius="27dp"/>
+        <Button android:id="@+id/btnQtyAdd" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="16dp" android:backgroundTint="@color/mealzy_action" android:text="@string/add_to_plan" android:textColor="@color/white" android:textSize="15sp" android:textStyle="bold" app:cornerRadius="27dp"/>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

@@ -33,7 +33,7 @@
                 <ImageView
                     android:layout_width="95dp"
                     android:layout_height="95dp"
-                    android:contentDescription="@string/mealzy_salad_logo"
+                    android:contentDescription="@string/mealzy_logo"
                     android:scaleType="fitCenter"
                     android:src="@drawable/mealzy_logo_wordmark_vertical" />
 
@@ -138,7 +138,6 @@
             android:layout_marginTop="22dp"
             android:layout_marginBottom="15dp"
             android:backgroundTint="@color/mealzy_action_bright"
-            android:stateListAnimator="@animator/press"
             android:text="@string/back"
             android:textColor="@color/white"
             android:textSize="15sp"

@@ -3,7 +3,6 @@
 
     <!-- Infos: shared -->
     <string name="infos_back_cd">Back</string>
-    <string name="infos_logo_cd">Mealzy logo</string>
     <string name="infos_step_default">1 / 6</string>
     <string name="infos_check">✓</string>
     <string name="infos_dash">—</string>
@@ -80,7 +79,6 @@
     <string name="meal_kcal_range">Enter calories from 1 to %1$s</string>
 
     <!-- activity_about -->
-    <string name="mealzy_salad_logo">Mealzy logo</string>
     <string name="about">ABOUT</string>
     <string name="about_mealzy">Mealzy helps you eat well and live well. Set your goal, get a personalized daily calorie target, plan your day, and log what you eat to stay on track.</string>
     <string name="how_calories_are_calculated">HOW CALORIES ARE CALCULATED</string>
@@ -202,7 +200,6 @@
     <string name="already_have_an_account_login">Already have an account? Login</string>
 
     <!-- activity_splash -->
-    <string name="app_logo">Mealzy logo</string>
     <string name="plan_smart_eat_better">Plan Smart. Eat Better.</string>
 
     <!-- activity_terms -->
@@ -263,8 +260,7 @@
 
     <!-- layout_bottom_nav -->
     <string name="home">Home</string>
-    <string name="plan_meals">Plan meals</string>
-    <string name="plan_meals_text">Plan Meals</string>
+    <string name="plan_meals">Plan Meals</string>
 
     <!-- sheet_edit_meal -->
     <string name="meal_name">Meal name</string>

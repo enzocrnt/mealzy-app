@@ -80,7 +80,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="@string/plan_meals_text"
+                android:text="@string/plan_meals"
                 android:textColor="@color/mealzy_orange_dark"
                 android:textSize="12sp" />
         </LinearLayout>
